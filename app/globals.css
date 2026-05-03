@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "@heroui/styles/css";
+@source "../node_modules/@heroui/react/dist/**/*.{js,ts,jsx,tsx}";
 
 :root {
   --background: #ffffff;
