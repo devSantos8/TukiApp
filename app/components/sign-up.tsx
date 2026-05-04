@@ -157,10 +157,10 @@ const MOCK_DB = [
 ];
 
 const modalSteps = [
-    { message: "Authenticating...", icon: <Loader className="w-12 h-12 text-primary animate-spin" /> },
-    { message: "Fetching Profile...", icon: <Loader className="w-12 h-12 text-primary animate-spin" /> },
-    { message: "Finalizing...", icon: <Loader className="w-12 h-12 text-primary animate-spin" /> },
-    { message: "Welcome Back!", icon: <PartyPopper className="w-12 h-12 text-green-500" /> }
+    { message: "Autenticando...", icon: <Loader className="w-12 h-12 text-primary animate-spin" /> },
+    { message: "Obteniendo perfil...", icon: <Loader className="w-12 h-12 text-primary animate-spin" /> },
+    { message: "Finalizando...", icon: <Loader className="w-12 h-12 text-primary animate-spin" /> },
+    { message: "¡Bienvenido de vuelta!", icon: <PartyPopper className="w-12 h-12 text-green-500" /> }
 ];
 const TEXT_LOOP_INTERVAL = 1.5;
 
@@ -204,7 +204,7 @@ export const AuthComponent = ({ logo = <DefaultLogo />, brandName = "EaseMize" }
     const user = MOCK_DB.find(u => u.username === username && u.password === password);
 
     if (!user) {
-        setModalErrorMessage("Invalid username or password!");
+        setModalErrorMessage("¡Usuario o contraseña inválidos!");
         setModalStatus('error');
     } else {
         setModalStatus('loading');
@@ -263,7 +263,7 @@ useEffect(() => {
                     {modalStatus === 'error' && <>
                         <AlertCircle className="w-12 h-12 text-destructive" />
                         <p className="text-lg font-medium text-foreground">{modalErrorMessage}</p>
-                        <GlassButton onClick={closeModal} size="sm" className="mt-4">Try Again</GlassButton>
+                        <GlassButton onClick={closeModal} size="sm" className="mt-4">Intentar de nuevo</GlassButton>
                     </>}
                     {modalStatus === 'loading' && 
                         <TextLoop interval={TEXT_LOOP_INTERVAL} stopOnEnd={true}>
@@ -324,13 +324,13 @@ useEffect(() => {
                             <BlurFade delay={authStep === 'username' ? 0.25 * 5 : 0} inView={true} className="w-full">
                                 <div className="relative w-full">
                                     <AnimatePresence>
-                                        {authStep === "password" && <motion.div initial={{ y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.3, delay: 0.4 }} className="absolute -top-6 left-4 z-10"><label className="text-xs text-muted-foreground font-semibold">Username</label></motion.div>}
+                                        {authStep === "password" && <motion.div initial={{ y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.3, delay: 0.4 }} className="absolute -top-6 left-4 z-10"><label className="text-xs text-muted-foreground font-semibold">Usuario</label></motion.div>}
                                     </AnimatePresence>
                                     <div className="glass-input-wrap w-full"><div className="glass-input">
                                         <span className="glass-input-text-area"></span>
                                         <div className={cn( "relative z-10 flex-shrink-0 flex items-center justify-center overflow-hidden transition-all duration-300 ease-in-out", username.length > 20 && authStep === 'username' ? "w-0 px-0" : "w-10 pl-2" )}><User className="h-5 w-5 text-foreground/80 flex-shrink-0" /></div>
-                                        <input type="text" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} onKeyDown={handleKeyDown} className={cn("relative z-10 h-full w-0 flex-grow bg-transparent text-foreground placeholder:text-foreground/60 focus:outline-none transition-[padding-right] duration-300 ease-in-out delay-300 border-none", isUsernameValid && authStep === 'username' ? "pr-2" : "pr-0")} />
-                                        <div className={cn( "relative z-10 flex-shrink-0 overflow-hidden transition-all duration-300 ease-in-out", isUsernameValid && authStep === 'username' ? "w-10 pr-1" : "w-0" )}><GlassButton type="button" onClick={handleProgressStep} size="icon" aria-label="Continue with username" contentClassName="text-foreground/80 hover:text-foreground"><ArrowRight className="w-5 h-5" /></GlassButton></div>
+                                        <input type="text" placeholder="Usuario" value={username} onChange={(e) => setUsername(e.target.value)} onKeyDown={handleKeyDown} className={cn("relative z-10 h-full w-0 flex-grow bg-transparent text-foreground placeholder:text-foreground/60 focus:outline-none transition-[padding-right] duration-300 ease-in-out delay-300 border-none", isUsernameValid && authStep === 'username' ? "pr-2" : "pr-0")} />
+                                        <div className={cn( "relative z-10 flex-shrink-0 overflow-hidden transition-all duration-300 ease-in-out", isUsernameValid && authStep === 'username' ? "w-10 pr-1" : "w-0" )}><GlassButton type="button" onClick={handleProgressStep} size="icon" aria-label="Continuar con usuario" contentClassName="text-foreground/80 hover:text-foreground"><ArrowRight className="w-5 h-5" /></GlassButton></div>
                                     </div></div>
                                 </div>
                             </BlurFade>
@@ -338,18 +338,18 @@ useEffect(() => {
                                 {authStep === "password" && <BlurFade key="password-field" className="w-full">
                                     <div className="relative w-full">
                                         <AnimatePresence>
-                                            {password.length > 0 && <motion.div initial={{ y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.3 }} className="absolute -top-6 left-4 z-10"><label className="text-xs text-muted-foreground font-semibold">Password</label></motion.div>}
+                                            {password.length > 0 && <motion.div initial={{ y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.3 }} className="absolute -top-6 left-4 z-10"><label className="text-xs text-muted-foreground font-semibold">Contraseña</label></motion.div>}
                                         </AnimatePresence>
                                         <div className="glass-input-wrap w-full"><div className="glass-input">
                                             <span className="glass-input-text-area"></span>
                                             <div className="relative z-10 flex-shrink-0 flex items-center justify-center w-10 pl-2">
-                                                {isPasswordValid ? <button type="button" aria-label="Toggle password visibility" onClick={() => setShowPassword(!showPassword)} className="text-foreground/80 hover:text-foreground transition-colors p-2 rounded-full">{showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}</button> : <Lock className="h-5 w-5 text-foreground/80 flex-shrink-0" />}
+                                                {isPasswordValid ? <button type="button" aria-label="Alternar visibilidad" onClick={() => setShowPassword(!showPassword)} className="text-foreground/80 hover:text-foreground transition-colors p-2 rounded-full">{showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}</button> : <Lock className="h-5 w-5 text-foreground/80 flex-shrink-0" />}
                                             </div>
-                                            <input ref={passwordInputRef} type={showPassword ? "text" : "password"} placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} onKeyDown={handleKeyDown} className="relative z-10 h-full w-0 flex-grow bg-transparent text-foreground placeholder:text-foreground/60 border-none focus:outline-none" />
-                                            <div className={cn( "relative z-10 flex-shrink-0 overflow-hidden transition-all duration-300 ease-in-out", isPasswordValid ? "w-10 pr-1" : "w-0" )}><GlassButton type="submit" onClick={handleProgressStep} size="icon" aria-label="Submit password" contentClassName="text-foreground/80 hover:text-foreground"><ArrowRight className="w-5 h-5" /></GlassButton></div>
+                                            <input ref={passwordInputRef} type={showPassword ? "text" : "password"} placeholder="Contraseña" value={password} onChange={(e) => setPassword(e.target.value)} onKeyDown={handleKeyDown} className="relative z-10 h-full w-0 flex-grow bg-transparent text-foreground placeholder:text-foreground/60 border-none focus:outline-none" />
+                                            <div className={cn( "relative z-10 flex-shrink-0 overflow-hidden transition-all duration-300 ease-in-out", isPasswordValid ? "w-10 pr-1" : "w-0" )}><GlassButton type="submit" onClick={handleProgressStep} size="icon" aria-label="Enviar contraseña" contentClassName="text-foreground/80 hover:text-foreground"><ArrowRight className="w-5 h-5" /></GlassButton></div>
                                         </div></div>
                                     </div>
-                                    <BlurFade inView delay={0.2}><button type="button" onClick={handleGoBack} className="mt-4 flex items-center gap-2 text-sm text-foreground/70 hover:text-foreground transition-colors"><ArrowLeft className="w-4 h-4" /> Go back</button></BlurFade>
+                                    <BlurFade inView delay={0.2}><button type="button" onClick={handleGoBack} className="mt-4 flex items-center gap-2 text-sm text-foreground/70 hover:text-foreground transition-colors"><ArrowLeft className="w-4 h-4" /> Volver</button></BlurFade>
                                 </BlurFade>}
                             </AnimatePresence>
                         </motion.div>

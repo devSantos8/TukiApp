@@ -20,21 +20,21 @@ import { cn } from "@/lib/utils";
 
 // --- DUMMY DATA ---
 const stats = [
-  { label: "Upcoming Shifts", value: "4", icon: <Calendar className="w-5 h-5" />, trend: "+2 this week", color: "text-blue-500", bg: "bg-blue-500/10" },
-  { label: "Total Hours", value: "32.5", icon: <Clock className="w-5 h-5" />, trend: "+5% vs last week", color: "text-purple-500", bg: "bg-purple-500/10" },
-  { label: "Est. Earnings", value: "$540", icon: <DollarSign className="w-5 h-5" />, trend: "+12% vs last week", color: "text-green-500", bg: "bg-green-500/10" },
+  { label: "Próximos Turnos", value: "4", icon: <Calendar className="w-5 h-5" />, trend: "+2 esta semana", color: "text-blue-500", bg: "bg-blue-500/10" },
+  { label: "Horas Totales", value: "32.5", icon: <Clock className="w-5 h-5" />, trend: "+5% vs sem. pasada", color: "text-purple-500", bg: "bg-purple-500/10" },
+  { label: "Ingresos Est.", value: "$540", icon: <DollarSign className="w-5 h-5" />, trend: "+12% vs sem. pasada", color: "text-green-500", bg: "bg-green-500/10" },
 ];
 
 const upcomingShifts = [
-  { id: 1, role: "Senior Barista", location: "Downtown Cafe", date: "Today", time: "09:00 AM - 05:00 PM", duration: "8h", status: "Upcoming" },
-  { id: 2, role: "Store Manager", location: "Midtown Branch", date: "Tomorrow", time: "10:00 AM - 06:00 PM", duration: "8h", status: "Upcoming" },
-  { id: 3, role: "Inventory", location: "Warehouse A", date: "Wed, May 6", time: "08:00 AM - 02:00 PM", duration: "6h", status: "Pending" },
+  { id: 1, role: "Barista Principal", location: "Café Centro", date: "Hoy", time: "09:00 AM - 05:00 PM", duration: "8h", status: "Próximo" },
+  { id: 2, role: "Gerente de Tienda", location: "Sucursal Norte", date: "Mañana", time: "10:00 AM - 06:00 PM", duration: "8h", status: "Próximo" },
+  { id: 3, role: "Inventario", location: "Almacén A", date: "Mié, May 6", time: "08:00 AM - 02:00 PM", duration: "6h", status: "Pendiente" },
 ];
 
 const recentActivity = [
-  { id: 1, text: "Shift swap request approved by Sarah", time: "2 hours ago" },
-  { id: 2, text: "New schedule posted for next week", time: "5 hours ago" },
-  { id: 3, text: "Payroll processed for last week", time: "1 day ago" },
+  { id: 1, text: "Solicitud de cambio de turno aprobada", time: "hace 2 horas" },
+  { id: 2, text: "Nuevo horario publicado para la próxima semana", time: "hace 5 horas" },
+  { id: 3, text: "Nómina procesada de la semana pasada", time: "hace 1 día" },
 ];
 
 // --- COMPONENTS ---
@@ -72,7 +72,7 @@ const ShiftCard = ({ shift, index }: { shift: any, index: number }) => (
     <div className="flex items-center gap-4">
       <div className="flex flex-col items-center justify-center w-12 h-12 rounded-xl bg-card border border-border/50 shadow-sm group-hover:scale-105 transition-transform">
         <span className="text-xs font-semibold text-muted-foreground uppercase">{shift.date.substring(0, 3)}</span>
-        <span className="text-sm font-bold text-foreground">{shift.date === 'Today' ? new Date().getDate() : shift.date === 'Tomorrow' ? new Date().getDate() + 1 : shift.date.split(' ')[2]}</span>
+        <span className="text-sm font-bold text-foreground">{shift.date === 'Hoy' ? new Date().getDate() : shift.date === 'Mañana' ? new Date().getDate() + 1 : shift.date.split(' ')[2]}</span>
       </div>
       <div>
         <h4 className="text-base font-semibold text-foreground">{shift.role}</h4>
@@ -86,7 +86,7 @@ const ShiftCard = ({ shift, index }: { shift: any, index: number }) => (
     <div className="flex items-center gap-4">
       <span className={cn(
         "px-3 py-1 rounded-full text-xs font-medium",
-        shift.status === 'Upcoming' ? "bg-green-500/10 text-green-500" : "bg-orange-500/10 text-orange-500"
+        shift.status === 'Próximo' ? "bg-green-500/10 text-green-500" : "bg-orange-500/10 text-orange-500"
       )}>
         {shift.status}
       </span>
@@ -160,8 +160,8 @@ export default function Dashboard() {
                   {/* SHIFTS LIST */}
                   <div className="lg:col-span-2 space-y-6">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-2xl font-serif tracking-tight text-foreground">Your Schedule</h3>
-                      <button className="text-sm font-medium text-primary hover:text-primary/80 transition-colors">View All</button>
+                      <h3 className="text-2xl font-serif tracking-tight text-foreground">Tu Horario</h3>
+                      <button className="text-sm font-medium text-primary hover:text-primary/80 transition-colors">Ver Todo</button>
                     </div>
                     <div className="bg-card/30 backdrop-blur-xl border border-border/50 rounded-3xl p-2 flex flex-col gap-2">
                       {upcomingShifts.map((shift, index) => (
@@ -172,7 +172,7 @@ export default function Dashboard() {
 
                   {/* RECENT ACTIVITY */}
                   <div className="space-y-6">
-                    <h3 className="text-2xl font-serif tracking-tight text-foreground">Recent Activity</h3>
+                    <h3 className="text-2xl font-serif tracking-tight text-foreground">Actividad Reciente</h3>
                     <div className="bg-card/30 backdrop-blur-xl border border-border/50 rounded-3xl p-6">
                       <div className="relative border-l border-border/50 ml-3 space-y-6">
                         {recentActivity.map((activity, index) => (
@@ -206,8 +206,8 @@ export default function Dashboard() {
               >
                 <div className="text-center space-y-2">
                   <Activity className="w-10 h-10 text-muted-foreground mx-auto mb-4 opacity-50" />
-                  <h3 className="text-xl font-medium text-foreground">Coming Soon</h3>
-                  <p className="text-muted-foreground">This section is currently under construction.</p>
+                  <h3 className="text-xl font-medium text-foreground">Próximamente</h3>
+                  <p className="text-muted-foreground">Esta sección está actualmente en construcción.</p>
                 </div>
               </motion.div>
             )}

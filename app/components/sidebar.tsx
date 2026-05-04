@@ -36,9 +36,9 @@ export function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
 
         <nav className="space-y-2">
           {[
-            { id: "overview", icon: <Activity className="w-5 h-5" />, label: "Overview" },
-            { id: "schedule", icon: <Calendar className="w-5 h-5" />, label: "Schedule" },
-            { id: "shifts", icon: <Briefcase className="w-5 h-5" />, label: "Open Shifts" },
+            { id: "overview", icon: <Activity className="w-5 h-5" />, label: "Resumen" },
+            { id: "schedule", icon: <Calendar className="w-5 h-5" />, label: "Horario" },
+            { id: "shifts", icon: <Briefcase className="w-5 h-5" />, label: "Turnos Libres" },
           ].map((item) => (
             <button
               key={item.id}
@@ -65,11 +65,11 @@ export function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
       <div className="space-y-2">
         <button className="w-full flex items-center gap-3 px-3 lg:px-4 py-3 rounded-2xl text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all">
           <Settings className="w-5 h-5 shrink-0" />
-          <span className="font-medium hidden lg:block">Settings</span>
+          <span className="font-medium hidden lg:block">Configuración</span>
         </button>
         <button className="w-full flex items-center gap-3 px-3 lg:px-4 py-3 rounded-2xl text-red-500/70 hover:text-red-500 hover:bg-red-500/10 transition-all">
           <LogOut className="w-5 h-5 shrink-0" />
-          <span className="font-medium hidden lg:block">Log Out</span>
+          <span className="font-medium hidden lg:block">Cerrar Sesión</span>
         </button>
       </div>
     </motion.aside>
