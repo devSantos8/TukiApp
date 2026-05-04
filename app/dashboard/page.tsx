@@ -2,19 +2,20 @@
 
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-  Calendar, 
-  Clock, 
-  DollarSign, 
-  Briefcase, 
-  Bell, 
-  Settings, 
-  LogOut, 
-  User, 
+import {
+  Calendar,
+  Clock,
+  DollarSign,
+  Briefcase,
+  Bell,
+  Settings,
+  LogOut,
+  User,
   ChevronRight,
   MoreVertical,
   Activity
 } from "lucide-react";
+import { Sidebar } from "@/app/components/sidebar";
 import { cn } from "@/lib/utils";
 
 // --- DUMMY DATA ---
@@ -38,7 +39,7 @@ const recentActivity = [
 
 // --- COMPONENTS ---
 const StatCard = ({ stat, index }: { stat: any, index: number }) => (
-  <motion.div 
+  <motion.div
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
     transition={{ delay: index * 0.1, duration: 0.4, ease: "easeOut" }}
@@ -62,7 +63,7 @@ const StatCard = ({ stat, index }: { stat: any, index: number }) => (
 );
 
 const ShiftCard = ({ shift, index }: { shift: any, index: number }) => (
-  <motion.div 
+  <motion.div
     initial={{ opacity: 0, x: -20 }}
     animate={{ opacity: 1, x: 0 }}
     transition={{ delay: 0.3 + index * 0.1, duration: 0.4, ease: "easeOut" }}
@@ -70,8 +71,8 @@ const ShiftCard = ({ shift, index }: { shift: any, index: number }) => (
   >
     <div className="flex items-center gap-4">
       <div className="flex flex-col items-center justify-center w-12 h-12 rounded-xl bg-card border border-border/50 shadow-sm group-hover:scale-105 transition-transform">
-        <span className="text-xs font-semibold text-muted-foreground uppercase">{shift.date.substring(0,3)}</span>
-        <span className="text-sm font-bold text-foreground">{shift.date === 'Today' ? new Date().getDate() : shift.date === 'Tomorrow' ? new Date().getDate()+1 : shift.date.split(' ')[2]}</span>
+        <span className="text-xs font-semibold text-muted-foreground uppercase">{shift.date.substring(0, 3)}</span>
+        <span className="text-sm font-bold text-foreground">{shift.date === 'Today' ? new Date().getDate() : shift.date === 'Tomorrow' ? new Date().getDate() + 1 : shift.date.split(' ')[2]}</span>
       </div>
       <div>
         <h4 className="text-base font-semibold text-foreground">{shift.role}</h4>
@@ -99,7 +100,7 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-background text-foreground flex overflow-hidden">
-      
+
       {/* BACKGROUND EFFECTS */}
       <div className="fixed inset-0 z-0 pointer-events-none">
         <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-primary/5 blur-[120px]" />
@@ -107,78 +108,24 @@ export default function Dashboard() {
       </div>
 
       {/* SIDEBAR */}
-      <motion.aside 
-        initial={{ x: -100, opacity: 0 }}
-        animate={{ x: 0, opacity: 1 }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
-        className="w-20 lg:w-64 border-r border-border/50 bg-card/30 backdrop-blur-2xl flex flex-col justify-between py-8 px-4 z-20"
-      >
-        <div>
-          <div className="flex items-center gap-3 px-2 mb-12 lg:px-4">
-            <div className="bg-primary text-primary-foreground rounded-xl p-2 shrink-0">
-              <svg className="h-6 w-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-              </svg>
-            </div>
-            <h1 className="text-xl font-bold hidden lg:block tracking-tight">Shiftly</h1>
-          </div>
-
-          <nav className="space-y-2">
-            {[
-              { id: "overview", icon: <Activity className="w-5 h-5" />, label: "Overview" },
-              { id: "schedule", icon: <Calendar className="w-5 h-5" />, label: "Schedule" },
-              { id: "shifts", icon: <Briefcase className="w-5 h-5" />, label: "Open Shifts" },
-            ].map((item) => (
-              <button
-                key={item.id}
-                onClick={() => setActiveTab(item.id)}
-                className={cn(
-                  "w-full flex items-center gap-3 px-3 lg:px-4 py-3 rounded-2xl transition-all duration-300 relative group",
-                  activeTab === item.id ? "text-primary" : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                {activeTab === item.id && (
-                  <motion.div 
-                    layoutId="active-nav" 
-                    className="absolute inset-0 bg-primary/10 rounded-2xl -z-10"
-                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                  />
-                )}
-                <span className="relative z-10 group-hover:scale-110 transition-transform">{item.icon}</span>
-                <span className="font-medium hidden lg:block relative z-10">{item.label}</span>
-              </button>
-            ))}
-          </nav>
-        </div>
-
-        <div className="space-y-2">
-          <button className="w-full flex items-center gap-3 px-3 lg:px-4 py-3 rounded-2xl text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all">
-            <Settings className="w-5 h-5 shrink-0" />
-            <span className="font-medium hidden lg:block">Settings</span>
-          </button>
-          <button className="w-full flex items-center gap-3 px-3 lg:px-4 py-3 rounded-2xl text-red-500/70 hover:text-red-500 hover:bg-red-500/10 transition-all">
-            <LogOut className="w-5 h-5 shrink-0" />
-            <span className="font-medium hidden lg:block">Log Out</span>
-          </button>
-        </div>
-      </motion.aside>
+      <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
 
       {/* MAIN CONTENT */}
       <main className="flex-1 h-screen overflow-y-auto relative z-10 p-6 lg:p-12">
         <div className="max-w-5xl mx-auto space-y-8 lg:space-y-12">
-          
+
           {/* HEADER */}
-          <motion.header 
+          <motion.header
             initial={{ y: -20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.1, duration: 0.4, ease: "easeOut" }}
             className="flex flex-col md:flex-row md:items-end justify-between gap-4"
           >
             <div>
-              <h2 className="text-sm font-medium text-muted-foreground mb-1">Welcome back,</h2>
-              <h1 className="text-4xl lg:text-5xl font-serif tracking-tight text-foreground">Joain Monroy</h1>
+              <h2 className="text-sm font-medium text-muted-foreground mb-1">Bienvenida,</h2>
+              <h1 className="text-4xl lg:text-5xl font-serif tracking-tight text-foreground">Isidora!</h1>
             </div>
-            
+
             <div className="flex items-center gap-3">
               <button className="p-3 rounded-full bg-card/50 border border-border/50 hover:bg-card hover:border-border transition-all relative">
                 <Bell className="w-5 h-5 text-foreground" />
@@ -186,7 +133,7 @@ export default function Dashboard() {
               </button>
               <div className="h-12 w-12 rounded-full bg-gradient-to-tr from-primary to-secondary p-0.5 cursor-pointer hover:scale-105 transition-transform">
                 <div className="w-full h-full rounded-full bg-card flex items-center justify-center overflow-hidden">
-                   <User className="w-6 h-6 text-foreground/50" />
+                  <User className="w-6 h-6 text-foreground/50" />
                 </div>
               </div>
             </div>
@@ -194,7 +141,7 @@ export default function Dashboard() {
 
           <AnimatePresence mode="wait">
             {activeTab === "overview" && (
-              <motion.div 
+              <motion.div
                 key="overview"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -229,7 +176,7 @@ export default function Dashboard() {
                     <div className="bg-card/30 backdrop-blur-xl border border-border/50 rounded-3xl p-6">
                       <div className="relative border-l border-border/50 ml-3 space-y-6">
                         {recentActivity.map((activity, index) => (
-                          <motion.div 
+                          <motion.div
                             key={activity.id}
                             initial={{ opacity: 0, x: 20 }}
                             animate={{ opacity: 1, x: 0 }}
@@ -247,9 +194,9 @@ export default function Dashboard() {
                 </div>
               </motion.div>
             )}
-            
+
             {activeTab !== "overview" && (
-               <motion.div 
+              <motion.div
                 key="other"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -258,14 +205,14 @@ export default function Dashboard() {
                 className="flex items-center justify-center h-64 bg-card/30 backdrop-blur-xl border border-border/50 rounded-3xl"
               >
                 <div className="text-center space-y-2">
-                    <Activity className="w-10 h-10 text-muted-foreground mx-auto mb-4 opacity-50" />
-                    <h3 className="text-xl font-medium text-foreground">Coming Soon</h3>
-                    <p className="text-muted-foreground">This section is currently under construction.</p>
+                  <Activity className="w-10 h-10 text-muted-foreground mx-auto mb-4 opacity-50" />
+                  <h3 className="text-xl font-medium text-foreground">Coming Soon</h3>
+                  <p className="text-muted-foreground">This section is currently under construction.</p>
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
-          
+
         </div>
       </main>
     </div>
