@@ -100,6 +100,7 @@ export default function Horario() {
   const [startTime, setStartTime] = useState("10:00");
   const [endTime, setEndTime] = useState("18:00");
   const [registerTotal, setRegisterTotal] = useState("");
+  const [shiftLabel, setShiftLabel] = useState("Turno");
 
   // Estado para el Arqueo de Caja
   const [showDetailedRegister, setShowDetailedRegister] = useState(false);
@@ -247,8 +248,8 @@ export default function Horario() {
       dateStr,
       startTime,
       endTime,
-      role: existing ? existing.role : "Turno Extra",
-      location: "Botillería",
+      role: shiftLabel || (existing ? existing.role : "Turno"),
+      location: "",
       earnings,
       registerTotal: registerTotal ? parseInt(registerTotal) : undefined,
       cashBreakdown: showDetailedRegister ? cashDetails : undefined,
@@ -305,7 +306,7 @@ export default function Horario() {
           startTime: stage.startTime,
           endTime: stage.endTime,
           role: stage.role,
-          location: "Botillería",
+          location: "",
           earnings,
           isExtra: false,
           color: stage.color
@@ -346,6 +347,7 @@ export default function Horario() {
     if (existing) {
       setStartTime(existing.startTime);
       setEndTime(existing.endTime);
+      setShiftLabel(existing.role || "Turno");
       setRegisterTotal(existing.registerTotal ? existing.registerTotal.toString() : "");
       if (existing.cashBreakdown) {
         setCashDetails(existing.cashBreakdown);
@@ -357,6 +359,7 @@ export default function Horario() {
     } else {
       setStartTime("10:00");
       setEndTime("18:00");
+      setShiftLabel("Turno");
       setRegisterTotal("");
       setCashDetails({ c50: 0, c100: 0, c500: 0, b1000: 0, b2000: 0, b5000: 0, b10000: 0, b20000: 0, debit: 0 });
       setShowDetailedRegister(false);
@@ -533,10 +536,6 @@ export default function Horario() {
                             </div>
 
                             <div className="space-y-3 px-1">
-                              <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                                <MapPin className="w-4 h-4" />
-                                <span>{details.location}</span>
-                              </div>
                               {details.registerTotal !== undefined && (
                                 <div className="flex items-center gap-3 text-sm text-blue-400 font-medium">
                                   <DollarSign className="w-4 h-4" />
@@ -639,101 +638,161 @@ export default function Horario() {
             )}
           </AnimatePresence>
 
-          {/* WEEK SUMMARY */}
+
+          {/* EARNINGS STRIP */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4, duration: 0.4 }}
-            className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-card/30 backdrop-blur-xl border border-border/50 rounded-3xl p-6 lg:p-8"
+            className="mt-8 bg-card border border-border/60 rounded-2xl shadow-sm overflow-hidden"
           >
-            <div className="space-y-2">
-              <h3 className="text-sm font-medium text-muted-foreground">Ventas Totales (Tu Caja)</h3>
-              <div className="text-3xl font-serif font-bold text-foreground">
-                ${(viewMode === "semana" ? weekDays : monthDays).reduce((acc, date) => {
-                  const d = getShiftForDate(date);
-                  // Solo sumar si es del mes actual o si estamos en vista de semana
-                  if (viewMode === "mes" && date.getMonth() !== currentDate.getMonth()) return acc;
-                  return acc + (d?.registerTotal || 0);
-                }, 0).toLocaleString('es-CL')}
+            <div className="flex flex-col md:flex-row items-stretch divide-y md:divide-y-0 md:divide-x divide-border/50">
+              {/* Main Stat */}
+              <div className="flex-[2] p-6 lg:p-8">
+                <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground mb-3">
+                  Ganancias · {viewMode === "mes" ? MESES_ES[currentDate.getMonth()] : "Esta Semana"}
+                </p>
+                <p className="text-4xl lg:text-5xl font-extrabold text-foreground tracking-tight tabular-nums">
+                  ${(viewMode === "semana" ? weekDays : monthDays).reduce((acc, date) => {
+                    const d = getShiftForDate(date);
+                    if (viewMode === "mes" && date.getMonth() !== currentDate.getMonth()) return acc;
+                    return acc + (d?.earnings || 0);
+                  }, 0).toLocaleString('es-CL')}
+                </p>
               </div>
-            </div>
-
-            <div className="space-y-2">
-              <h3 className="text-sm font-medium text-muted-foreground">Ganancias Totales</h3>
-              <div className="text-3xl font-serif font-bold text-green-500">
-                ${(viewMode === "semana" ? weekDays : monthDays).reduce((acc, date) => {
-                  const d = getShiftForDate(date);
-                  if (viewMode === "mes" && date.getMonth() !== currentDate.getMonth()) return acc;
-                  return acc + (d?.earnings || 0);
-                }, 0).toLocaleString('es-CL')}
+              {/* Turnos */}
+              <div className="flex-1 p-6 lg:p-8 flex flex-col justify-center">
+                <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground mb-1">Turnos</p>
+                <p className="text-3xl font-extrabold text-foreground tabular-nums">{visibleShifts.length}</p>
+              </div>
+              {/* Horas */}
+              <div className="flex-1 p-6 lg:p-8 flex flex-col justify-center">
+                <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground mb-1">Horas</p>
+                <p className="text-3xl font-extrabold text-foreground tabular-nums">
+                  {visibleShifts.reduce((acc, shift) => {
+                    const [sh, sm] = shift.startTime.split(':').map(Number);
+                    const [eh, em] = shift.endTime.split(':').map(Number);
+                    let diff = (eh + em/60) - (sh + sm/60);
+                    if (diff < 0) diff += 24;
+                    return acc + diff;
+                  }, 0).toFixed(0)}<span className="text-lg text-muted-foreground font-semibold ml-0.5">h</span>
+                </p>
               </div>
             </div>
           </motion.div>
           
-          {/* LISTA DE TURNOS (HISTORIAL) */}
+          {/* DESGLOSE DE TURNOS */}
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5, duration: 0.4 }}
-            className="bg-card border border-border/50 rounded-3xl p-6 lg:p-8"
+            className="mt-8"
           >
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-serif font-bold text-foreground">
-                Turnos Trabajados ({viewMode === "mes" ? "Este Mes" : "Esta Semana"})
-              </h2>
-              <span className="text-sm font-medium text-muted-foreground bg-muted px-3 py-1 rounded-full">
-                {visibleShifts.length} turnos
-              </span>
-            </div>
-
-            <div className="space-y-4">
-              {visibleShifts.length === 0 ? (
-                <div className="text-center py-10 text-muted-foreground border border-dashed border-border/50 rounded-2xl bg-muted/10">
-                  No hay turnos registrados en este periodo.
+            <div className="rounded-[2rem] overflow-hidden border border-border/60 bg-card shadow-sm">
+              {/* Table Header */}
+              <div className="px-8 py-6 flex items-center justify-between border-b border-border/50">
+                <div className="flex items-center gap-3">
+                  <div className="w-1.5 h-6 rounded-full bg-primary" />
+                  <h2 className="text-xl font-serif font-black text-foreground tracking-tight">
+                    Desglose de Turnos
+                  </h2>
                 </div>
-              ) : (
-                visibleShifts.map((shift, i) => {
-                  const d = new Date(shift.dateStr + "T00:00:00");
-                  return (
-                    <motion.div 
-                      key={i} 
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.1 * i }}
-                      className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-muted/20 border border-border/50 rounded-2xl hover:bg-muted/40 transition-colors gap-4"
-                    >
-                      <div className="flex items-center gap-4">
-                        <div className="h-12 w-12 rounded-xl bg-primary/10 flex flex-col items-center justify-center text-primary border border-primary/20 shrink-0">
-                          <span className="text-[10px] font-bold uppercase">{DIES_ES[d.getDay()].substring(0,3)}</span>
-                          <span className="text-lg font-bold leading-none">{d.getDate()}</span>
-                        </div>
-                        <div>
-                          <h4 className="font-bold text-foreground">{shift.role}</h4>
-                          <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
-                            <Clock className="w-3.5 h-3.5" />
-                            <span>{shift.startTime} - {shift.endTime}</span>
+                <span className="bg-muted text-muted-foreground text-xs font-bold px-3 py-1.5 rounded-full uppercase tracking-wider">
+                  {visibleShifts.length} {visibleShifts.length === 1 ? "turno" : "turnos"}
+                </span>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left">
+                  <thead>
+                    <tr className="bg-muted/30">
+                      <th className="px-8 py-4 text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground whitespace-nowrap">Fecha</th>
+                      <th className="px-4 py-4 text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground whitespace-nowrap">Nombre</th>
+                      <th className="px-4 py-4 text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground whitespace-nowrap">Horario</th>
+                      <th className="px-4 py-4 text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground whitespace-nowrap">Ganancia</th>
+                      <th className="px-8 py-4 text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground whitespace-nowrap text-right">Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visibleShifts.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} className="px-8 py-20 text-center">
+                          <div className="flex flex-col items-center gap-3 text-muted-foreground">
+                            <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center">
+                              <Clock className="w-7 h-7 opacity-50" />
+                            </div>
+                            <p className="text-sm font-medium">No hay turnos en este periodo.</p>
                           </div>
-                        </div>
-                      </div>
-                      
-                      <div className="flex items-center justify-between sm:justify-end gap-6 sm:gap-8 w-full sm:w-auto mt-2 sm:mt-0 pt-3 sm:pt-0 border-t border-border/50 sm:border-0">
-                        <div className="flex flex-col">
-                          <span className="text-[10px] uppercase font-bold text-muted-foreground mb-1">Caja (Ventas)</span>
-                          <span className="font-semibold text-green-500">
-                            {shift.registerTotal ? `$${shift.registerTotal.toLocaleString('es-CL')}` : "-"}
-                          </span>
-                        </div>
-                        <div className="flex flex-col items-end">
-                          <span className="text-[10px] uppercase font-bold text-muted-foreground mb-1">Ganancia</span>
-                          <span className="font-bold text-primary">
-                            ${shift.earnings.toLocaleString('es-CL')}
-                          </span>
-                        </div>
-                      </div>
-                    </motion.div>
-                  );
-                })
-              )}
+                        </td>
+                      </tr>
+                    ) : (
+                      visibleShifts.map((shift, i) => {
+                        const d = new Date(shift.dateStr + "T00:00:00");
+                        const isToday = shift.dateStr === new Date().toISOString().split('T')[0];
+                        const isPast = d < new Date(new Date().setHours(0,0,0,0));
+                        
+                        return (
+                          <tr
+                            key={i}
+                            onClick={() => openModal(d)}
+                            className="border-t border-border/40 hover:bg-muted/30 transition-colors cursor-pointer group"
+                          >
+                            <td className="px-8 py-5 whitespace-nowrap">
+                              <div className="flex items-center gap-3">
+                                <div className="flex flex-col items-center justify-center w-11 h-11 rounded-xl bg-muted/60 border border-border/50 shrink-0">
+                                  <span className="text-[9px] font-black text-muted-foreground uppercase leading-none">{DIES_ES[d.getDay()].substring(0,3)}</span>
+                                  <span className="text-lg font-black text-foreground leading-none">{d.getDate()}</span>
+                                </div>
+                                {isToday && (
+                                  <span className="bg-primary text-primary-foreground text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wide">Hoy</span>
+                                )}
+                              </div>
+                            </td>
+                            <td className="px-4 py-5 whitespace-nowrap">
+                              <div className="flex items-center gap-2.5">
+                                <div
+                                  className="w-3 h-3 rounded-full shrink-0 ring-2 ring-offset-2 ring-offset-card"
+                                  style={{ backgroundColor: shift.color || 'var(--primary)' }}
+                                />
+                                <span className="font-bold text-foreground text-sm group-hover:text-primary transition-colors">{shift.role}</span>
+                              </div>
+                            </td>
+                            <td className="px-4 py-5 whitespace-nowrap">
+                              <div className="flex items-center gap-2 bg-muted/50 rounded-lg px-3 py-1.5 w-fit">
+                                <Clock className="w-3.5 h-3.5 text-muted-foreground" />
+                                <span className="text-sm font-semibold text-foreground">{shift.startTime} – {shift.endTime}</span>
+                              </div>
+                            </td>
+                            <td className="px-4 py-5 whitespace-nowrap">
+                              <span className="font-black text-primary text-base">
+                                ${shift.earnings.toLocaleString('es-CL')}
+                              </span>
+                            </td>
+                            <td className="px-8 py-5 whitespace-nowrap text-right">
+                              {isToday ? (
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-black bg-orange-500/10 text-orange-500 border border-orange-500/20">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse" />
+                                  En Curso
+                                </span>
+                              ) : isPast ? (
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-black bg-green-500/10 text-green-500 border border-green-500/20">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
+                                  Completado
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-black bg-blue-500/10 text-blue-500 border border-blue-500/20">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                                  Próximo
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </motion.div>
         </div>
@@ -761,12 +820,33 @@ export default function Horario() {
                 <X className="w-5 h-5" />
               </button>
 
-              <h2 className="text-2xl font-serif font-bold text-foreground mb-1">{getShiftForDate(selectedDate) ? "Editar Turno" : "Añadir Turno Extra"}</h2>
-              <p className="text-sm text-muted-foreground mb-6">
+              <h2 className="text-2xl font-serif font-bold text-foreground mb-1">{getShiftForDate(selectedDate) ? "Editar Turno" : "Añadir Turno"}</h2>
+              <p className="text-sm text-muted-foreground mb-4">
                 {DIES_ES[selectedDate.getDay()]}, {selectedDate.getDate()} de {MESES_ES[selectedDate.getMonth()]} del {selectedDate.getFullYear()}
               </p>
 
               <form onSubmit={handleSaveShift} className="space-y-4">
+                {/* Nombre / Etiqueta del turno */}
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-foreground">Nombre del Turno</label>
+                  <input
+                    type="text"
+                    value={shiftLabel}
+                    onChange={(e) => setShiftLabel(e.target.value)}
+                    placeholder="Ej: Turno Mañana, Turno Noche..."
+                    className="w-full bg-muted/50 border border-border/50 rounded-xl px-4 py-3 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  />
+                  <div className="flex flex-wrap gap-2 mt-1">
+                    {["Turno", "Mañana", "Tarde", "Noche", "Extra"].map(s => (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => setShiftLabel(s)}
+                        className="text-xs px-3 py-1 rounded-full bg-muted/60 hover:bg-primary/10 hover:text-primary border border-border/50 transition-colors"
+                      >{s}</button>
+                    ))}
+                  </div>
+                </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-foreground">Inicio</label>
@@ -1003,28 +1083,34 @@ export default function Horario() {
                     </div>
 
                     <div className="space-y-6 flex-1 overflow-y-auto pr-2">
-                      <div className="space-y-2">
+                      <div className="space-y-3 py-1">
                         <label className="text-xs font-bold text-muted-foreground uppercase">Color / Tag</label>
-                        <div className="flex gap-2">
+                        <div className="flex gap-3 items-center px-1">
                           {PRESET_COLORS.map(c => (
                             <button
                               key={c.var}
                               onClick={() => setBatchColor(c.var)}
                               className={cn(
-                                "w-8 h-8 rounded-full transition-all flex items-center justify-center",
+                                "w-9 h-9 rounded-full transition-all relative",
                                 c.class,
-                                batchColor === c.var ? "ring-2 ring-offset-2 ring-offset-card ring-primary scale-110" : "opacity-50 hover:opacity-100"
+                                batchColor === c.var
+                                  ? "ring-2 ring-offset-2 ring-offset-background ring-foreground scale-110 shadow-lg"
+                                  : "opacity-50 hover:opacity-100 hover:scale-105"
                               )}
                               title={c.name}
                             >
-                              {batchColor === c.var && <CheckCircle2 className="w-4 h-4 text-white" />}
+                              {batchColor === c.var && (
+                                <span className="absolute inset-0 flex items-center justify-center">
+                                  <CheckCircle2 className="w-4 h-4 text-white drop-shadow" />
+                                </span>
+                              )}
                             </button>
                           ))}
                         </div>
                       </div>
 
                       <div className="space-y-2">
-                        <label className="text-xs font-bold text-muted-foreground uppercase">Rol / Cargo</label>
+                        <label className="text-xs font-bold text-muted-foreground uppercase">Nombre del Turno</label>
                         <input
                           type="text"
                           value={batchRole}
