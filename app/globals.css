@@ -5,9 +5,9 @@
 :root {
   --background: #09090b;
   --foreground: #fafafa;
-  --card: #09090b;
+  --card: #141416;
   --card-foreground: #fafafa;
-  --popover: #09090b;
+  --popover: #141416;
   --popover-foreground: #fafafa;
   --primary: #3b82f6;
   --primary-foreground: #ffffff;
@@ -19,8 +19,8 @@
   --accent-foreground: #fafafa;
   --destructive: #7f1d1d;
   --destructive-foreground: #fafafa;
-  --border: #27272a;
-  --input: #27272a;
+  --border: #2e2e33;
+  --input: #2e2e33;
   --ring: #3b82f6;
   --chart-1: #2662d9;
   --chart-2: #2eb88a;
@@ -29,6 +29,75 @@
   --chart-5: #22c55e;
   --radius: 0.5rem;
   color-scheme: dark;
+}
+
+[data-theme="blanco"] {
+  --background: #f4f4f5;
+  --foreground: #09090b;
+  --card: #ffffff;
+  --card-foreground: #09090b;
+  --popover: #ffffff;
+  --popover-foreground: #09090b;
+  --primary: #3b82f6;
+  --primary-foreground: #ffffff;
+  --secondary: #e4e4e7;
+  --secondary-foreground: #18181b;
+  --muted: #e4e4e7;
+  --muted-foreground: #71717a;
+  --accent: #e4e4e7;
+  --accent-foreground: #18181b;
+  --destructive: #ef4444;
+  --destructive-foreground: #fafafa;
+  --border: #d4d4d8;
+  --input: #d4d4d8;
+  --ring: #3b82f6;
+  color-scheme: light;
+}
+
+[data-theme="japones"] {
+  --background: #efece5;
+  --foreground: #2d2b2a;
+  --card: #fdfbf7;
+  --card-foreground: #2d2b2a;
+  --popover: #fdfbf7;
+  --popover-foreground: #2d2b2a;
+  --primary: #c2362b; /* Crimson Red */
+  --primary-foreground: #ffffff;
+  --secondary: #e6e2da;
+  --secondary-foreground: #2d2b2a;
+  --muted: #e6e2da;
+  --muted-foreground: #8a8581;
+  --accent: #e6e2da;
+  --accent-foreground: #2d2b2a;
+  --destructive: #c2362b;
+  --destructive-foreground: #ffffff;
+  --border: #d6d0c4;
+  --input: #d6d0c4;
+  --ring: #c2362b;
+  color-scheme: light;
+}
+
+[data-theme="bubblegum"] {
+  --background: #ffd1dc;
+  --foreground: #4a154b;
+  --card: #fff0f5;
+  --card-foreground: #4a154b;
+  --popover: #fff0f5;
+  --popover-foreground: #4a154b;
+  --primary: #ff69b4; /* Hot Pink */
+  --primary-foreground: #ffffff;
+  --secondary: #ffb6c1;
+  --secondary-foreground: #4a154b;
+  --muted: #ffb6c1;
+  --muted-foreground: #c71585;
+  --accent: #ffb6c1;
+  --accent-foreground: #4a154b;
+  --destructive: #ff1493;
+  --destructive-foreground: #ffffff;
+  --border: #ffa6c9;
+  --input: #ffa6c9;
+  --ring: #ff69b4;
+  color-scheme: light;
 }
 
 @theme inline {
@@ -65,7 +134,7 @@
 
 @layer base {
   body {
-    @apply bg-slate-950 text-white;
+    @apply bg-background text-foreground;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto',
       'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans',
       'Helvetica Neue', sans-serif;
@@ -100,6 +169,23 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+  }
+
+  /* Animated Blob Background */
+  @keyframes blob {
+    0% { transform: translate(0px, 0px) scale(1); }
+    33% { transform: translate(40px, -60px) scale(1.1); }
+    66% { transform: translate(-30px, 30px) scale(0.9); }
+    100% { transform: translate(0px, 0px) scale(1); }
+  }
+  .animate-blob {
+    animation: blob 8s infinite alternate ease-in-out;
+  }
+  .animation-delay-2000 {
+    animation-delay: 2s;
+  }
+  .animation-delay-4000 {
+    animation-delay: 4s;
   }
 }
 

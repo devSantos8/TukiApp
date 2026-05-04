@@ -18,49 +18,10 @@ export interface ShiftData {
   registerTotal?: number;
   cashBreakdown?: CashBreakdown;
   isExtra: boolean;
+  color?: string; // Color tag for the shift
 }
 
-const generateHistoricalData = (rate: number): Record<string, ShiftData> => {
-  const history: Record<string, ShiftData> = {};
-  const today = new Date();
-  const startOfYear = new Date(today.getFullYear(), 0, 1);
 
-  for (let d = new Date(startOfYear); d < today; d.setDate(d.getDate() + 1)) {
-    const dayIndex = d.getDay();
-    const dateStr = d.toISOString().split('T')[0];
-
-    if (dayIndex === 5 || dayIndex === 6 || dayIndex === 0) {
-      let startTime = "";
-      let endTime = "";
-      let role = "";
-
-      if (dayIndex === 5) { startTime = "18:00"; endTime = "02:00"; role = "Cierre"; }
-      if (dayIndex === 6) { startTime = "20:00"; endTime = "04:00"; role = "Turno Noche"; }
-      if (dayIndex === 0) { startTime = "12:00"; endTime = "20:00"; role = "Turno Día"; }
-
-      let startH = parseInt(startTime.split(':')[0]);
-      let endH = parseInt(endTime.split(':')[0]);
-      let diff = endH - startH;
-      if (diff < 0) diff += 24;
-
-      const seed = parseInt(dateStr.replace(/-/g, ''));
-      const randomValue = (seed % 150) + 150;
-
-      history[dateStr] = {
-        dateStr,
-        startTime,
-        endTime,
-        role,
-        location: "Botillería",
-        earnings: diff * rate,
-        registerTotal: randomValue * 1000,
-        cashBreakdown: undefined,
-        isExtra: false
-      };
-    }
-  }
-  return history;
-};
 
 interface SettingsContextType {
   hourlyRate: number;
@@ -71,6 +32,8 @@ interface SettingsContextType {
   setUserRole: (role: string) => void;
   shiftsData: Record<string, ShiftData>;
   setShiftsData: React.Dispatch<React.SetStateAction<Record<string, ShiftData>>>;
+  theme: string;
+  setTheme: (t: string) => void;
 }
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
@@ -80,6 +43,13 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [userName, setUserNameState] = useState("Isidora");
   const [userRole, setUserRoleState] = useState("Cajera");
   const [shiftsData, setShiftsData] = useState<Record<string, ShiftData>>({});
+  const [theme, setThemeState] = useState("negro");
+
+  const setTheme = (newTheme: string) => {
+    setThemeState(newTheme);
+    localStorage.setItem("shiftly_theme", newTheme);
+    document.documentElement.setAttribute('data-theme', newTheme);
+  };
 
   useEffect(() => {
     let savedRate = 5000;
@@ -95,23 +65,31 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     const savedRole = localStorage.getItem("shiftly_user_role");
     if (savedRole) setUserRoleState(savedRole);
     
-    // Check if shifts are in local storage, otherwise generate historical
-    const savedShifts = localStorage.getItem("shiftly_shifts_data");
+    const savedTheme = localStorage.getItem("shiftly_theme");
+    if (savedTheme) {
+      setThemeState(savedTheme);
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    } else {
+      document.documentElement.setAttribute('data-theme', "negro");
+    }
+
+    // Check if shifts are in local storage, otherwise start empty
+    const savedShifts = localStorage.getItem("shiftly_shifts_data_v2");
     if (savedShifts) {
       try {
         setShiftsData(JSON.parse(savedShifts));
       } catch (e) {
-        setShiftsData(generateHistoricalData(savedRate));
+        setShiftsData({});
       }
     } else {
-      setShiftsData(generateHistoricalData(savedRate));
+      setShiftsData({});
     }
   }, []);
 
   // Save shifts to localStorage whenever they change
   useEffect(() => {
     if (Object.keys(shiftsData).length > 0) {
-      localStorage.setItem("shiftly_shifts_data", JSON.stringify(shiftsData));
+      localStorage.setItem("shiftly_shifts_data_v2", JSON.stringify(shiftsData));
     }
   }, [shiftsData]);
 
@@ -135,7 +113,8 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       hourlyRate, setHourlyRate, 
       userName, setUserName, 
       userRole, setUserRole, 
-      shiftsData, setShiftsData 
+      shiftsData, setShiftsData,
+      theme, setTheme
     }}>
       {children}
     </SettingsContext.Provider>

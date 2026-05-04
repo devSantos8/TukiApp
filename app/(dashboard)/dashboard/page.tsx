@@ -8,7 +8,6 @@ import {
   Clock,
   DollarSign,
   Briefcase,
-  Bell,
   Settings,
   LogOut,
   User,
@@ -17,7 +16,7 @@ import {
   Activity
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-
+import { ThemeSwitcher } from "@/app/components/ThemeSwitcher";
 import { useSettings } from "@/app/contexts/SettingsContext";
 
 const DIES_CORTOS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
@@ -172,10 +171,8 @@ export default function Dashboard() {
             </div>
 
             <div className="flex items-center gap-3">
-              <button className="p-3 rounded-full bg-card/50 border border-border/50 hover:bg-card hover:border-border transition-all relative">
-                <Bell className="w-5 h-5 text-foreground" />
-                <span className="absolute top-2 right-2.5 w-2 h-2 bg-primary rounded-full border border-card" />
-              </button>
+              <ThemeSwitcher />
+              
               <Link href="/perfil" className="h-12 w-12 rounded-full bg-gradient-to-tr from-primary to-secondary p-0.5 cursor-pointer hover:scale-105 transition-transform block">
                 <div className="w-full h-full rounded-full bg-card flex items-center justify-center overflow-hidden">
                   <span className="text-xl font-serif font-bold text-foreground">{userName.charAt(0).toUpperCase()}</span>
