@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Calendar,
@@ -15,27 +16,11 @@ import {
   MoreVertical,
   Activity
 } from "lucide-react";
-import { Sidebar } from "@/app/components/sidebar";
 import { cn } from "@/lib/utils";
 
-// --- DUMMY DATA ---
-const stats = [
-  { label: "Próximos Turnos", value: "4", icon: <Calendar className="w-5 h-5" />, trend: "+2 esta semana", color: "text-blue-500", bg: "bg-blue-500/10" },
-  { label: "Horas Totales", value: "32.5", icon: <Clock className="w-5 h-5" />, trend: "+5% vs sem. pasada", color: "text-purple-500", bg: "bg-purple-500/10" },
-  { label: "Ingresos Est.", value: "$540", icon: <DollarSign className="w-5 h-5" />, trend: "+12% vs sem. pasada", color: "text-green-500", bg: "bg-green-500/10" },
-];
+import { useSettings } from "@/app/contexts/SettingsContext";
 
-const upcomingShifts = [
-  { id: 1, role: "Barista Principal", location: "Café Centro", date: "Hoy", time: "09:00 AM - 05:00 PM", duration: "8h", status: "Próximo" },
-  { id: 2, role: "Gerente de Tienda", location: "Sucursal Norte", date: "Mañana", time: "10:00 AM - 06:00 PM", duration: "8h", status: "Próximo" },
-  { id: 3, role: "Inventario", location: "Almacén A", date: "Mié, May 6", time: "08:00 AM - 02:00 PM", duration: "6h", status: "Pendiente" },
-];
-
-const recentActivity = [
-  { id: 1, text: "Solicitud de cambio de turno aprobada", time: "hace 2 horas" },
-  { id: 2, text: "Nuevo horario publicado para la próxima semana", time: "hace 5 horas" },
-  { id: 3, text: "Nómina procesada de la semana pasada", time: "hace 1 día" },
-];
+const DIES_CORTOS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
 // --- COMPONENTS ---
 const StatCard = ({ stat, index }: { stat: any, index: number }) => (
@@ -71,8 +56,8 @@ const ShiftCard = ({ shift, index }: { shift: any, index: number }) => (
   >
     <div className="flex items-center gap-4">
       <div className="flex flex-col items-center justify-center w-12 h-12 rounded-xl bg-card border border-border/50 shadow-sm group-hover:scale-105 transition-transform">
-        <span className="text-xs font-semibold text-muted-foreground uppercase">{shift.date.substring(0, 3)}</span>
-        <span className="text-sm font-bold text-foreground">{shift.date === 'Hoy' ? new Date().getDate() : shift.date === 'Mañana' ? new Date().getDate() + 1 : shift.date.split(' ')[2]}</span>
+        <span className="text-xs font-semibold text-muted-foreground uppercase">{shift.date === 'Hoy' ? 'HOY' : shift.date.split(' ')[0]}</span>
+        <span className="text-sm font-bold text-foreground">{shift.date === 'Hoy' ? new Date().getDate() : shift.date.split(' ')[1]}</span>
       </div>
       <div>
         <h4 className="text-base font-semibold text-foreground">{shift.role}</h4>
@@ -96,22 +81,81 @@ const ShiftCard = ({ shift, index }: { shift: any, index: number }) => (
 );
 
 export default function Dashboard() {
-  const [activeTab, setActiveTab] = useState("overview");
+  const { shiftsData, hourlyRate, userName, userRole } = useSettings();
+
+  const { stats, upcomingShifts, recentActivity, greeting } = React.useMemo(() => {
+    const today = new Date();
+    const todayStr = today.toISOString().split('T')[0];
+    const currentMonthPrefix = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+
+    const hour = today.getHours();
+    let greeting = "Buenas Noches";
+    if (hour >= 5 && hour < 12) greeting = "Buenos Días";
+    else if (hour >= 12 && hour < 19) greeting = "Buenas Tardes";
+
+    const allShifts = Object.values(shiftsData).sort((a, b) => a.dateStr.localeCompare(b.dateStr));
+
+    let monthEarnings = 0;
+    let monthHours = 0;
+    const upcoming: any[] = [];
+    
+    // Recent activity (Last 3 past shifts)
+    const pastShifts = allShifts.filter(s => s.dateStr < todayStr).reverse().slice(0, 3);
+    const recentActivityList = pastShifts.map((s, i) => {
+      const d = new Date(s.dateStr + "T00:00:00");
+      return {
+        id: i,
+        text: `Turno de ${s.role} completado. Ganancia: $${s.earnings.toLocaleString('es-CL')}`,
+        time: `${DIES_CORTOS[d.getDay()]} ${d.getDate()}`
+      };
+    });
+
+    allShifts.forEach(shift => {
+      if (shift.dateStr.startsWith(currentMonthPrefix)) {
+        monthEarnings += shift.earnings;
+        
+        const [startH, startM] = shift.startTime.split(':').map(Number);
+        const [endH, endM] = shift.endTime.split(':').map(Number);
+        let diff = (endH + endM / 60) - (startH + startM / 60);
+        if (diff < 0) diff += 24;
+        monthHours += diff;
+      }
+
+      if (shift.dateStr >= todayStr && upcoming.length < 4) {
+        const d = new Date(shift.dateStr + "T00:00:00");
+        const isToday = shift.dateStr === todayStr;
+        const [startH, startM] = shift.startTime.split(':').map(Number);
+        const [endH, endM] = shift.endTime.split(':').map(Number);
+        let diff = (endH + endM / 60) - (startH + startM / 60);
+        if (diff < 0) diff += 24;
+
+        upcoming.push({
+          id: shift.dateStr,
+          role: shift.role,
+          location: shift.location,
+          date: isToday ? "Hoy" : `${DIES_CORTOS[d.getDay()]} ${d.getDate()}`,
+          time: `${shift.startTime} - ${shift.endTime}`,
+          duration: `${diff}h`,
+          status: isToday ? "En curso" : "Próximo"
+        });
+      }
+    });
+
+    const statsData = [
+      { label: "Próximos Turnos", value: upcoming.length.toString(), icon: <Calendar className="w-5 h-5" />, trend: "Pendientes", color: "text-blue-500", bg: "bg-blue-500/10" },
+      { label: "Horas del Mes", value: `${Math.round(monthHours)}h`, icon: <Clock className="w-5 h-5" />, trend: "Total acumulado", color: "text-purple-500", bg: "bg-purple-500/10" },
+      { label: "Ganancias del Mes", value: `$${monthEarnings.toLocaleString('es-CL')}`, icon: <DollarSign className="w-5 h-5" />, trend: "Proyección actual", color: "text-green-500", bg: "bg-green-500/10" },
+    ];
+
+    if (recentActivityList.length === 0) {
+      recentActivityList.push({ id: 99, text: "Bienvenido a Shiftly, comienza a registrar tus turnos.", time: "Ahora" });
+    }
+
+    return { stats: statsData, upcomingShifts: upcoming, recentActivity: recentActivityList, greeting };
+  }, [shiftsData, hourlyRate]);
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex overflow-hidden">
-
-      {/* BACKGROUND EFFECTS */}
-      <div className="fixed inset-0 z-0 pointer-events-none">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-primary/5 blur-[120px]" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-secondary/5 blur-[120px]" />
-      </div>
-
-      {/* SIDEBAR */}
-      <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
-
-      {/* MAIN CONTENT */}
-      <main className="flex-1 h-screen overflow-y-auto relative z-10 p-6 lg:p-12">
+    <main className="flex-1 h-screen overflow-y-auto relative z-10 p-6 lg:p-12">
         <div className="max-w-5xl mx-auto space-y-8 lg:space-y-12">
 
           {/* HEADER */}
@@ -122,8 +166,9 @@ export default function Dashboard() {
             className="flex flex-col md:flex-row md:items-end justify-between gap-4"
           >
             <div>
-              <h2 className="text-sm font-medium text-muted-foreground mb-1">Bienvenida,</h2>
-              <h1 className="text-4xl lg:text-5xl font-serif tracking-tight text-foreground">Isidora!</h1>
+              <h2 className="text-sm font-medium text-muted-foreground mb-1">{greeting},</h2>
+              <h1 className="text-4xl lg:text-5xl font-serif tracking-tight text-foreground mb-2">{userName}!</h1>
+              <p className="text-sm font-medium text-primary bg-primary/10 w-fit px-3 py-1 rounded-full">{userRole}</p>
             </div>
 
             <div className="flex items-center gap-3">
@@ -131,16 +176,15 @@ export default function Dashboard() {
                 <Bell className="w-5 h-5 text-foreground" />
                 <span className="absolute top-2 right-2.5 w-2 h-2 bg-primary rounded-full border border-card" />
               </button>
-              <div className="h-12 w-12 rounded-full bg-gradient-to-tr from-primary to-secondary p-0.5 cursor-pointer hover:scale-105 transition-transform">
+              <Link href="/perfil" className="h-12 w-12 rounded-full bg-gradient-to-tr from-primary to-secondary p-0.5 cursor-pointer hover:scale-105 transition-transform block">
                 <div className="w-full h-full rounded-full bg-card flex items-center justify-center overflow-hidden">
-                  <User className="w-6 h-6 text-foreground/50" />
+                  <span className="text-xl font-serif font-bold text-foreground">{userName.charAt(0).toUpperCase()}</span>
                 </div>
-              </div>
+              </Link>
             </div>
           </motion.header>
 
           <AnimatePresence mode="wait">
-            {activeTab === "overview" && (
               <motion.div
                 key="overview"
                 initial={{ opacity: 0, y: 20 }}
@@ -164,9 +208,13 @@ export default function Dashboard() {
                       <button className="text-sm font-medium text-primary hover:text-primary/80 transition-colors">Ver Todo</button>
                     </div>
                     <div className="bg-card/30 backdrop-blur-xl border border-border/50 rounded-3xl p-2 flex flex-col gap-2">
-                      {upcomingShifts.map((shift, index) => (
+                      {upcomingShifts.length > 0 ? upcomingShifts.map((shift, index) => (
                         <ShiftCard key={shift.id} shift={shift} index={index} />
-                      ))}
+                      )) : (
+                        <div className="p-8 text-center text-muted-foreground border border-dashed border-border/50 rounded-2xl mx-2 my-2">
+                          No tienes próximos turnos registrados.
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -193,28 +241,9 @@ export default function Dashboard() {
                   </div>
                 </div>
               </motion.div>
-            )}
-
-            {activeTab !== "overview" && (
-              <motion.div
-                key="other"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.3 }}
-                className="flex items-center justify-center h-64 bg-card/30 backdrop-blur-xl border border-border/50 rounded-3xl"
-              >
-                <div className="text-center space-y-2">
-                  <Activity className="w-10 h-10 text-muted-foreground mx-auto mb-4 opacity-50" />
-                  <h3 className="text-xl font-medium text-foreground">Próximamente</h3>
-                  <p className="text-muted-foreground">Esta sección está actualmente en construcción.</p>
-                </div>
-              </motion.div>
-            )}
           </AnimatePresence>
 
         </div>
       </main>
-    </div>
   );
 }

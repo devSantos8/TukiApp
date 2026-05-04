@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Shiftly | Time & Wage Management",
-  description: "Gestiona tus horas de trabajo de forma inteligente",
+  title: "Shiftly",
+  description: "Aplicación de gestión",
 };
 
 export default function RootLayout({

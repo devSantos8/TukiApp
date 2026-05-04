@@ -10,13 +10,18 @@ import {
   Activity 
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 
-interface SidebarProps {
-  activeTab: string;
-  setActiveTab: (tab: string) => void;
-}
+export function Sidebar() {
+  const pathname = usePathname();
+  const router = useRouter();
 
-export function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
+  const handleSignOut = () => {
+    // Si más adelante añades tokens o localStorage, puedes limpiarlos aquí
+    router.push("/");
+  };
+
   return (
     <motion.aside
       initial={{ x: -100, opacity: 0 }}
@@ -36,38 +41,40 @@ export function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
 
         <nav className="space-y-2">
           {[
-            { id: "overview", icon: <Activity className="w-5 h-5" />, label: "Resumen" },
-            { id: "schedule", icon: <Calendar className="w-5 h-5" />, label: "Horario" },
-            { id: "shifts", icon: <Briefcase className="w-5 h-5" />, label: "Turnos Libres" },
-          ].map((item) => (
-            <button
-              key={item.id}
-              onClick={() => setActiveTab(item.id)}
-              className={cn(
-                "w-full flex items-center gap-3 px-3 lg:px-4 py-3 rounded-2xl transition-all duration-300 relative group",
-                activeTab === item.id ? "text-primary" : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              {activeTab === item.id && (
-                <motion.div
-                  layoutId="active-nav"
-                  className="absolute inset-0 bg-primary/10 rounded-2xl -z-10"
-                  transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                />
-              )}
-              <span className="relative z-10 group-hover:scale-110 transition-transform">{item.icon}</span>
-              <span className="font-medium hidden lg:block relative z-10">{item.label}</span>
-            </button>
-          ))}
+            { path: "/dashboard", icon: <Activity className="w-5 h-5" />, label: "Resumen" },
+            { path: "/horario", icon: <Calendar className="w-5 h-5" />, label: "Horario" },
+            { path: "/turnos", icon: <Briefcase className="w-5 h-5" />, label: "Turnos Libres" },
+          ].map((item) => {
+            const isActive = pathname === item.path;
+            return (
+              <Link
+                key={item.path}
+                href={item.path}
+                className={cn(
+                  "w-full flex items-center gap-3 px-3 lg:px-4 py-3 rounded-2xl transition-all duration-300 relative group",
+                  isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {isActive && (
+                  <motion.div
+                    layoutId="active-nav"
+                    className="absolute inset-0 bg-primary/10 rounded-2xl -z-10"
+                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                  />
+                )}
+                <span className="relative z-10 group-hover:scale-110 transition-transform">{item.icon}</span>
+                <span className="font-medium hidden lg:block relative z-10">{item.label}</span>
+              </Link>
+            );
+          })}
         </nav>
       </div>
 
       <div className="space-y-2">
-        <button className="w-full flex items-center gap-3 px-3 lg:px-4 py-3 rounded-2xl text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all">
-          <Settings className="w-5 h-5 shrink-0" />
-          <span className="font-medium hidden lg:block">Configuración</span>
-        </button>
-        <button className="w-full flex items-center gap-3 px-3 lg:px-4 py-3 rounded-2xl text-red-500/70 hover:text-red-500 hover:bg-red-500/10 transition-all">
+        <button 
+          onClick={handleSignOut}
+          className="w-full flex items-center gap-3 px-3 lg:px-4 py-3 rounded-2xl text-red-500/70 hover:text-red-500 hover:bg-red-500/10 transition-all"
+        >
           <LogOut className="w-5 h-5 shrink-0" />
           <span className="font-medium hidden lg:block">Cerrar Sesión</span>
         </button>
