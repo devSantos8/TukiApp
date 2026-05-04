@@ -1,9 +1,28 @@
-import { Button } from "@heroui/react";
+import { AuthComponent } from "@/app/components/sign-up";
+
+// A simple placeholder logo for demonstration
+const CustomLogo = () => (
+  <div className="bg-blue-500 text-white rounded-md p-1.5">
+    <svg 
+      className="h-4 w-4" 
+      xmlns="http://www.w3.org/2000/svg" 
+      viewBox="0 0 24 24" 
+      fill="none" 
+      stroke="currentColor" 
+      strokeWidth="2" 
+      strokeLinecap="round" 
+      strokeLinejoin="round"
+    >
+      <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+    </svg>
+  </div>
+);
 
 export default function Home() {
   return (
-    <div className="flex h-screen w-full items-center justify-center">
-      <Button>HeroUI Listo</Button>
-    </div>
+    <AuthComponent 
+      logo={<CustomLogo />} 
+      brandName="Shiftly" 
+    />
   );
 }
