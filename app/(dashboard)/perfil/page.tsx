@@ -2,22 +2,15 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import { Settings, DollarSign, Save, User, Briefcase } from "lucide-react";
+import { DollarSign, Save, User, Briefcase } from "lucide-react";
 import { useSettings } from "@/app/contexts/SettingsContext";
 
 export default function PerfilPage() {
   const { hourlyRate, setHourlyRate, userName, setUserName, userRole, setUserRole } = useSettings();
-  const [localRate, setLocalRate] = React.useState(hourlyRate.toString());
-  const [localName, setLocalName] = React.useState(userName);
-  const [localRole, setLocalRole] = React.useState(userRole);
+  const [localRate, setLocalRate] = React.useState(() => hourlyRate.toString());
+  const [localName, setLocalName] = React.useState(() => userName);
+  const [localRole, setLocalRole] = React.useState(() => userRole);
   const [saved, setSaved] = React.useState(false);
-
-  // Sync state when context loads initially from localStorage
-  React.useEffect(() => {
-    setLocalRate(hourlyRate.toString());
-    setLocalName(userName);
-    setLocalRole(userRole);
-  }, [hourlyRate, userName, userRole]);
 
   const handleSave = () => {
     const parsed = parseInt(localRate, 10);

@@ -65,7 +65,7 @@ const StatCard = ({ stat, index, className }: { stat: StatItem; index: number; c
       </button>
     </div>
     <div className="relative z-10">
-      <h3 className="text-lg min-[390px]:text-xl sm:text-2xl lg:text-3xl tracking-tight text-foreground mb-1" style={premiumFontStyle}>{stat.value}</h3>
+      <h3 suppressHydrationWarning className="text-lg min-[390px]:text-xl sm:text-2xl lg:text-3xl tracking-tight text-foreground mb-1" style={premiumFontStyle}>{stat.value}</h3>
       <p className="text-[11px] sm:text-sm font-medium text-foreground/80">{stat.label}</p>
       <p className="text-[10px] lg:text-xs text-muted-foreground mt-2">{stat.trend}</p>
     </div>

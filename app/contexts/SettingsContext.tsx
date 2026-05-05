@@ -44,57 +44,52 @@ interface SettingsContextType {
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
 
+const getInitialRate = (): number => {
+  if (typeof window === "undefined") return 5000;
+  const saved = localStorage.getItem("shiftly_hourly_rate");
+  return saved ? parseInt(saved, 10) : 5000;
+};
+
+const getInitialName = (): string => {
+  if (typeof window === "undefined") return "Isidora";
+  const saved = localStorage.getItem("shiftly_user_name");
+  return saved || "Isidora";
+};
+
+const getInitialRole = (): string => {
+  if (typeof window === "undefined") return "Cajera";
+  const saved = localStorage.getItem("shiftly_user_role");
+  return saved || "Cajera";
+};
+
+const getInitialShifts = (): Record<string, ShiftData> => {
+  if (typeof window === "undefined") return {};
+  const saved = localStorage.getItem("shiftly_shifts_data_v2");
+  if (saved) {
+    try {
+      return JSON.parse(saved);
+    } catch {
+      return {};
+    }
+  }
+  return {};
+};
+
+const getInitialTheme = (): ThemeMode => {
+  if (typeof window === "undefined") return "blanco";
+  return normalizeTheme(localStorage.getItem("shiftly_theme"));
+};
+
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
-  const [hourlyRate, setHourlyRateState] = useState(5000);
-  const [userName, setUserNameState] = useState("Isidora");
-  const [userRole, setUserRoleState] = useState("Cajera");
-  const [shiftsData, setShiftsData] = useState<Record<string, ShiftData>>({});
-  const [theme, setThemeState] = useState<ThemeMode>("blanco");
-
-  const setTheme = (newTheme: ThemeMode) => {
-    const safeTheme = normalizeTheme(newTheme);
-    setThemeState(safeTheme);
-    localStorage.setItem("shiftly_theme", safeTheme);
-    document.documentElement.setAttribute("data-theme", safeTheme);
-  };
+  const [hourlyRate, setHourlyRateState] = useState(getInitialRate);
+  const [userName, setUserNameState] = useState(getInitialName);
+  const [userRole, setUserRoleState] = useState(getInitialRole);
+  const [shiftsData, setShiftsData] = useState<Record<string, ShiftData>>(getInitialShifts);
+  const [theme, setThemeState] = useState<ThemeMode>(getInitialTheme);
 
   useEffect(() => {
-    let savedRate = 5000;
-    const saved = localStorage.getItem("shiftly_hourly_rate");
-    if (saved) {
-      savedRate = parseInt(saved, 10);
-      setHourlyRateState(savedRate);
-    }
-
-    const savedName = localStorage.getItem("shiftly_user_name");
-    if (savedName) setUserNameState(savedName);
-
-    const savedRole = localStorage.getItem("shiftly_user_role");
-    if (savedRole) setUserRoleState(savedRole);
-    
-    const savedTheme = normalizeTheme(localStorage.getItem("shiftly_theme"));
-    setThemeState(savedTheme);
-    document.documentElement.setAttribute("data-theme", savedTheme);
-
-    // Check if shifts are in local storage, otherwise start empty
-    const savedShifts = localStorage.getItem("shiftly_shifts_data_v2");
-    if (savedShifts) {
-      try {
-        setShiftsData(JSON.parse(savedShifts));
-      } catch (e) {
-        setShiftsData({});
-      }
-    } else {
-      setShiftsData({});
-    }
-  }, []);
-
-  // Save shifts to localStorage whenever they change
-  useEffect(() => {
-    if (Object.keys(shiftsData).length > 0) {
-      localStorage.setItem("shiftly_shifts_data_v2", JSON.stringify(shiftsData));
-    }
-  }, [shiftsData]);
+    document.documentElement.setAttribute("data-theme", theme);
+  }, [theme]);
 
   const setHourlyRate = (rate: number) => {
     setHourlyRateState(rate);
@@ -109,6 +104,13 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const setUserRole = (role: string) => {
     setUserRoleState(role);
     localStorage.setItem("shiftly_user_role", role);
+  };
+
+  const setTheme = (newTheme: ThemeMode) => {
+    const safeTheme = normalizeTheme(newTheme);
+    setThemeState(safeTheme);
+    localStorage.setItem("shiftly_theme", safeTheme);
+    document.documentElement.setAttribute("data-theme", safeTheme);
   };
 
   return (
