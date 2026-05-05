@@ -2,6 +2,12 @@
 
 import React, { createContext, useContext, useState, useEffect } from "react";
 
+export type ThemeMode = "blanco" | "negro";
+
+const normalizeTheme = (themeValue: string | null): ThemeMode => (
+  themeValue === "negro" ? "negro" : "blanco"
+);
+
 export interface CashBreakdown {
   c50: number; c100: number; c500: number;
   b1000: number; b2000: number; b5000: number; b10000: number; b20000: number;
@@ -32,8 +38,8 @@ interface SettingsContextType {
   setUserRole: (role: string) => void;
   shiftsData: Record<string, ShiftData>;
   setShiftsData: React.Dispatch<React.SetStateAction<Record<string, ShiftData>>>;
-  theme: string;
-  setTheme: (t: string) => void;
+  theme: ThemeMode;
+  setTheme: (t: ThemeMode) => void;
 }
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
@@ -43,12 +49,13 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [userName, setUserNameState] = useState("Isidora");
   const [userRole, setUserRoleState] = useState("Cajera");
   const [shiftsData, setShiftsData] = useState<Record<string, ShiftData>>({});
-  const [theme, setThemeState] = useState("blanco");
+  const [theme, setThemeState] = useState<ThemeMode>("blanco");
 
-  const setTheme = (newTheme: string) => {
-    setThemeState(newTheme);
-    localStorage.setItem("shiftly_theme", newTheme);
-    document.documentElement.setAttribute('data-theme', newTheme);
+  const setTheme = (newTheme: ThemeMode) => {
+    const safeTheme = normalizeTheme(newTheme);
+    setThemeState(safeTheme);
+    localStorage.setItem("shiftly_theme", safeTheme);
+    document.documentElement.setAttribute("data-theme", safeTheme);
   };
 
   useEffect(() => {
@@ -65,13 +72,9 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     const savedRole = localStorage.getItem("shiftly_user_role");
     if (savedRole) setUserRoleState(savedRole);
     
-    const savedTheme = localStorage.getItem("shiftly_theme");
-    if (savedTheme) {
-      setThemeState(savedTheme);
-      document.documentElement.setAttribute('data-theme', savedTheme);
-    } else {
-      document.documentElement.setAttribute('data-theme', "blanco");
-    }
+    const savedTheme = normalizeTheme(localStorage.getItem("shiftly_theme"));
+    setThemeState(savedTheme);
+    document.documentElement.setAttribute("data-theme", savedTheme);
 
     // Check if shifts are in local storage, otherwise start empty
     const savedShifts = localStorage.getItem("shiftly_shifts_data_v2");
