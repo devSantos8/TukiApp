@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -62,6 +62,73 @@ const premiumFontStyle = {
   fontFamily: "var(--font-space-grotesk), var(--font-geist-sans), sans-serif",
 } as const;
 
+const useMediaQuery = (query: string): boolean => {
+  const getMatches = (q: string): boolean => {
+    if (typeof window !== 'undefined') {
+      return window.matchMedia(q).matches;
+    }
+    return false;
+  };
+
+  const [matches, setMatches] = useState(() => getMatches(query));
+
+  useEffect(() => {
+    const media = window.matchMedia(query);
+    
+    const listener = (e: MediaQueryListEvent) => setMatches(e.matches);
+    media.addEventListener('change', listener);
+    
+    return () => media.removeEventListener('change', listener);
+  }, [query]);
+
+  return matches;
+};
+
+const useSwipeGesture = (
+  ref: React.RefObject<HTMLDivElement | null>,
+  onSwipeLeft: () => void,
+  onSwipeRight: () => void,
+  minSwipeDistance = 50
+) => {
+  const touchStart = useRef<number | null>(null);
+  const touchEnd = useRef<number | null>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    const onTouchStart = (e: TouchEvent) => {
+      touchEnd.current = null;
+      touchStart.current = e.touches[0].clientX;
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      touchEnd.current = e.touches[0].clientX;
+    };
+
+    const onTouchEnd = () => {
+      if (!touchStart.current || !touchEnd.current) return;
+      
+      const distance = touchStart.current - touchEnd.current;
+      const isLeftSwipe = distance > minSwipeDistance;
+      const isRightSwipe = distance < -minSwipeDistance;
+      
+      if (isLeftSwipe) onSwipeLeft();
+      if (isRightSwipe) onSwipeRight();
+    };
+
+    el.addEventListener('touchstart', onTouchStart, { passive: true });
+    el.addEventListener('touchmove', onTouchMove, { passive: true });
+    el.addEventListener('touchend', onTouchEnd, { passive: true });
+
+    return () => {
+      el.removeEventListener('touchstart', onTouchStart);
+      el.removeEventListener('touchmove', onTouchMove);
+      el.removeEventListener('touchend', onTouchEnd);
+    };
+  }, [ref, onSwipeLeft, onSwipeRight, minSwipeDistance]);
+};
+
 const PRESET_COLORS = [
   { name: "Azul", class: "bg-blue-500", var: "blue" },
   { name: "Morado", class: "bg-purple-500", var: "purple" },
@@ -87,6 +154,7 @@ export default function Horario() {
   const monthDays = React.useMemo(() => getDaysOfMonth(new Date(currentDate)), [currentDate]);
   const [currentTime, setCurrentTime] = useState("");
   const [viewMode, setViewMode] = useState<"semana" | "mes">("semana");
+  const mobileWeekRef = useRef<HTMLDivElement>(null);
 
   // Estados para Turnos
   const { hourlyRate, shiftsData, setShiftsData, userName } = useSettings();
@@ -184,6 +252,8 @@ export default function Horario() {
     else newDate.setMonth(newDate.getMonth() + 1);
     setCurrentDate(newDate);
   };
+
+  useSwipeGesture(mobileWeekRef, nextPeriod, prevPeriod);
 
   const goToToday = () => {
     setCurrentDate(new Date());
@@ -363,7 +433,7 @@ export default function Horario() {
 
   return (
     <>
-      <div className="relative z-10 p-4">
+      <div className="relative z-10 p-4" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}>
         <div className="max-w-6xl mx-auto space-y-6">
 
           {/* HEADER - Prominent for mobile */}
@@ -462,6 +532,7 @@ export default function Horario() {
                 {/* Mobile: Horizontal scroll */}
                 <motion.div
                   key="semana-mobile"
+                  ref={mobileWeekRef}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -20 }}
