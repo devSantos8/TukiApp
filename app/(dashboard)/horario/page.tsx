@@ -4,10 +4,8 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  User,
   Calendar as CalendarIcon,
   Clock,
-  MapPin,
   Coffee,
   CheckCircle2,
   Plus,
@@ -60,6 +58,9 @@ const getDaysOfMonth = (currentDate: Date) => {
 const DIES_ES = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 const DIES_CORTOS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 const MESES_ES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+const premiumFontStyle = {
+  fontFamily: "var(--font-space-grotesk), var(--font-geist-sans), sans-serif",
+} as const;
 
 const PRESET_COLORS = [
   { name: "Azul", class: "bg-blue-500", var: "blue" },
@@ -82,8 +83,8 @@ const getColorClass = (colorVar?: string) => {
 
 export default function Horario() {
   const [currentDate, setCurrentDate] = useState(new Date());
-  const [weekDays, setWeekDays] = useState<Date[]>(() => getDaysOfWeek(new Date()));
-  const [monthDays, setMonthDays] = useState<Date[]>(() => getDaysOfMonth(new Date()));
+  const weekDays = React.useMemo(() => getDaysOfWeek(new Date(currentDate)), [currentDate]);
+  const monthDays = React.useMemo(() => getDaysOfMonth(new Date(currentDate)), [currentDate]);
   const [currentTime, setCurrentTime] = useState("");
   const [viewMode, setViewMode] = useState<"semana" | "mes">("semana");
 
@@ -111,12 +112,6 @@ export default function Horario() {
   });
 
   useEffect(() => {
-    // Al cambiar la fecha, actualizamos los arreglos de días
-    setWeekDays(getDaysOfWeek(currentDate));
-    setMonthDays(getDaysOfMonth(currentDate));
-  }, [currentDate]);
-
-  useEffect(() => {
     const timer = setInterval(() => {
       const now = new Date();
       setCurrentTime(now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }));
@@ -125,22 +120,21 @@ export default function Horario() {
     return () => clearInterval(timer);
   }, []);
 
-  // Efecto para calcular el total si está en modo detallado
-  useEffect(() => {
-    if (showDetailedRegister) {
-      const total =
-        (cashDetails.c50 * 50) +
-        (cashDetails.c100 * 100) +
-        (cashDetails.c500 * 500) +
-        (cashDetails.b1000 * 1000) +
-        (cashDetails.b2000 * 2000) +
-        (cashDetails.b5000 * 5000) +
-        (cashDetails.b10000 * 10000) +
-        (cashDetails.b20000 * 20000) +
-        cashDetails.debit;
-      setRegisterTotal(total > 0 ? total.toString() : "");
-    }
-  }, [cashDetails, showDetailedRegister]);
+  const detailedRegisterTotal = React.useMemo(() => {
+    const total =
+      (cashDetails.c50 * 50) +
+      (cashDetails.c100 * 100) +
+      (cashDetails.c500 * 500) +
+      (cashDetails.b1000 * 1000) +
+      (cashDetails.b2000 * 2000) +
+      (cashDetails.b5000 * 5000) +
+      (cashDetails.b10000 * 10000) +
+      (cashDetails.b20000 * 20000) +
+      cashDetails.debit;
+    return total > 0 ? total.toString() : "";
+  }, [cashDetails]);
+
+  const effectiveRegisterTotal = showDetailedRegister ? detailedRegisterTotal : registerTotal;
 
   const handleCashDetailChange = (field: keyof CashBreakdown, value: string) => {
     const num = parseInt(value) || 0;
@@ -251,7 +245,7 @@ export default function Horario() {
       role: shiftLabel || (existing ? existing.role : "Turno"),
       location: "",
       earnings,
-      registerTotal: registerTotal ? parseInt(registerTotal) : undefined,
+      registerTotal: effectiveRegisterTotal ? parseInt(effectiveRegisterTotal, 10) : undefined,
       cashBreakdown: showDetailedRegister ? cashDetails : undefined,
       isExtra: existing ? existing.isExtra : true
     };
@@ -389,7 +383,7 @@ export default function Horario() {
                 </span>
               </div>
               <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 mt-1">
-                <h1 className="text-4xl lg:text-5xl font-serif tracking-tight text-foreground capitalize">
+                <h1 className="text-4xl lg:text-5xl tracking-tight text-foreground capitalize" style={premiumFontStyle}>
                   {MESES_ES[currentDate.getMonth()]} {currentDate.getFullYear()}
                 </h1>
 
@@ -455,7 +449,7 @@ export default function Horario() {
               
               <Link href="/perfil" className="h-12 w-12 rounded-full bg-gradient-to-tr from-primary to-secondary p-0.5 cursor-pointer hover:scale-105 transition-transform block">
                 <div className="w-full h-full rounded-full bg-card flex items-center justify-center overflow-hidden">
-                  <span className="text-xl font-serif font-bold text-foreground">{userName?.charAt(0).toUpperCase()}</span>
+                  <span className="text-xl font-bold text-foreground" style={premiumFontStyle}>{userName?.charAt(0).toUpperCase()}</span>
                 </div>
               </Link>
             </div>
@@ -693,7 +687,7 @@ export default function Horario() {
               <div className="px-8 py-6 flex items-center justify-between border-b border-border/50">
                 <div className="flex items-center gap-3">
                   <div className="w-1.5 h-6 rounded-full bg-primary" />
-                  <h2 className="text-xl font-serif font-black text-foreground tracking-tight">
+                  <h2 className="text-xl font-black text-foreground tracking-tight" style={premiumFontStyle}>
                     Desglose de Turnos
                   </h2>
                 </div>
@@ -821,7 +815,7 @@ export default function Horario() {
                 <X className="w-5 h-5" />
               </button>
 
-              <h2 className="text-2xl font-serif font-bold text-foreground mb-1">{getShiftForDate(selectedDate) ? "Editar Turno" : "Añadir Turno"}</h2>
+              <h2 className="text-2xl font-bold text-foreground mb-1" style={premiumFontStyle}>{getShiftForDate(selectedDate) ? "Editar Turno" : "Añadir Turno"}</h2>
               <p className="text-sm text-muted-foreground mb-4">
                 {DIES_ES[selectedDate.getDay()]}, {selectedDate.getDate()} de {MESES_ES[selectedDate.getMonth()]} del {selectedDate.getFullYear()}
               </p>
@@ -951,7 +945,7 @@ export default function Horario() {
 
                       <div className="pt-3 flex items-center justify-between font-bold border-t border-border/50 mt-2">
                         <span className="text-sm">Total Calculado:</span>
-                        <span className="text-lg text-primary">${parseInt(registerTotal || "0").toLocaleString('es-CL')}</span>
+                        <span className="text-lg text-primary">${parseInt(detailedRegisterTotal || "0", 10).toLocaleString('es-CL')}</span>
                       </div>
                     </div>
                   )}
@@ -1015,7 +1009,7 @@ export default function Horario() {
                   <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="w-24 h-24 bg-green-500/20 text-green-500 rounded-full flex items-center justify-center mb-2">
                     <CheckCircle2 className="w-12 h-12" />
                   </motion.div>
-                  <h2 className="text-3xl font-serif font-bold text-foreground">¡Calendario Guardado!</h2>
+                  <h2 className="text-3xl font-bold text-foreground" style={premiumFontStyle}>¡Calendario Guardado!</h2>
                   <p className="text-muted-foreground text-center">Tus turnos se han agendado correctamente.</p>
                 </div>
               ) : (
@@ -1023,7 +1017,7 @@ export default function Horario() {
                   {/* LEFT PANEL - CALENDAR */}
                   <div className="w-full lg:w-[40%] flex flex-col border-b lg:border-b-0 lg:border-r border-border bg-card/50 p-6">
                     <div className="mb-6">
-                      <h2 className="text-2xl font-serif font-bold text-foreground">Planificador</h2>
+                      <h2 className="text-2xl font-bold text-foreground" style={premiumFontStyle}>Planificador</h2>
                       <p className="text-sm text-muted-foreground mt-1">Selecciona los días que compartirán el mismo horario.</p>
                     </div>
 

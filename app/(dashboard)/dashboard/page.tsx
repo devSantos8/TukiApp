@@ -7,22 +7,45 @@ import {
   Calendar,
   Clock,
   DollarSign,
-  Briefcase,
-  Settings,
-  LogOut,
-  User,
   ChevronRight,
-  MoreVertical,
-  Activity
+  MoreVertical
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeSwitcher } from "@/app/components/ThemeSwitcher";
-import { useSettings } from "@/app/contexts/SettingsContext";
+import { useSettings, type ShiftData } from "@/app/contexts/SettingsContext";
 
 const DIES_CORTOS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+const premiumFontStyle = {
+  fontFamily: "var(--font-space-grotesk), var(--font-geist-sans), sans-serif",
+} as const;
+
+type StatItem = {
+  label: string;
+  value: string;
+  icon: React.ReactNode;
+  trend: string;
+  color: string;
+  bg: string;
+};
+
+type UpcomingShift = {
+  id: string;
+  role: string;
+  location: string;
+  date: string;
+  time: string;
+  duration: string;
+  status: "En curso" | "Próximo";
+};
+
+type RecentActivityItem = {
+  id: number;
+  text: string;
+  time: string;
+};
 
 // --- COMPONENTS ---
-const StatCard = ({ stat, index }: { stat: any, index: number }) => (
+const StatCard = ({ stat, index }: { stat: StatItem; index: number }) => (
   <motion.div
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
@@ -39,14 +62,14 @@ const StatCard = ({ stat, index }: { stat: any, index: number }) => (
       </button>
     </div>
     <div className="relative z-10">
-      <h3 className="text-2xl lg:text-3xl font-serif tracking-tight text-foreground mb-1">{stat.value}</h3>
+      <h3 className="text-2xl lg:text-3xl tracking-tight text-foreground mb-1" style={premiumFontStyle}>{stat.value}</h3>
       <p className="text-sm font-medium text-foreground/80">{stat.label}</p>
       <p className="text-[10px] lg:text-xs text-muted-foreground mt-2">{stat.trend}</p>
     </div>
   </motion.div>
 );
 
-const ShiftCard = ({ shift, index }: { shift: any, index: number }) => (
+const ShiftCard = ({ shift, index }: { shift: UpcomingShift; index: number }) => (
   <motion.div
     initial={{ opacity: 0, x: -20 }}
     animate={{ opacity: 1, x: 0 }}
@@ -80,7 +103,7 @@ const ShiftCard = ({ shift, index }: { shift: any, index: number }) => (
 );
 
 export default function Dashboard() {
-  const { shiftsData, hourlyRate, userName, userRole } = useSettings();
+  const { shiftsData, userName, userRole } = useSettings();
 
   const { stats, upcomingShifts, recentActivity, greeting } = React.useMemo(() => {
     const today = new Date();
@@ -92,15 +115,15 @@ export default function Dashboard() {
     if (hour >= 5 && hour < 12) greeting = "Buenos Días";
     else if (hour >= 12 && hour < 19) greeting = "Buenas Tardes";
 
-    const allShifts = Object.values(shiftsData).sort((a, b) => a.dateStr.localeCompare(b.dateStr));
+    const allShifts: ShiftData[] = Object.values(shiftsData).sort((a, b) => a.dateStr.localeCompare(b.dateStr));
 
     let monthEarnings = 0;
     let monthHours = 0;
-    const upcoming: any[] = [];
+    const upcoming: UpcomingShift[] = [];
 
     // Recent activity (Last 3 past shifts)
     const pastShifts = allShifts.filter(s => s.dateStr < todayStr).reverse().slice(0, 3);
-    const recentActivityList = pastShifts.map((s, i) => {
+    const recentActivityList: RecentActivityItem[] = pastShifts.map((s, i) => {
       const d = new Date(s.dateStr + "T00:00:00");
       return {
         id: i,
@@ -140,7 +163,7 @@ export default function Dashboard() {
       }
     });
 
-    const statsData = [
+    const statsData: StatItem[] = [
       { label: "Próximos Turnos", value: upcoming.length.toString(), icon: <Calendar className="w-5 h-5" />, trend: "Pendientes", color: "text-blue-500", bg: "bg-blue-500/10" },
       { label: "Horas del Mes", value: `${Math.round(monthHours)}h`, icon: <Clock className="w-5 h-5" />, trend: "Total acumulado", color: "text-purple-500", bg: "bg-purple-500/10" },
       { label: "Ganancias del Mes", value: `$${monthEarnings.toLocaleString('es-CL')}`, icon: <DollarSign className="w-5 h-5" />, trend: "Proyección actual", color: "text-green-500", bg: "bg-green-500/10" },
@@ -151,7 +174,7 @@ export default function Dashboard() {
     }
 
     return { stats: statsData, upcomingShifts: upcoming, recentActivity: recentActivityList, greeting };
-  }, [shiftsData, hourlyRate]);
+  }, [shiftsData]);
 
   return (
     <div className="relative z-10 p-6 lg:p-12">
@@ -166,7 +189,7 @@ export default function Dashboard() {
         >
           <div>
             <h2 className="text-sm font-medium text-muted-foreground mb-1">{greeting},</h2>
-            <h1 className="text-3xl lg:text-5xl font-serif tracking-tight text-foreground mb-2">{userName}!</h1>
+            <h1 className="text-3xl lg:text-5xl tracking-tight text-foreground mb-2" style={premiumFontStyle}>{userName}!</h1>
             <div className="flex items-center gap-2">
               <p className="text-xs font-bold text-primary bg-primary/10 w-fit px-3 py-1 rounded-full uppercase tracking-wider">{userRole}</p>
               <div className="md:hidden">
@@ -182,7 +205,7 @@ export default function Dashboard() {
 
             <Link href="/perfil" className="h-10 w-10 lg:h-12 lg:w-12 rounded-full bg-gradient-to-tr from-primary to-secondary p-0.5 cursor-pointer hover:scale-105 transition-transform block">
               <div className="w-full h-full rounded-full bg-card flex items-center justify-center overflow-hidden">
-                <span className="text-lg lg:text-xl font-serif font-bold text-foreground">{userName.charAt(0).toUpperCase()}</span>
+                <span className="text-lg lg:text-xl font-bold text-foreground" style={premiumFontStyle}>{userName.charAt(0).toUpperCase()}</span>
               </div>
             </Link>
           </div>
@@ -208,7 +231,7 @@ export default function Dashboard() {
               {/* SHIFTS LIST */}
               <div className="lg:col-span-2 space-y-6">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-2xl font-serif tracking-tight text-foreground">Tu Horario</h3>
+                  <h3 className="text-2xl tracking-tight text-foreground" style={premiumFontStyle}>Tu Horario</h3>
                   <button className="text-sm font-medium text-primary hover:text-primary/80 transition-colors">Ver Todo</button>
                 </div>
                 <div className="bg-card/30 backdrop-blur-xl border border-border/50 rounded-3xl p-2 flex flex-col gap-2">
@@ -224,7 +247,7 @@ export default function Dashboard() {
 
               {/* RECENT ACTIVITY */}
               <div className="space-y-6">
-                <h3 className="text-2xl font-serif tracking-tight text-foreground">Actividad Reciente</h3>
+                <h3 className="text-2xl tracking-tight text-foreground" style={premiumFontStyle}>Actividad Reciente</h3>
                 <div className="bg-card/30 backdrop-blur-xl border border-border/50 rounded-3xl p-6">
                   <div className="relative border-l border-border/50 ml-3 space-y-6">
                     {recentActivity.map((activity, index) => (
