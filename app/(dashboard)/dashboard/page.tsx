@@ -39,9 +39,9 @@ const StatCard = ({ stat, index }: { stat: any, index: number }) => (
       </button>
     </div>
     <div className="relative z-10">
-      <h3 className="text-3xl font-serif tracking-tight text-foreground mb-1">{stat.value}</h3>
+      <h3 className="text-2xl lg:text-3xl font-serif tracking-tight text-foreground mb-1">{stat.value}</h3>
       <p className="text-sm font-medium text-foreground/80">{stat.label}</p>
-      <p className="text-xs text-muted-foreground mt-2">{stat.trend}</p>
+      <p className="text-[10px] lg:text-xs text-muted-foreground mt-2">{stat.trend}</p>
     </div>
   </motion.div>
 );
@@ -97,7 +97,7 @@ export default function Dashboard() {
     let monthEarnings = 0;
     let monthHours = 0;
     const upcoming: any[] = [];
-    
+
     // Recent activity (Last 3 past shifts)
     const pastShifts = allShifts.filter(s => s.dateStr < todayStr).reverse().slice(0, 3);
     const recentActivityList = pastShifts.map((s, i) => {
@@ -112,7 +112,7 @@ export default function Dashboard() {
     allShifts.forEach(shift => {
       if (shift.dateStr.startsWith(currentMonthPrefix)) {
         monthEarnings += shift.earnings;
-        
+
         const [startH, startM] = shift.startTime.split(':').map(Number);
         const [endH, endM] = shift.endTime.split(':').map(Number);
         let diff = (endH + endM / 60) - (startH + startM / 60);
@@ -155,92 +155,99 @@ export default function Dashboard() {
 
   return (
     <div className="relative z-10 p-6 lg:p-12">
-        <div className="max-w-5xl mx-auto space-y-8 lg:space-y-12">
+      <div className="max-w-5xl mx-auto space-y-8 lg:space-y-12">
 
-          {/* HEADER */}
-          <motion.header
-            initial={{ y: -20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.1, duration: 0.4, ease: "easeOut" }}
-            className="flex flex-col md:flex-row md:items-end justify-between gap-4"
-          >
-            <div>
-              <h2 className="text-sm font-medium text-muted-foreground mb-1">{greeting},</h2>
-              <h1 className="text-4xl lg:text-5xl font-serif tracking-tight text-foreground mb-2">{userName}!</h1>
-              <p className="text-sm font-medium text-primary bg-primary/10 w-fit px-3 py-1 rounded-full">{userRole}</p>
+        {/* HEADER */}
+        <motion.header
+          initial={{ y: -20, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ delay: 0.1, duration: 0.4, ease: "easeOut" }}
+          className="flex flex-col md:flex-row md:items-end justify-between gap-6"
+        >
+          <div>
+            <h2 className="text-sm font-medium text-muted-foreground mb-1">{greeting},</h2>
+            <h1 className="text-3xl lg:text-5xl font-serif tracking-tight text-foreground mb-2">{userName}!</h1>
+            <div className="flex items-center gap-2">
+              <p className="text-xs font-bold text-primary bg-primary/10 w-fit px-3 py-1 rounded-full uppercase tracking-wider">{userRole}</p>
+              <div className="md:hidden">
+                <ThemeSwitcher />
+              </div>
             </div>
+          </div>
 
-            <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3">
+            <div className="hidden md:block">
               <ThemeSwitcher />
-              
-              <Link href="/perfil" className="h-12 w-12 rounded-full bg-gradient-to-tr from-primary to-secondary p-0.5 cursor-pointer hover:scale-105 transition-transform block">
-                <div className="w-full h-full rounded-full bg-card flex items-center justify-center overflow-hidden">
-                  <span className="text-xl font-serif font-bold text-foreground">{userName.charAt(0).toUpperCase()}</span>
-                </div>
-              </Link>
             </div>
-          </motion.header>
 
-          <AnimatePresence mode="wait">
-              <motion.div
-                key="overview"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.3 }}
-                className="space-y-8 lg:space-y-12"
-              >
-                {/* STATS GRID */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-6">
-                  {stats.map((stat, index) => (
-                    <StatCard key={index} stat={stat} index={index} />
-                  ))}
+            <Link href="/perfil" className="h-10 w-10 lg:h-12 lg:w-12 rounded-full bg-gradient-to-tr from-primary to-secondary p-0.5 cursor-pointer hover:scale-105 transition-transform block">
+              <div className="w-full h-full rounded-full bg-card flex items-center justify-center overflow-hidden">
+                <span className="text-lg lg:text-xl font-serif font-bold text-foreground">{userName.charAt(0).toUpperCase()}</span>
+              </div>
+            </Link>
+          </div>
+        </motion.header>
+
+        <AnimatePresence mode="wait">
+          <motion.div
+            key="overview"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.3 }}
+            className="space-y-8 lg:space-y-12"
+          >
+            {/* STATS GRID */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-6">
+              {stats.map((stat, index) => (
+                <StatCard key={index} stat={stat} index={index} />
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
+              {/* SHIFTS LIST */}
+              <div className="lg:col-span-2 space-y-6">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-2xl font-serif tracking-tight text-foreground">Tu Horario</h3>
+                  <button className="text-sm font-medium text-primary hover:text-primary/80 transition-colors">Ver Todo</button>
                 </div>
+                <div className="bg-card/30 backdrop-blur-xl border border-border/50 rounded-3xl p-2 flex flex-col gap-2">
+                  {upcomingShifts.length > 0 ? upcomingShifts.map((shift, index) => (
+                    <ShiftCard key={shift.id} shift={shift} index={index} />
+                  )) : (
+                    <div className="p-8 text-center text-muted-foreground border border-dashed border-border/50 rounded-2xl mx-2 my-2">
+                      No tienes próximos turnos registrados.
+                    </div>
+                  )}
+                </div>
+              </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
-                  {/* SHIFTS LIST */}
-                  <div className="lg:col-span-2 space-y-6">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-2xl font-serif tracking-tight text-foreground">Tu Horario</h3>
-                      <button className="text-sm font-medium text-primary hover:text-primary/80 transition-colors">Ver Todo</button>
-                    </div>
-                    <div className="bg-card/30 backdrop-blur-xl border border-border/50 rounded-3xl p-2 flex flex-col gap-2">
-                      {upcomingShifts.length > 0 ? upcomingShifts.map((shift, index) => (
-                        <ShiftCard key={shift.id} shift={shift} index={index} />
-                      )) : (
-                        <div className="p-8 text-center text-muted-foreground border border-dashed border-border/50 rounded-2xl mx-2 my-2">
-                          No tienes próximos turnos registrados.
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* RECENT ACTIVITY */}
-                  <div className="space-y-6">
-                    <h3 className="text-2xl font-serif tracking-tight text-foreground">Actividad Reciente</h3>
-                    <div className="bg-card/30 backdrop-blur-xl border border-border/50 rounded-3xl p-6">
-                      <div className="relative border-l border-border/50 ml-3 space-y-6">
-                        {recentActivity.map((activity, index) => (
-                          <motion.div
-                            key={activity.id}
-                            initial={{ opacity: 0, x: 20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ delay: 0.5 + index * 0.1, duration: 0.4 }}
-                            className="relative pl-6"
-                          >
-                            <span className="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-primary shadow-[0_0_10px_rgba(var(--primary),0.5)]" />
-                            <p className="text-sm text-foreground/90">{activity.text}</p>
-                            <p className="text-xs text-muted-foreground mt-1">{activity.time}</p>
-                          </motion.div>
-                        ))}
-                      </div>
-                    </div>
+              {/* RECENT ACTIVITY */}
+              <div className="space-y-6">
+                <h3 className="text-2xl font-serif tracking-tight text-foreground">Actividad Reciente</h3>
+                <div className="bg-card/30 backdrop-blur-xl border border-border/50 rounded-3xl p-6">
+                  <div className="relative border-l border-border/50 ml-3 space-y-6">
+                    {recentActivity.map((activity, index) => (
+                      <motion.div
+                        key={activity.id}
+                        initial={{ opacity: 0, x: 20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.5 + index * 0.1, duration: 0.4 }}
+                        className="relative pl-6"
+                      >
+                        <span className="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-primary shadow-[0_0_10px_rgba(var(--primary),0.5)]" />
+                        <p className="text-sm text-foreground/90">{activity.text}</p>
+                        <p className="text-xs text-muted-foreground mt-1">{activity.time}</p>
+                      </motion.div>
+                    ))}
                   </div>
                 </div>
-              </motion.div>
-          </AnimatePresence>
+              </div>
+            </div>
+          </motion.div>
+        </AnimatePresence>
 
-        </div>
       </div>
+    </div>
   );
 }
