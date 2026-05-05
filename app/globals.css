@@ -49,50 +49,27 @@
   color-scheme: light;
 }
 
-[data-theme="japones"] {
-  --background: #efece5;
-  --foreground: #2d2b2a;
-  --card: #fdfbf7;
-  --card-foreground: #2d2b2a;
-  --popover: #fdfbf7;
-  --popover-foreground: #2d2b2a;
-  --primary: #c2362b; /* Crimson Red */
+[data-theme="negro"] {
+  --background: #09090b;
+  --foreground: #fafafa;
+  --card: #111113;
+  --card-foreground: #fafafa;
+  --popover: #111113;
+  --popover-foreground: #fafafa;
+  --primary: #7c6cff;
   --primary-foreground: #ffffff;
-  --secondary: #e6e2da;
-  --secondary-foreground: #2d2b2a;
-  --muted: #e6e2da;
-  --muted-foreground: #8a8581;
-  --accent: #e6e2da;
-  --accent-foreground: #2d2b2a;
-  --destructive: #c2362b;
+  --secondary: #1b1b1f;
+  --secondary-foreground: #f4f4f5;
+  --muted: #1b1b1f;
+  --muted-foreground: #a1a1aa;
+  --accent: #1f1f24;
+  --accent-foreground: #f4f4f5;
+  --destructive: #ef4444;
   --destructive-foreground: #ffffff;
-  --border: #d6d0c4;
-  --input: #d6d0c4;
-  --ring: #c2362b;
-  color-scheme: light;
-}
-
-[data-theme="bubblegum"] {
-  --background: #ffd1dc;
-  --foreground: #4a154b;
-  --card: #fff0f5;
-  --card-foreground: #4a154b;
-  --popover: #fff0f5;
-  --popover-foreground: #4a154b;
-  --primary: #ff69b4; /* Hot Pink */
-  --primary-foreground: #ffffff;
-  --secondary: #ffb6c1;
-  --secondary-foreground: #4a154b;
-  --muted: #ffb6c1;
-  --muted-foreground: #c71585;
-  --accent: #ffb6c1;
-  --accent-foreground: #4a154b;
-  --destructive: #ff1493;
-  --destructive-foreground: #ffffff;
-  --border: #ffa6c9;
-  --input: #ffa6c9;
-  --ring: #ff69b4;
-  color-scheme: light;
+  --border: #27272a;
+  --input: #27272a;
+  --ring: #7c6cff;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -182,5 +159,6 @@
   .animation-delay-4000 {
     animation-delay: 4s;
   }
+
 }
 

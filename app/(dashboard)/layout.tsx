@@ -1,6 +1,162 @@
+"use client";
+
 import React from "react";
 import { Sidebar } from "@/app/components/sidebar";
-import { SettingsProvider } from "@/app/contexts/SettingsContext";
+import { SettingsProvider, useSettings } from "@/app/contexts/SettingsContext";
+import { Home, Calendar, Briefcase, LogOut, User } from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { cn } from "@/lib/utils";
+import { motion, AnimatePresence, useSpring, useTransform, useScroll, useMotionValueEvent } from "framer-motion";
+
+function NavItem({ item, isActive }: { item: { path: string; icon: React.ReactNode; label: string }; isActive: boolean }) {
+  const spring = useSpring(1, { stiffness: 400, damping: 30 });
+  const scale = useTransform(spring, [1, 0.92], [1, 0.96]);
+
+  return (
+    <Link href={item.path} className={cn(
+      "relative flex-1 min-w-0 h-12 rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-colors",
+      isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
+    )}>
+      <motion.div 
+        style={{ scale }}
+        onPointerDown={() => spring.set(0.92)}
+        onPointerUp={() => spring.set(1)}
+        className="flex flex-col items-center justify-center gap-0.5"
+      >
+        <div className="relative">
+          {item.icon}
+          {isActive && (
+            <motion.div
+              layoutId="nav-glow"
+              className="absolute inset-0 bg-primary/20 blur-lg rounded-full"
+            />
+          )}
+        </div>
+        <span className={cn("text-[10px] leading-none tracking-tight font-black uppercase transition-all", isActive ? "opacity-100" : "opacity-60")}>
+          {item.label}
+        </span>
+      </motion.div>
+    </Link>
+  );
+}
+
+function FloatingMobileNav() {
+  const pathname = usePathname();
+  
+  const navItems = [
+    { path: "/dashboard", icon: <Home className="w-5 h-5" />, label: "Inicio" },
+    { path: "/horario", icon: <Calendar className="w-5 h-5" />, label: "Horario" },
+    { path: "/perfil", icon: <User className="w-5 h-5" />, label: "Perfil" },
+  ];
+
+  return (
+    <div className="fixed bottom-8 left-0 right-0 z-[100] flex justify-center lg:hidden px-6">
+      <motion.nav 
+        initial={{ y: 100, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        className="relative flex items-center gap-1 bg-black/80 dark:bg-white/10 backdrop-blur-3xl p-2 rounded-[2.5rem] border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.3)]"
+      >
+        {navItems.map((item) => {
+          const isActive = pathname === item.path;
+          return (
+            <Link key={item.path} href={item.path} className="relative p-4 rounded-full group outline-none">
+              {isActive && (
+                <motion.div
+                  layoutId="active-pill"
+                  transition={{ type: "spring", duration: 0.6, bounce: 0.2 }}
+                  className="absolute inset-0 bg-white dark:bg-white/20 rounded-full"
+                />
+              )}
+              <div className={cn(
+                "relative z-10 transition-transform duration-300 group-active:scale-90",
+                isActive ? "text-black dark:text-white" : "text-white/40 hover:text-white/70"
+              )}>
+                {item.icon}
+              </div>
+            </Link>
+          );
+        })}
+      </motion.nav>
+    </div>
+  );
+}
+
+function SidebarMobile({ scrollY }: { scrollY: any }) {
+  // Legacy component kept for reference or secondary uses if needed
+  return null;
+}
+
+function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
+  const { isNavHidden } = useSettings();
+  const mainRef = React.useRef<HTMLElement>(null);
+  const { scrollY } = useScroll({ container: mainRef });
+
+  return (
+    <div className="h-screen bg-background text-foreground flex overflow-hidden relative">
+      {/* PREMIUM BACKGROUND ELEMENTS */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <motion.div 
+          animate={{ 
+            x: [0, 40, 0], 
+            y: [0, 60, 0],
+            scale: [1, 1.1, 1]
+          }}
+          transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute -top-[10%] -left-[10%] w-[50%] h-[50%] rounded-full bg-blue-500/10 blur-[120px] dark:bg-blue-600/5" 
+        />
+        <motion.div 
+          animate={{ 
+            x: [0, -50, 0], 
+            y: [0, 40, 0],
+            scale: [1, 1.2, 1]
+          }}
+          transition={{ duration: 25, repeat: Infinity, ease: "easeInOut", delay: 2 }}
+          className="absolute top-[20%] -right-[10%] w-[45%] h-[45%] rounded-full bg-cyan-400/10 blur-[120px] dark:bg-cyan-500/5" 
+        />
+        <motion.div 
+          animate={{ 
+            x: [0, 30, 0], 
+            y: [0, -50, 0],
+            scale: [1, 1.1, 1]
+          }}
+          transition={{ duration: 18, repeat: Infinity, ease: "easeInOut", delay: 5 }}
+          className="absolute -bottom-[10%] left-[20%] w-[40%] h-[40%] rounded-full bg-indigo-600/10 blur-[120px] dark:bg-indigo-700/5" 
+        />
+      </div>
+
+      <style>{`
+        ::-webkit-scrollbar { width: 4px; background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.08); border-radius: 4px; }
+        * { scrollbar-width: thin; scrollbar-color: rgba(0, 0, 0, 0.08) transparent; }
+      `}</style>
+
+      <div className="z-20 flex-shrink-0 flex">
+        <Sidebar />
+      </div>
+
+      <div className="flex-1 flex min-h-0 relative z-10 my-2 mx-2 lg:my-6 lg:mr-6 lg:ml-0">
+        <div
+          className="hidden lg:block absolute inset-0 bg-card pointer-events-none -z-10"
+          style={{
+            borderRadius: '24px',
+            border: '1px solid var(--border)',
+            boxShadow: '0px 2px 16px 0px rgba(0, 0, 0, 0.04)',
+          }}
+        />
+
+        <main 
+          ref={mainRef}
+          className="flex-1 overflow-y-auto h-full scroll-smooth mr-[-12px] pr-[12px] lg:mr-[-16px] lg:pr-[16px] pb-36 lg:pb-0"
+        >
+          {children}
+        </main>
+      </div>
+
+      <FloatingMobileNav />
+    </div>
+  );
+}
 
 export default function DashboardLayout({
   children,
@@ -9,56 +165,7 @@ export default function DashboardLayout({
 }) {
   return (
     <SettingsProvider>
-      <div className="h-screen bg-background text-foreground flex overflow-hidden">
-        {/* Minimal floating scrollbar */}
-        <style>{`
-          ::-webkit-scrollbar {
-            width: 4px;
-            background: transparent;
-          }
-          ::-webkit-scrollbar-track {
-            background: transparent;
-            border: none;
-            box-shadow: none;
-          }
-          ::-webkit-scrollbar-thumb {
-            background: rgba(0, 0, 0, 0.08);
-            border-radius: 4px;
-          }
-          ::-webkit-scrollbar-thumb:hover {
-            background: rgba(0, 0, 0, 0.2);
-          }
-          * {
-            scrollbar-width: thin;
-            scrollbar-color: rgba(0, 0, 0, 0.08) transparent;
-          }
-        `}</style>
-
-        {/* SIDEBAR */}
-        <div className="z-10 flex-shrink-0 flex">
-          <Sidebar />
-        </div>
-
-        {/* RIGHT AREA */}
-        <div className="flex-1 flex min-h-0 relative z-10 my-4 mr-4 lg:my-6 lg:mr-6">
-          
-          {/* STATIC VISUAL CARD BACKGROUND */}
-          <div 
-            className="absolute inset-0 bg-card pointer-events-none -z-10" 
-            style={{ 
-              borderRadius: '28px',
-              border: '1px solid var(--border)',
-              boxShadow: '0px 2px 16px 0px rgba(0, 0, 0, 0.06)',
-            }}
-          />
-
-          {/* SCROLL CONTAINER */}
-          <main className="flex-1 overflow-y-auto h-full scroll-smooth mr-[-12px] pr-[12px] lg:mr-[-16px] lg:pr-[16px]">
-            {children}
-          </main>
-          
-        </div>
-      </div>
+      <DashboardLayoutContent>{children}</DashboardLayoutContent>
     </SettingsProvider>
   );
 }
