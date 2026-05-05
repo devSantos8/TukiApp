@@ -154,7 +154,7 @@ export default function Dashboard() {
   }, [shiftsData, hourlyRate]);
 
   return (
-    <main className="flex-1 h-screen overflow-y-auto relative z-10 p-6 lg:p-12">
+    <div className="relative z-10 p-6 lg:p-12">
         <div className="max-w-5xl mx-auto space-y-8 lg:space-y-12">
 
           {/* HEADER */}
@@ -241,6 +241,6 @@ export default function Dashboard() {
           </AnimatePresence>
 
         </div>
-      </main>
+      </div>
   );
 }

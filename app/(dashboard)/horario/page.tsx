@@ -369,7 +369,7 @@ export default function Horario() {
 
   return (
     <>
-      <main className="flex-1 h-screen overflow-y-auto relative z-10 p-6 lg:p-12">
+      <div className="relative z-10 p-6 lg:p-12">
         <div className="max-w-6xl mx-auto space-y-8 lg:space-y-12">
 
           {/* HEADER */}
@@ -796,7 +796,8 @@ export default function Horario() {
             </div>
           </motion.div>
         </div>
-      </main>
+      </div>
+
 
       {/* MODAL TURNOS EXTRAS */}
       <AnimatePresence>

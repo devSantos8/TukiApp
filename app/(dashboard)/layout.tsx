@@ -9,19 +9,55 @@ export default function DashboardLayout({
 }) {
   return (
     <SettingsProvider>
-      <div className="min-h-screen bg-background text-foreground flex overflow-hidden">
-      {/* ANIMATED BACKGROUND EFFECTS */}
-      <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none transition-colors duration-500">
-        <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-primary/20 blur-[100px] opacity-60 animate-blob" />
-        <div className="absolute top-[20%] right-[-10%] w-[40%] h-[40%] rounded-full bg-secondary/30 blur-[100px] opacity-60 animate-blob animation-delay-2000" />
-        <div className="absolute bottom-[-20%] left-[20%] w-[60%] h-[60%] rounded-full bg-primary/10 blur-[100px] opacity-60 animate-blob animation-delay-4000" />
-      </div>
+      <div className="h-screen bg-background text-foreground flex overflow-hidden">
+        {/* Minimal floating scrollbar */}
+        <style>{`
+          ::-webkit-scrollbar {
+            width: 4px;
+            background: transparent;
+          }
+          ::-webkit-scrollbar-track {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+          }
+          ::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.08);
+            border-radius: 4px;
+          }
+          ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 0, 0, 0.2);
+          }
+          * {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(0, 0, 0, 0.08) transparent;
+          }
+        `}</style>
 
-      {/* SIDEBAR */}
-      <Sidebar />
+        {/* SIDEBAR */}
+        <div className="z-10 flex-shrink-0 flex">
+          <Sidebar />
+        </div>
 
-      {/* MAIN CONTENT */}
-      {children}
+        {/* RIGHT AREA */}
+        <div className="flex-1 flex min-h-0 relative z-10 my-4 mr-4 lg:my-6 lg:mr-6">
+          
+          {/* STATIC VISUAL CARD BACKGROUND */}
+          <div 
+            className="absolute inset-0 bg-card pointer-events-none -z-10" 
+            style={{ 
+              borderRadius: '28px',
+              border: '1px solid var(--border)',
+              boxShadow: '0px 2px 16px 0px rgba(0, 0, 0, 0.06)',
+            }}
+          />
+
+          {/* SCROLL CONTAINER */}
+          <main className="flex-1 overflow-y-auto h-full scroll-smooth mr-[-12px] pr-[12px] lg:mr-[-16px] lg:pr-[16px]">
+            {children}
+          </main>
+          
+        </div>
       </div>
     </SettingsProvider>
   );

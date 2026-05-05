@@ -32,7 +32,7 @@ export default function PerfilPage() {
   };
 
   return (
-    <main className="flex-1 overflow-y-auto relative z-10 w-full h-full">
+    <div className="relative z-10 w-full h-full">
       <div className="p-4 lg:p-8 pt-8 lg:pt-12 min-h-full">
         <div className="max-w-4xl mx-auto space-y-8">
           
@@ -125,6 +125,6 @@ export default function PerfilPage() {
 
         </div>
       </div>
-    </main>
+    </div>
   );
 }

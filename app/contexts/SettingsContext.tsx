@@ -43,7 +43,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [userName, setUserNameState] = useState("Isidora");
   const [userRole, setUserRoleState] = useState("Cajera");
   const [shiftsData, setShiftsData] = useState<Record<string, ShiftData>>({});
-  const [theme, setThemeState] = useState("negro");
+  const [theme, setThemeState] = useState("blanco");
 
   const setTheme = (newTheme: string) => {
     setThemeState(newTheme);
@@ -70,7 +70,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       setThemeState(savedTheme);
       document.documentElement.setAttribute('data-theme', savedTheme);
     } else {
-      document.documentElement.setAttribute('data-theme', "negro");
+      document.documentElement.setAttribute('data-theme', "blanco");
     }
 
     // Check if shifts are in local storage, otherwise start empty
