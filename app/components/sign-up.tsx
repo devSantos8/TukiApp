@@ -245,12 +245,6 @@ useEffect(() => {
         {modalOverlay}
 
         <div className={cn("flex w-full flex-1 h-full items-center justify-center bg-card", "relative overflow-hidden")}>
-            {(logo || brandName) && (
-                <div className="absolute top-6 left-6 z-20 flex items-center gap-2 text-foreground/90">
-                    {logo}
-                    {brandName && <span className="text-sm font-semibold tracking-wide">{brandName}</span>}
-                </div>
-            )}
             <div className="absolute inset-0 z-0"><GradientBackground /></div>
             <fieldset disabled={modalStatus !== 'closed'} className="relative z-10 flex flex-col items-center gap-8 w-[280px] mx-auto p-4 border-none">
                 <AnimatePresence mode="wait">

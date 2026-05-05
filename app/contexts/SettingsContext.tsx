@@ -27,8 +27,6 @@ export interface ShiftData {
   color?: string; // Color tag for the shift
 }
 
-
-
 interface SettingsContextType {
   hourlyRate: number;
   setHourlyRate: (rate: number) => void;
@@ -40,6 +38,8 @@ interface SettingsContextType {
   setShiftsData: React.Dispatch<React.SetStateAction<Record<string, ShiftData>>>;
   theme: ThemeMode;
   setTheme: (t: ThemeMode) => void;
+  isNavHidden: boolean;
+  setIsNavHidden: (hidden: boolean) => void;
 }
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
@@ -86,9 +86,15 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [userRole, setUserRoleState] = useState(getInitialRole);
   const [shiftsData, setShiftsData] = useState<Record<string, ShiftData>>(getInitialShifts);
   const [theme, setThemeState] = useState<ThemeMode>(getInitialTheme);
+  const [isNavHidden, setIsNavHidden] = useState(false);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
+    if (theme === "negro") {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
   }, [theme]);
 
   const setHourlyRate = (rate: number) => {
@@ -111,6 +117,11 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     setThemeState(safeTheme);
     localStorage.setItem("shiftly_theme", safeTheme);
     document.documentElement.setAttribute("data-theme", safeTheme);
+    if (safeTheme === "negro") {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
   };
 
   return (
@@ -119,7 +130,8 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       userName, setUserName, 
       userRole, setUserRole, 
       shiftsData, setShiftsData,
-      theme, setTheme
+      theme, setTheme,
+      isNavHidden, setIsNavHidden
     }}>
       {children}
     </SettingsContext.Provider>
