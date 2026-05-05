@@ -363,10 +363,10 @@ export default function Horario() {
 
   return (
     <>
-      <div className="relative z-10 p-6 lg:p-12">
-        <div className="max-w-6xl mx-auto space-y-8 lg:space-y-12">
+      <div className="relative z-10 p-4">
+        <div className="max-w-6xl mx-auto space-y-6">
 
-          {/* HEADER */}
+          {/* HEADER - Prominent for mobile */}
           <motion.header
             initial={{ y: -20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
@@ -375,15 +375,15 @@ export default function Horario() {
           >
             <div>
               <div className="flex items-center gap-3 mb-2">
-                <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-widest">
+                <h2 className="text-xs sm:text-sm font-medium text-muted-foreground uppercase tracking-widest">
                   Tu Horario
                 </h2>
-                <span className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold shadow-[0_0_15px_rgba(var(--primary),0.2)] animate-pulse">
+                <span className="px-2 sm:px-3 py-0.5 sm:py-1 rounded-full bg-primary/10 text-primary text-[8px] sm:text-xs font-bold shadow-[0_0_15px_rgba(var(--primary),0.2)] animate-pulse">
                   En Vivo {currentTime && `• ${currentTime}`}
                 </span>
               </div>
-              <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 mt-1">
-                <h1 className="text-4xl lg:text-5xl tracking-tight text-foreground capitalize" style={premiumFontStyle}>
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 mt-1">
+                <h1 className="text-2xl sm:text-3xl lg:text-4xl tracking-tight text-foreground capitalize" style={premiumFontStyle}>
                   {MESES_ES[currentDate.getMonth()]} {currentDate.getFullYear()}
                 </h1>
 
@@ -393,7 +393,7 @@ export default function Horario() {
                     onClick={goToToday}
                     disabled={isCurrentPeriod}
                     className={cn(
-                      "px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-300",
+                      "px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-xs sm:text-sm font-semibold transition-all duration-300",
                       isCurrentPeriod
                         ? "bg-muted/30 text-muted-foreground/50 cursor-default"
                         : "bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-105 shadow-md hover:shadow-primary/25 cursor-pointer"
@@ -402,29 +402,29 @@ export default function Horario() {
                     Hoy
                   </button>
 
-                  <div className="flex items-center bg-card/50 border border-border/50 rounded-xl p-1 shadow-sm backdrop-blur-md">
-                    <button onClick={prevPeriod} className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors group">
-                      <ChevronLeft className="w-5 h-5 group-hover:-translate-x-0.5 transition-transform" />
+                  <div className="flex items-center bg-card/50 border border-border/50 rounded-lg sm:rounded-xl p-1 shadow-sm backdrop-blur-md">
+                    <button onClick={prevPeriod} className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg sm:rounded-lg transition-colors group">
+                      <ChevronLeft className="w-4 sm:w-5 h-4 sm:h-5 group-hover:-translate-x-0.5 transition-transform" />
                     </button>
-                    <div className="w-[1px] h-4 bg-border/50 mx-1" />
-                    <button onClick={nextPeriod} className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors group">
-                      <ChevronRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
+                    <div className="w-[1px] h-4 sm:h-5 bg-border/50 mx-0.5 sm:mx-1" />
+                    <button onClick={nextPeriod} className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg sm:rounded-lg transition-colors group">
+                      <ChevronRight className="w-4 sm:w-5 h-4 sm:h-5 group-hover:translate-x-0.5 transition-transform" />
                     </button>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-4 mt-6 md:mt-0 flex-wrap">
+            <div className="flex items-center gap-3 sm:gap-4 mt-4 sm:mt-0 flex-wrap">
               <button
                 onClick={() => setIsBatchModalOpen(true)}
                 className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-md hover:shadow-primary/25"
               >
-                <CalendarIcon className="w-4 h-4" /> Planificar Mes
+                <CalendarIcon className="w-4 h-4" /> Planificar
               </button>
 
               {/* View Toggle */}
-              <div className="flex items-center bg-card/50 border border-border/50 rounded-2xl p-1">
+              <div className="flex items-center bg-card/50 border border-border/50 rounded-xl p-1">
                 <button
                   onClick={() => setViewMode("semana")}
                   className={cn(
@@ -447,124 +447,162 @@ export default function Horario() {
 
               <ThemeSwitcher />
               
-              <Link href="/perfil" className="h-12 w-12 rounded-full bg-gradient-to-tr from-primary to-secondary p-0.5 cursor-pointer hover:scale-105 transition-transform block">
+              <Link href="/perfil" className="h-10 sm:h-11 lg:h-12 w-10 sm:w-11 lg:w-12 rounded-full bg-gradient-to-tr from-primary to-secondary p-0.5 cursor-pointer hover:scale-105 transition-transform block">
                 <div className="w-full h-full rounded-full bg-card flex items-center justify-center overflow-hidden">
-                  <span className="text-xl font-bold text-foreground" style={premiumFontStyle}>{userName?.charAt(0).toUpperCase()}</span>
+                  <span className="text-base sm:text-lg lg:text-xl font-bold text-foreground">{userName?.charAt(0).toUpperCase()}</span>
                 </div>
               </Link>
             </div>
           </motion.header>
 
           {/* SCHEDULE GRID */}
-          <AnimatePresence mode="wait">
+<AnimatePresence mode="wait">
             {viewMode === "semana" ? (
-              <motion.div
-                key="semana"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.3 }}
-                className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-7 gap-4 lg:gap-6"
-              >
-                {weekDays.map((date, index) => {
-                  const today = isToday(date);
-                  const details = getShiftForDate(date);
+              <>
+                {/* Mobile: Horizontal scroll */}
+                <motion.div
+                  key="semana-mobile"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -20 }}
+                  transition={{ duration: 0.3 }}
+                  className="lg:hidden flex gap-2 overflow-x-auto pb-4 -mx-4 px-4 snap-x"
+                >
+                  {weekDays.map((date, index) => {
+                    const today = isToday(date);
+                    const details = getShiftForDate(date);
 
-                  return (
-                    <motion.div
-                      key={index}
-                      initial={{ opacity: 0, scale: 0.95 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ delay: index * 0.05, duration: 0.4 }}
-                      className={cn(
-                        "flex flex-col h-full min-h-[300px] rounded-3xl border p-5 transition-all duration-300 relative overflow-hidden group",
-                        today
-                          ? "bg-card border-primary shadow-[0_0_30px_-5px_rgba(var(--primary),0.3)] scale-[1.02] z-10"
-                          : "bg-card/40 border-border/50 hover:bg-card/80 hover:border-border"
-                      )}
-                    >
-                      {/* Today Highlight Indicator */}
-                      {today && (
-                        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary to-secondary" />
-                      )}
-
-                      <div className="flex items-center justify-between mb-6">
-                        <div>
-                          <h3 className={cn(
-                            "text-xl font-bold tracking-tight",
-                            today ? "text-foreground" : "text-foreground/80"
-                          )}>
-                            {DIES_ES[date.getDay()]}
-                          </h3>
-                          <p className="text-sm font-medium text-muted-foreground mt-1">
-                            {date.getDate()} de {MESES_ES[date.getMonth()].slice(0, 3)}
-                          </p>
-                        </div>
-                        {today && (
-                          <span className="flex h-3 w-3 relative">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                            <span className="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Add/Edit Button */}
-                      <button
+                    return (
+                      <motion.div
+                        key={index}
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ delay: index * 0.05, duration: 0.4 }}
                         onClick={() => openModal(date)}
-                        className="absolute top-2.5 right-2.5 p-2 rounded-xl bg-card border border-border/50 text-muted-foreground hover:text-primary hover:border-primary/50 shadow-sm transition-all opacity-0 group-hover:opacity-100 z-20 scale-90 group-hover:scale-100"
-                        title={details ? "Editar Turno" : "Añadir Turno Extra"}
+                        className={cn(
+                          "flex-shrink-0 w-[140px] h-[140px] rounded-xl border p-3 relative overflow-hidden snap-start",
+                          today
+                            ? "bg-card border-primary ring-2 ring-primary/30"
+                            : "bg-card/40 border-border/50"
+                        )}
                       >
-                        <Plus className="w-4 h-4" />
-                      </button>
+                        {today && (
+                          <div className="absolute top-0 left-0 w-full h-1 bg-primary" />
+                        )}
 
-                      <div className="flex-1 flex flex-col justify-center">
+                        <div className="mb-2">
+                          <h3 className={cn("text-xs font-bold", today ? "text-primary" : "text-muted-foreground")}>
+                            {DIES_CORTOS[date.getDay()]}
+                          </h3>
+                          <p className="text-lg font-bold text-foreground">{date.getDate()}</p>
+                        </div>
+
                         {details ? (
-                          <div className="space-y-4">
-                            <div className={cn("p-4 rounded-2xl relative overflow-hidden border", getColorClass(details.color))}>
-                              <div className="absolute -right-4 -top-4 w-16 h-16 bg-current opacity-20 rounded-full blur-xl group-hover:scale-150 transition-transform" />
-                              <h4 className="text-lg font-bold mb-1 relative z-10">{details.role}</h4>
-                              <div className="flex items-center gap-2 text-sm font-medium relative z-10 opacity-90">
-                                <Clock className="w-4 h-4" />
-                                <span>{details.startTime} - {details.endTime}</span>
-                              </div>
-                            </div>
-
-                            <div className="space-y-3 px-1">
-                              {details.registerTotal !== undefined && (
-                                <div className="flex items-center gap-3 text-sm text-blue-400 font-medium">
-                                  <DollarSign className="w-4 h-4" />
-                                  <span>Recaudado: ${details.registerTotal.toLocaleString('es-CL')}</span>
-                                </div>
-                              )}
-                              {details.earnings ? (
-                                <div className="flex items-center gap-3 text-sm text-green-500/80 font-medium">
-                                  <DollarSign className="w-4 h-4" />
-                                  <span>Ganancia: ${details.earnings.toLocaleString('es-CL')}</span>
-                                </div>
-                              ) : (
-                                <div className="flex items-center gap-3 text-sm text-green-500/80">
-                                  <CheckCircle2 className="w-4 h-4" />
-                                  <span>Confirmado</span>
-                                </div>
-                              )}
-                            </div>
+                          <div className="space-y-1">
+                            <p className="text-[10px] font-semibold truncate">{details.role}</p>
+                            <p className="text-[9px] text-muted-foreground">{details.startTime}-{details.endTime}</p>
+                            {details.earnings ? (
+                              <p className="text-[10px] text-green-500 font-medium">+${(details.earnings/1000).toFixed(1)}k</p>
+                            ) : (
+                              <p className="text-[10px] text-green-500">OK</p>
+                            )}
                           </div>
                         ) : (
-                          <div className="flex flex-col items-center justify-center h-full text-center space-y-3 opacity-50 grayscale group-hover:grayscale-0 group-hover:opacity-100 transition-all">
-                            <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">
-                              <Coffee className="w-6 h-6 text-muted-foreground" />
-                            </div>
-                            <div>
-                              <p className="font-medium text-foreground">Día Libre</p>
-                              <p className="text-xs text-muted-foreground mt-1">Disfruta tu descanso</p>
-                            </div>
-                          </div>
+                          <p className="text-[10px] text-muted-foreground mt-2">Libre</p>
                         )}
-                      </div>
-                    </motion.div>
-                  );
-                })}
-              </motion.div>
+                      </motion.div>
+                    );
+                  })}
+                </motion.div>
+
+                {/* Desktop: Grid original */}
+                <motion.div
+                  key="semana-desktop"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -20 }}
+                  transition={{ duration: 0.3 }}
+                  className="hidden lg:grid grid-cols-1 lg:grid-cols-7 gap-4"
+                >
+                  {weekDays.map((date, index) => {
+                    const today = isToday(date);
+                    const details = getShiftForDate(date);
+
+                    return (
+                      <motion.div
+                        key={index}
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ delay: index * 0.05, duration: 0.4 }}
+                        onClick={() => openModal(date)}
+                        className={cn(
+                          "flex flex-col h-[280px] rounded-2xl border p-4 relative overflow-hidden group cursor-pointer",
+                          today
+                            ? "bg-card border-primary shadow-[0_0_30px_-5px_rgba(var(--primary),0.3)]"
+                            : "bg-card/40 border-border/50 hover:bg-card/80"
+                        )}
+                      >
+                        {today && (
+                          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary to-secondary" />
+                        )}
+
+                        <div className="flex items-center justify-between mb-4">
+                          <div>
+                            <h3 className="text-lg font-bold">{DIES_ES[date.getDay()]}</h3>
+                            <p className="text-sm text-muted-foreground">
+                              {date.getDate()} de {MESES_ES[date.getMonth()].slice(0, 3)}
+                            </p>
+                          </div>
+                          {today && (
+                            <span className="flex h-3 w-3 relative">
+                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                              <span className="relative inline-flex h-3 w-3 rounded-full bg-primary"></span>
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex-1 flex flex-col justify-center">
+                          {details ? (
+                            <div className="space-y-3">
+                              <div className={cn("p-4 rounded-2xl relative border", getColorClass(details.color))}>
+                                <h4 className="text-base font-bold mb-1">{details.role}</h4>
+                                <div className="flex items-center gap-2 text-sm">
+                                  <Clock className="w-4 h-4" />
+                                  <span>{details.startTime} - {details.endTime}</span>
+                                </div>
+                              </div>
+                              <div className="space-y-1 px-1">
+                                {details.registerTotal !== undefined && (
+                                  <div className="flex items-center gap-2 text-sm text-blue-400">
+                                    <DollarSign className="w-4 h-4" />
+                                    <span>Recaudado: ${details.registerTotal.toLocaleString('es-CL')}</span>
+                                  </div>
+                                )}
+                                {details.earnings ? (
+                                  <div className="flex items-center gap-2 text-sm text-green-500/80">
+                                    <DollarSign className="w-4 h-4" />
+                                    <span>Ganancia: ${details.earnings.toLocaleString('es-CL')}</span>
+                                  </div>
+                                ) : (
+                                  <div className="flex items-center gap-2 text-sm text-green-500/80">
+                                    <CheckCircle2 className="w-4 h-4" />
+                                    <span>Confirmado</span>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="flex flex-col items-center justify-center text-center space-y-3 opacity-50">
+                              <Coffee className="w-8 h-8" />
+                              <p className="font-medium">Día Libre</p>
+                            </div>
+                          )}
+                        </div>
+                      </motion.div>
+                    );
+                  })}
+                </motion.div>
+              </>
             ) : (
               <motion.div
                 key="mes"
@@ -572,12 +610,12 @@ export default function Horario() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.3 }}
-                className="bg-card/40 border border-border/50 rounded-3xl overflow-hidden backdrop-blur-xl"
+                className="bg-card/40 border border-border/50 rounded-2xl sm:rounded-3xl overflow-hidden backdrop-blur-xl"
               >
                 {/* Header Días */}
                 <div className="grid grid-cols-7 border-b border-border/50 bg-muted/20">
                   {DIES_CORTOS.map((dia) => (
-                    <div key={dia} className="py-4 text-center text-sm font-bold text-muted-foreground uppercase tracking-wider">
+                    <div key={dia} className="py-2 sm:py-4 text-[9px] sm:text-xs lg:text-sm font-bold text-muted-foreground uppercase tracking-wider">
                       {dia}
                     </div>
                   ))}
@@ -594,15 +632,15 @@ export default function Horario() {
                         key={index}
                         onClick={() => openModal(date)}
                         className={cn(
-                          "min-h-[80px] lg:min-h-[100px] p-2 border-r border-b border-border/30 cursor-pointer transition-colors relative group",
-                          !isCurrentMonth ? "bg-background/40 opacity-40 hover:opacity-60" : "hover:bg-muted/30",
+                          "min-h-[50px] sm:min-h-[60px] lg:min-h-[80px] p-1 sm:p-1.5 lg:p-2 border-r border-b border-border/30 cursor-pointer transition-colors relative group",
+                          !isCurrentMonth ? "bg-background/40 opacity-30 sm:opacity-40 hover:opacity-60" : "hover:bg-muted/30",
                           today && isCurrentMonth && "bg-primary/5"
                         )}
                       >
                         {today && isCurrentMonth && <div className="absolute top-0 left-0 w-full h-0.5 bg-primary" />}
-                        <div className="flex justify-between items-start mb-1">
+                        <div className="flex justify-between items-start mb-0.5 sm:mb-1">
                           <span className={cn(
-                            "text-sm font-medium w-6 h-6 flex items-center justify-center rounded-full",
+                            "text-[10px] sm:text-xs lg:text-sm font-medium w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center rounded-full",
                             today && isCurrentMonth ? "bg-primary text-primary-foreground font-bold" : "text-foreground/80"
                           )}>
                             {date.getDate()}
@@ -611,13 +649,13 @@ export default function Horario() {
 
                         {details && (
                           <div className={cn(
-                            "mt-1 px-1.5 py-1 rounded md:rounded-md text-[10px] sm:text-xs font-semibold leading-tight border",
+                            "mt-0.5 px-1 sm:px-1.5 py-0.5 rounded text-[8px] sm:text-[10px] lg:text-xs font-semibold leading-tight border",
                             getColorClass(details.color)
                           )}>
-                            <div className="flex items-center justify-between gap-1">
+                            <div className="flex items-center justify-between gap-0.5">
                               <span className="truncate">{details.startTime}</span>
                               {details.registerTotal !== undefined && (
-                                <span className="hidden lg:inline opacity-80 font-normal">
+                                <span className="hidden sm:inline opacity-80 font-normal">
                                   ${(details.registerTotal / 1000).toFixed(0)}k
                                 </span>
                               )}
@@ -638,15 +676,15 @@ export default function Horario() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4, duration: 0.4 }}
-            className="mt-8 bg-card border border-border/60 rounded-2xl shadow-sm overflow-hidden"
+            className="mt-6 sm:mt-8 bg-card border border-border/60 rounded-xl sm:rounded-2xl shadow-sm overflow-hidden"
           >
-            <div className="flex flex-col md:flex-row items-stretch divide-y md:divide-y-0 md:divide-x divide-border/50">
+            <div className="flex flex-col sm:flex-row items-stretch divide-y sm:divide-y-0 sm:divide-x divide-border/50">
               {/* Main Stat */}
-              <div className="flex-[2] p-6 lg:p-8">
-                <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground mb-3">
+              <div className="flex-[2] p-3 sm:p-4 lg:p-8">
+                <p className="text-[8px] sm:text-[9px] lg:text-[11px] font-bold uppercase tracking-widest text-muted-foreground mb-1.5 sm:mb-2 lg:mb-3">
                   Ganancias · {viewMode === "mes" ? MESES_ES[currentDate.getMonth()] : "Esta Semana"}
                 </p>
-                <p className="text-4xl lg:text-5xl font-extrabold text-foreground tracking-tight tabular-nums">
+                <p className="text-xl sm:text-2xl lg:text-5xl font-extrabold text-foreground tracking-tight tabular-nums">
                   ${(viewMode === "semana" ? weekDays : monthDays).reduce((acc, date) => {
                     const d = getShiftForDate(date);
                     if (viewMode === "mes" && date.getMonth() !== currentDate.getMonth()) return acc;
@@ -655,21 +693,21 @@ export default function Horario() {
                 </p>
               </div>
               {/* Turnos */}
-              <div className="flex-1 p-6 lg:p-8 flex flex-col justify-center">
-                <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground mb-1">Turnos</p>
-                <p className="text-3xl font-extrabold text-foreground tabular-nums">{visibleShifts.length}</p>
+              <div className="flex-1 p-3 sm:p-4 lg:p-8 flex flex-col justify-center">
+                <p className="text-[8px] sm:text-[9px] lg:text-[11px] font-bold uppercase tracking-widest text-muted-foreground mb-0.5 sm:mb-1">Turnos</p>
+                <p className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-foreground tabular-nums">{visibleShifts.length}</p>
               </div>
               {/* Horas */}
-              <div className="flex-1 p-6 lg:p-8 flex flex-col justify-center">
-                <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground mb-1">Horas</p>
-                <p className="text-3xl font-extrabold text-foreground tabular-nums">
+              <div className="flex-1 p-3 sm:p-4 lg:p-8 flex flex-col justify-center">
+                <p className="text-[8px] sm:text-[9px] lg:text-[11px] font-bold uppercase tracking-widest text-muted-foreground mb-0.5 sm:mb-1">Horas</p>
+                <p className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-foreground tabular-nums">
                   {visibleShifts.reduce((acc, shift) => {
                     const [sh, sm] = shift.startTime.split(':').map(Number);
                     const [eh, em] = shift.endTime.split(':').map(Number);
                     let diff = (eh + em/60) - (sh + sm/60);
                     if (diff < 0) diff += 24;
                     return acc + diff;
-                  }, 0).toFixed(0)}<span className="text-lg text-muted-foreground font-semibold ml-0.5">h</span>
+                  }, 0).toFixed(0)}<span className="text-xs sm:text-sm lg:text-lg text-muted-foreground font-semibold ml-0.5">h</span>
                 </p>
               </div>
             </div>
@@ -680,18 +718,18 @@ export default function Horario() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5, duration: 0.4 }}
-            className="mt-8"
+            className="mt-6 sm:mt-8 overflow-x-auto"
           >
-            <div className="rounded-[2rem] overflow-hidden border border-border/60 bg-card shadow-sm">
+            <div className="rounded-2xl sm:rounded-[2rem] overflow-hidden border border-border/60 bg-card shadow-sm min-w-[600px]">
               {/* Table Header */}
-              <div className="px-8 py-6 flex items-center justify-between border-b border-border/50">
-                <div className="flex items-center gap-3">
-                  <div className="w-1.5 h-6 rounded-full bg-primary" />
-                  <h2 className="text-xl font-black text-foreground tracking-tight" style={premiumFontStyle}>
-                    Desglose de Turnos
+              <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex items-center justify-between border-b border-border/50">
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <div className="w-1 h-4 sm:h-6 rounded-full bg-primary" />
+                  <h2 className="text-base sm:text-xl font-black text-foreground tracking-tight" style={premiumFontStyle}>
+                    Desglose
                   </h2>
                 </div>
-                <span className="bg-muted text-muted-foreground text-xs font-bold px-3 py-1.5 rounded-full uppercase tracking-wider">
+                <span className="bg-muted text-muted-foreground text-[10px] sm:text-xs font-bold px-2 sm:px-3 py-1 rounded-full uppercase tracking-wider">
                   {visibleShifts.length} {visibleShifts.length === 1 ? "turno" : "turnos"}
                 </span>
               </div>
@@ -700,29 +738,29 @@ export default function Horario() {
                 <table className="w-full text-left">
                   <thead>
                     <tr className="bg-muted/30">
-                      <th className="px-8 py-4 text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground whitespace-nowrap">Fecha</th>
-                      <th className="px-4 py-4 text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground whitespace-nowrap">Nombre</th>
-                      <th className="px-4 py-4 text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground whitespace-nowrap">Horario</th>
-                      <th className="px-4 py-4 text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground whitespace-nowrap">Ganancia</th>
-                      <th className="px-8 py-4 text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground whitespace-nowrap text-right">Estado</th>
+                      <th className="px-4 py-3 text-[8px] font-black uppercase tracking-[0.15em] text-muted-foreground whitespace-nowrap">Fecha</th>
+                      <th className="px-2 py-3 text-[8px] font-black uppercase tracking-[0.15em] text-muted-foreground whitespace-nowrap">Nombre</th>
+                      <th className="px-2 py-3 text-[8px] font-black uppercase tracking-[0.15em] text-muted-foreground whitespace-nowrap">Horario</th>
+                      <th className="px-2 py-3 text-[8px] font-black uppercase tracking-[0.15em] text-muted-foreground whitespace-nowrap">Ganancia</th>
+                      <th className="px-4 py-3 text-[8px] font-black uppercase tracking-[0.15em] text-muted-foreground whitespace-nowrap text-right">Estado</th>
                     </tr>
                   </thead>
                   <tbody>
                     {visibleShifts.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="px-8 py-20 text-center">
-                          <div className="flex flex-col items-center gap-3 text-muted-foreground">
-                            <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center">
-                              <Clock className="w-7 h-7 opacity-50" />
+                        <td colSpan={5} className="px-4 py-12 sm:py-20 text-center">
+                          <div className="flex flex-col items-center gap-2 sm:gap-3 text-muted-foreground">
+                            <div className="w-10 sm:w-16 h-10 sm:h-16 rounded-full bg-muted flex items-center justify-center">
+                              <Clock className="w-4 sm:w-7 h-4 sm:h-7 opacity-50" />
                             </div>
-                            <p className="text-sm font-medium">No hay turnos en este periodo.</p>
+                            <p className="text-xs sm:text-sm font-medium">No hay turnos en este periodo.</p>
                           </div>
                         </td>
                       </tr>
                     ) : (
                       visibleShifts.map((shift, i) => {
                         const d = new Date(shift.dateStr + "T00:00:00");
-                        const isToday = shift.dateStr === new Date().toISOString().split('T')[0];
+                        const isTodayShift = shift.dateStr === new Date().toISOString().split('T')[0];
                         const isPast = d < new Date(new Date().setHours(0,0,0,0));
                         
                         return (
@@ -731,52 +769,52 @@ export default function Horario() {
                             onClick={() => openModal(d)}
                             className="border-t border-border/40 hover:bg-muted/30 transition-colors cursor-pointer group"
                           >
-                            <td className="px-8 py-5 whitespace-nowrap">
-                              <div className="flex items-center gap-3">
-                                <div className="flex flex-col items-center justify-center w-11 h-11 rounded-xl bg-muted/60 border border-border/50 shrink-0">
-                                  <span className="text-[9px] font-black text-muted-foreground uppercase leading-none">{DIES_ES[d.getDay()].substring(0,3)}</span>
-                                  <span className="text-lg font-black text-foreground leading-none">{d.getDate()}</span>
+                            <td className="px-4 py-3 sm:py-5 whitespace-nowrap">
+                              <div className="flex items-center gap-2 sm:gap-3">
+                                <div className="flex flex-col items-center justify-center w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-muted/60 border border-border/50 shrink-0">
+                                  <span className="text-[7px] sm:text-[9px] font-black text-muted-foreground uppercase leading-none">{DIES_ES[d.getDay()].substring(0,3)}</span>
+                                  <span className="text-xs sm:text-lg font-black text-foreground leading-none">{d.getDate()}</span>
                                 </div>
-                                {isToday && (
-                                  <span className="bg-primary text-primary-foreground text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wide">Hoy</span>
+                                {isTodayShift && (
+                                  <span className="bg-primary text-primary-foreground text-[7px] sm:text-[9px] font-black px-1.5 sm:px-2 py-0.5 rounded-full uppercase tracking-wide">Hoy</span>
                                 )}
                               </div>
                             </td>
-                            <td className="px-4 py-5 whitespace-nowrap">
-                              <div className="flex items-center gap-2.5">
+                            <td className="px-2 sm:py-5 whitespace-nowrap">
+                              <div className="flex items-center gap-1.5 sm:gap-2.5">
                                 <div
-                                  className="w-3 h-3 rounded-full shrink-0 ring-2 ring-offset-2 ring-offset-card"
+                                  className="w-2 h-2 sm:w-3 sm:h-3 rounded-full shrink-0 ring-1 sm:ring-2 ring-offset-1 sm:ring-offset-2 ring-offset-card"
                                   style={{ backgroundColor: shift.color || 'var(--primary)' }}
                                 />
-                                <span className="font-bold text-foreground text-sm group-hover:text-primary transition-colors">{shift.role}</span>
+                                <span className="font-bold text-foreground text-xs sm:text-sm group-hover:text-primary transition-colors">{shift.role}</span>
                               </div>
                             </td>
-                            <td className="px-4 py-5 whitespace-nowrap">
-                              <div className="flex items-center gap-2 bg-muted/50 rounded-lg px-3 py-1.5 w-fit">
-                                <Clock className="w-3.5 h-3.5 text-muted-foreground" />
-                                <span className="text-sm font-semibold text-foreground">{shift.startTime} – {shift.endTime}</span>
+                            <td className="px-2 sm:py-5 whitespace-nowrap">
+                              <div className="flex items-center gap-1 sm:gap-2 bg-muted/50 rounded-md sm:rounded-lg px-2 sm:px-3 py-1 sm:py-1.5 w-fit">
+                                <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-muted-foreground" />
+                                <span className="text-xs sm:text-sm font-semibold text-foreground">{shift.startTime} – {shift.endTime}</span>
                               </div>
                             </td>
-                            <td className="px-4 py-5 whitespace-nowrap">
-                              <span className="font-black text-primary text-base">
+                            <td className="px-2 sm:py-5 whitespace-nowrap">
+                              <span className="font-black text-primary text-sm sm:text-base">
                                 ${shift.earnings.toLocaleString('es-CL')}
                               </span>
                             </td>
-                            <td className="px-8 py-5 whitespace-nowrap text-right">
-                              {isToday ? (
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-black bg-orange-500/10 text-orange-500 border border-orange-500/20">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse" />
-                                  En Curso
+                            <td className="px-4 sm:py-5 whitespace-nowrap text-right">
+                              {isTodayShift ? (
+                                <span className="inline-flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-[9px] sm:text-[11px] font-black bg-orange-500/10 text-orange-500 border border-orange-500/20">
+                                  <span className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-orange-500 animate-pulse" />
+                                  <span className="hidden sm:inline">En Curso</span>
                                 </span>
                               ) : isPast ? (
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-black bg-green-500/10 text-green-500 border border-green-500/20">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
-                                  Completado
+                                <span className="inline-flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-[9px] sm:text-[11px] font-black bg-green-500/10 text-green-500 border border-green-500/20">
+                                  <span className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-green-500" />
+                                  <span className="hidden sm:inline">Completado</span>
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-black bg-blue-500/10 text-blue-500 border border-blue-500/20">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-                                  Próximo
+                                <span className="inline-flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-[9px] sm:text-[11px] font-black bg-blue-500/10 text-blue-500 border border-blue-500/20">
+                                  <span className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-blue-500" />
+                                  <span className="hidden sm:inline">Próximo</span>
                                 </span>
                               )}
                             </td>
@@ -800,180 +838,175 @@ export default function Horario() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm p-0 sm:p-4"
           >
             <motion.div
               initial={{ scale: 0.9, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="bg-card border border-border/50 rounded-3xl p-6 w-full max-w-md shadow-2xl relative"
+              className="bg-card border border-border/50 rounded-t-3xl sm:rounded-3xl p-4 sm:p-6 w-full sm:max-w-md shadow-2xl relative max-h-[90vh] overflow-y-auto"
             >
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="absolute top-4 right-4 p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-full transition-colors"
+                className="absolute top-3 sm:top-4 right-3 sm:right-4 p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-full transition-colors z-10"
               >
                 <X className="w-5 h-5" />
               </button>
 
-              <h2 className="text-2xl font-bold text-foreground mb-1" style={premiumFontStyle}>{getShiftForDate(selectedDate) ? "Editar Turno" : "Añadir Turno"}</h2>
-              <p className="text-sm text-muted-foreground mb-4">
+              <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-1 pr-8" style={premiumFontStyle}>{getShiftForDate(selectedDate) ? "Editar Turno" : "Añadir Turno"}</h2>
+              <p className="text-xs sm:text-sm text-muted-foreground mb-4">
                 {DIES_ES[selectedDate.getDay()]}, {selectedDate.getDate()} de {MESES_ES[selectedDate.getMonth()]} del {selectedDate.getFullYear()}
               </p>
 
-              <form onSubmit={handleSaveShift} className="space-y-4">
+              <form onSubmit={handleSaveShift} className="space-y-3 sm:space-y-4">
                 {/* Nombre / Etiqueta del turno */}
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-foreground">Nombre del Turno</label>
+                <div className="space-y-1.5 sm:space-y-2">
+                  <label className="text-xs sm:text-sm font-medium text-foreground">Nombre del Turno</label>
                   <input
                     type="text"
                     value={shiftLabel}
                     onChange={(e) => setShiftLabel(e.target.value)}
-                    placeholder="Ej: Turno Mañana, Turno Noche..."
-                    className="w-full bg-muted/50 border border-border/50 rounded-xl px-4 py-3 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+                    placeholder="Ej: Turno Mañana..."
+                    className="w-full bg-muted/50 border border-border/50 rounded-xl px-3 sm:px-4 py-2.5 sm:py-3 text-sm sm:text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
                   />
-                  <div className="flex flex-wrap gap-2 mt-1">
+                  <div className="flex flex-wrap gap-1.5 sm:gap-2 mt-1">
                     {["Turno", "Mañana", "Tarde", "Noche", "Extra"].map(s => (
                       <button
                         key={s}
                         type="button"
                         onClick={() => setShiftLabel(s)}
-                        className="text-xs px-3 py-1 rounded-full bg-muted/60 hover:bg-primary/10 hover:text-primary border border-border/50 transition-colors"
+                        className="text-[10px] sm:text-xs px-2 sm:px-3 py-1 rounded-full bg-muted/60 hover:bg-primary/10 hover:text-primary border border-border/50 transition-colors"
                       >{s}</button>
                     ))}
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-foreground">Inicio</label>
+                <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                  <div className="space-y-1.5 sm:space-y-2">
+                    <label className="text-xs sm:text-sm font-medium text-foreground">Inicio</label>
                     <input
                       type="time"
                       value={startTime}
                       onChange={(e) => setStartTime(e.target.value)}
-                      className="w-full bg-muted/50 border border-border/50 rounded-xl px-4 py-3 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+                      className="w-full bg-muted/50 border border-border/50 rounded-xl px-3 sm:px-4 py-2.5 sm:py-3 text-sm sm:text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
                       required
                     />
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-foreground">Fin</label>
+                  <div className="space-y-1.5 sm:space-y-2">
+                    <label className="text-xs sm:text-sm font-medium text-foreground">Fin</label>
                     <input
                       type="time"
                       value={endTime}
                       onChange={(e) => setEndTime(e.target.value)}
-                      className="w-full bg-muted/50 border border-border/50 rounded-xl px-4 py-3 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+                      className="w-full bg-muted/50 border border-border/50 rounded-xl px-3 sm:px-4 py-2.5 sm:py-3 text-sm sm:text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
                       required
                     />
                   </div>
                 </div>
 
-                <div className="space-y-4 mt-4">
+                <div className="space-y-3 sm:space-y-4 mt-3 sm:mt-4">
                   <div className="flex items-center justify-between">
-                    <label className="text-sm font-medium text-foreground">Caja Recaudada (En tus horas)</label>
+                    <label className="text-xs sm:text-sm font-medium text-foreground">Caja Recaudada</label>
                     <button
                       type="button"
                       onClick={() => setShowDetailedRegister(!showDetailedRegister)}
-                      className="text-xs text-primary font-bold hover:underline bg-primary/10 px-3 py-1 rounded-full transition-colors"
+                      className="text-[9px] sm:text-xs text-primary font-bold hover:underline bg-primary/10 px-2 sm:px-3 py-1 rounded-full transition-colors"
                     >
-                      {showDetailedRegister ? "Entrada Rápida" : "Arqueo Detallado (Monedas)"}
+                      {showDetailedRegister ? "Rápido" : "Detallado"}
                     </button>
                   </div>
 
                   {!showDetailedRegister ? (
                     <div className="relative">
-                      <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                      <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 sm:w-5 h-4 sm:h-5 text-muted-foreground" />
                       <input
                         type="number"
                         placeholder="Ej: 150000"
                         value={registerTotal}
                         onChange={(e) => setRegisterTotal(e.target.value)}
-                        className="w-full bg-muted/50 border border-border/50 rounded-xl pl-10 pr-4 py-3 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+                        className="w-full bg-muted/50 border border-border/50 rounded-xl pl-9 sm:pl-10 pr-3 sm:pr-4 py-2.5 sm:py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
                       />
                     </div>
                   ) : (
-                    <div className="p-4 rounded-xl border border-border/50 bg-muted/20 space-y-4">
-                      <p className="text-xs text-muted-foreground mb-2">Ingresa la <b>CANTIDAD</b> de monedas/billetes, la suma se hará sola.</p>
-                      <div className="grid grid-cols-3 gap-3">
-                        {/* Monedas */}
+                    <div className="p-3 sm:p-4 rounded-xl border border-border/50 bg-muted/20 space-y-3 sm:space-y-4">
+                      <p className="text-[10px] sm:text-xs text-muted-foreground">Ingresa <b>cantidad</b> de monedas/billetes:</p>
+                      <div className="grid grid-cols-3 gap-2 sm:gap-3">
                         <div className="space-y-1">
-                          <label className="text-[10px] text-muted-foreground uppercase">$50</label>
-                          <input type="number" min="0" placeholder="0" value={cashDetails.c50 || ""} onChange={e => handleCashDetailChange('c50', e.target.value)} className="w-full bg-card border border-border/50 rounded-lg px-2 py-1.5 text-sm outline-none focus:border-primary" />
+                          <label className="text-[9px] sm:text-[10px] text-muted-foreground uppercase">$50</label>
+                          <input type="number" min="0" placeholder="0" value={cashDetails.c50 || ""} onChange={e => handleCashDetailChange('c50', e.target.value)} className="w-full bg-card border border-border/50 rounded-lg px-1.5 sm:px-2 py-1.5 text-xs sm:text-sm outline-none focus:border-primary" />
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[10px] text-muted-foreground uppercase">$100</label>
-                          <input type="number" min="0" placeholder="0" value={cashDetails.c100 || ""} onChange={e => handleCashDetailChange('c100', e.target.value)} className="w-full bg-card border border-border/50 rounded-lg px-2 py-1.5 text-sm outline-none focus:border-primary" />
+                          <label className="text-[9px] sm:text-[10px] text-muted-foreground uppercase">$100</label>
+                          <input type="number" min="0" placeholder="0" value={cashDetails.c100 || ""} onChange={e => handleCashDetailChange('c100', e.target.value)} className="w-full bg-card border border-border/50 rounded-lg px-1.5 sm:px-2 py-1.5 text-xs sm:text-sm outline-none focus:border-primary" />
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[10px] text-muted-foreground uppercase">$500</label>
-                          <input type="number" min="0" placeholder="0" value={cashDetails.c500 || ""} onChange={e => handleCashDetailChange('c500', e.target.value)} className="w-full bg-card border border-border/50 rounded-lg px-2 py-1.5 text-sm outline-none focus:border-primary" />
-                        </div>
-
-                        {/* Billetes chicos */}
-                        <div className="space-y-1">
-                          <label className="text-[10px] text-green-500/80 font-bold uppercase">$1.000</label>
-                          <input type="number" min="0" placeholder="0" value={cashDetails.b1000 || ""} onChange={e => handleCashDetailChange('b1000', e.target.value)} className="w-full bg-card border border-border/50 rounded-lg px-2 py-1.5 text-sm outline-none focus:border-primary" />
+                          <label className="text-[9px] sm:text-[10px] text-muted-foreground uppercase">$500</label>
+                          <input type="number" min="0" placeholder="0" value={cashDetails.c500 || ""} onChange={e => handleCashDetailChange('c500', e.target.value)} className="w-full bg-card border border-border/50 rounded-lg px-1.5 sm:px-2 py-1.5 text-xs sm:text-sm outline-none focus:border-primary" />
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[10px] text-green-500/80 font-bold uppercase">$2.000</label>
-                          <input type="number" min="0" placeholder="0" value={cashDetails.b2000 || ""} onChange={e => handleCashDetailChange('b2000', e.target.value)} className="w-full bg-card border border-border/50 rounded-lg px-2 py-1.5 text-sm outline-none focus:border-primary" />
+                          <label className="text-[9px] sm:text-[10px] text-green-500/80 font-bold uppercase">$1k</label>
+                          <input type="number" min="0" placeholder="0" value={cashDetails.b1000 || ""} onChange={e => handleCashDetailChange('b1000', e.target.value)} className="w-full bg-card border border-border/50 rounded-lg px-1.5 sm:px-2 py-1.5 text-xs sm:text-sm outline-none focus:border-primary" />
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[10px] text-green-500/80 font-bold uppercase">$5.000</label>
-                          <input type="number" min="0" placeholder="0" value={cashDetails.b5000 || ""} onChange={e => handleCashDetailChange('b5000', e.target.value)} className="w-full bg-card border border-border/50 rounded-lg px-2 py-1.5 text-sm outline-none focus:border-primary" />
-                        </div>
-
-                        {/* Billetes grandes */}
-                        <div className="space-y-1">
-                          <label className="text-[10px] text-blue-500/80 font-bold uppercase">$10.000</label>
-                          <input type="number" min="0" placeholder="0" value={cashDetails.b10000 || ""} onChange={e => handleCashDetailChange('b10000', e.target.value)} className="w-full bg-card border border-border/50 rounded-lg px-2 py-1.5 text-sm outline-none focus:border-primary" />
+                          <label className="text-[9px] sm:text-[10px] text-green-500/80 font-bold uppercase">$2k</label>
+                          <input type="number" min="0" placeholder="0" value={cashDetails.b2000 || ""} onChange={e => handleCashDetailChange('b2000', e.target.value)} className="w-full bg-card border border-border/50 rounded-lg px-1.5 sm:px-2 py-1.5 text-xs sm:text-sm outline-none focus:border-primary" />
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[10px] text-blue-500/80 font-bold uppercase">$20.000</label>
-                          <input type="number" min="0" placeholder="0" value={cashDetails.b20000 || ""} onChange={e => handleCashDetailChange('b20000', e.target.value)} className="w-full bg-card border border-border/50 rounded-lg px-2 py-1.5 text-sm outline-none focus:border-primary" />
+                          <label className="text-[9px] sm:text-[10px] text-green-500/80 font-bold uppercase">$5k</label>
+                          <input type="number" min="0" placeholder="0" value={cashDetails.b5000 || ""} onChange={e => handleCashDetailChange('b5000', e.target.value)} className="w-full bg-card border border-border/50 rounded-lg px-1.5 sm:px-2 py-1.5 text-xs sm:text-sm outline-none focus:border-primary" />
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-[9px] sm:text-[10px] text-blue-500/80 font-bold uppercase">$10k</label>
+                          <input type="number" min="0" placeholder="0" value={cashDetails.b10000 || ""} onChange={e => handleCashDetailChange('b10000', e.target.value)} className="w-full bg-card border border-border/50 rounded-lg px-1.5 sm:px-2 py-1.5 text-xs sm:text-sm outline-none focus:border-primary" />
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-[9px] sm:text-[10px] text-blue-500/80 font-bold uppercase">$20k</label>
+                          <input type="number" min="0" placeholder="0" value={cashDetails.b20000 || ""} onChange={e => handleCashDetailChange('b20000', e.target.value)} className="w-full bg-card border border-border/50 rounded-lg px-1.5 sm:px-2 py-1.5 text-xs sm:text-sm outline-none focus:border-primary" />
                         </div>
                       </div>
 
-                      <div className="pt-3 border-t border-border/50 mt-2 space-y-1">
-                        <label className="text-[11px] text-purple-400 font-bold uppercase">Débito / Transbank (Total en $)</label>
+                      <div className="pt-2 border-t border-border/50 space-y-1">
+                        <label className="text-[10px] sm:text-[11px] text-purple-400 font-bold uppercase">Débito</label>
                         <input
                           type="number"
                           min="0"
-                          placeholder="¿Cuánto hubo en pagos con tarjeta?"
+                          placeholder="¿Tarjeta?"
                           value={cashDetails.debit || ""}
                           onChange={e => handleCashDetailChange('debit', e.target.value)}
-                          className="w-full bg-card border border-purple-500/30 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-purple-400 outline-none"
+                          className="w-full bg-card border border-purple-500/30 rounded-lg px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm focus:ring-2 focus:ring-purple-400 outline-none"
                         />
                       </div>
 
-                      <div className="pt-3 flex items-center justify-between font-bold border-t border-border/50 mt-2">
-                        <span className="text-sm">Total Calculado:</span>
-                        <span className="text-lg text-primary">${parseInt(detailedRegisterTotal || "0", 10).toLocaleString('es-CL')}</span>
+                      <div className="pt-2 flex items-center justify-between font-bold border-t border-border/50">
+                        <span className="text-xs sm:text-sm">Total:</span>
+                        <span className="text-sm sm:text-lg text-primary">${parseInt(detailedRegisterTotal || "0", 10).toLocaleString('es-CL')}</span>
                       </div>
                     </div>
                   )}
                 </div>
 
-                <div className="p-4 rounded-2xl bg-green-500/10 border border-green-500/20 flex items-center justify-between mt-4">
-                  <span className="text-sm font-medium text-green-500/80">Ganancia Estimada:</span>
-                  <span className="text-xl font-bold text-green-500">
+                <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-green-500/10 border border-green-500/20 flex items-center justify-between mt-3 sm:mt-4">
+                  <span className="text-xs sm:text-sm font-medium text-green-500/80">Ganancia Est.:</span>
+                  <span className="text-lg sm:text-xl font-bold text-green-500">
                     ${calculateEarnings(startTime, endTime, hourlyRate).toLocaleString('es-CL')}
                   </span>
                 </div>
-                <p className="text-xs text-muted-foreground text-right">* Basado en tarifa de ${hourlyRate.toLocaleString('es-CL')}/hr</p>
+                <p className="text-[10px] sm:text-xs text-muted-foreground text-right">* ${hourlyRate.toLocaleString('es-CL')}/hr</p>
 
-                <div className="flex gap-3 mt-2">
+                <div className="flex gap-2 sm:gap-3 mt-2 sm:mt-3">
                   {getShiftForDate(selectedDate) && (
                     <button
                       type="button"
                       onClick={handleDeleteShift}
-                      className="w-1/3 py-4 bg-red-500/10 text-red-500 font-bold rounded-2xl hover:bg-red-500/20 transition-colors border border-red-500/20 shadow-sm"
+                      className="w-1/3 py-3 sm:py-4 bg-red-500/10 text-red-500 font-bold rounded-xl sm:rounded-2xl hover:bg-red-500/20 transition-colors border border-red-500/20 shadow-sm text-xs sm:text-sm"
                     >
                       Eliminar
                     </button>
                   )}
                   <button
                     type="submit"
-                    className="flex-1 py-4 bg-primary text-primary-foreground font-bold rounded-2xl hover:bg-primary/90 transition-colors shadow-md hover:shadow-primary/25"
+                    className="flex-1 py-3 sm:py-4 bg-primary text-primary-foreground font-bold rounded-xl sm:rounded-2xl hover:bg-primary/90 transition-colors shadow-md hover:shadow-primary/25 text-xs sm:text-sm"
                   >
-                    Guardar Turno
+                    Guardar
                   </button>
                 </div>
               </form>
@@ -989,55 +1022,55 @@ export default function Horario() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4 lg:p-8"
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-background/80 backdrop-blur-sm p-2 sm:p-4 lg:p-8"
           >
             <motion.div
               initial={{ scale: 0.95, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.95, opacity: 0, y: 20 }}
-              className="w-full max-w-6xl bg-card border border-border shadow-2xl rounded-2xl overflow-hidden flex flex-col lg:flex-row h-[90vh] lg:h-[80vh] relative"
+              className="w-full max-w-6xl bg-card border border-border shadow-2xl rounded-t-2xl sm:rounded-2xl overflow-hidden flex flex-col lg:flex-row h-[85vh] sm:h-[80vh] lg:h-[80vh] relative"
             >
               <button
                 onClick={() => { setIsBatchModalOpen(false); setStagedShifts([]); setBatchSelectedDates([]); }}
-                className="absolute top-4 right-4 lg:hidden p-2 text-muted-foreground hover:bg-muted rounded-full z-50"
+                className="absolute top-2 right-2 sm:top-4 sm:right-4 lg:hidden p-2 text-muted-foreground hover:bg-muted rounded-full z-50"
               >
                 <X className="w-5 h-5" />
               </button>
 
               {showBatchSuccess ? (
-                <div className="w-full h-full flex flex-col items-center justify-center py-12 space-y-4">
-                  <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="w-24 h-24 bg-green-500/20 text-green-500 rounded-full flex items-center justify-center mb-2">
-                    <CheckCircle2 className="w-12 h-12" />
+                <div className="w-full h-full flex flex-col items-center justify-center py-8 sm:py-12 space-y-3 sm:space-y-4">
+                  <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="w-16 h-16 sm:w-24 bg-green-500/20 text-green-500 rounded-full flex items-center justify-center">
+                    <CheckCircle2 className="w-8 h-8 sm:w-12 sm:h-12" />
                   </motion.div>
-                  <h2 className="text-3xl font-bold text-foreground" style={premiumFontStyle}>¡Calendario Guardado!</h2>
-                  <p className="text-muted-foreground text-center">Tus turnos se han agendado correctamente.</p>
+                  <h2 className="text-xl sm:text-3xl font-bold text-foreground" style={premiumFontStyle}>¡Guardado!</h2>
+                  <p className="text-muted-foreground text-center text-sm">Turnos agendados.</p>
                 </div>
               ) : (
                 <>
                   {/* LEFT PANEL - CALENDAR */}
-                  <div className="w-full lg:w-[40%] flex flex-col border-b lg:border-b-0 lg:border-r border-border bg-card/50 p-6">
-                    <div className="mb-6">
-                      <h2 className="text-2xl font-bold text-foreground" style={premiumFontStyle}>Planificador</h2>
-                      <p className="text-sm text-muted-foreground mt-1">Selecciona los días que compartirán el mismo horario.</p>
+                  <div className="w-full lg:w-[40%] flex flex-col border-b lg:border-b-0 lg:border-r border-border bg-card/50 p-3 sm:p-4 lg:p-6">
+                    <div className="mb-3 sm:mb-4 lg:mb-6">
+                      <h2 className="text-lg sm:text-2xl font-bold text-foreground" style={premiumFontStyle}>Planificador</h2>
+                      <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">Selecciona los días.</p>
                     </div>
 
-                    <div className="bg-muted/30 border border-border/50 rounded-xl p-4 flex-1">
-                      <div className="grid grid-cols-7 mb-2">
+                    <div className="bg-muted/30 border border-border/50 rounded-lg sm:rounded-xl p-2 sm:p-3 lg:p-4 flex-1 overflow-auto">
+                      <div className="grid grid-cols-7 mb-1.5 sm:mb-2">
                         {DIES_CORTOS.map((d, index) => (
                           <button 
                             key={d} 
                             onClick={() => toggleColumn(index)}
-                            className="text-center text-[10px] font-bold text-muted-foreground hover:bg-muted py-1.5 rounded transition-colors uppercase"
+                            className="text-center text-[8px] sm:text-[10px] font-bold text-muted-foreground hover:bg-muted py-1 sm:py-1.5 rounded transition-colors uppercase"
                           >
                             {d}
                           </button>
                         ))}
                       </div>
-                      <div className="grid grid-cols-7 gap-1.5">
+                      <div className="grid grid-cols-7 gap-1">
                         {monthDays.map((date, i) => {
                           const dateStr = date.toISOString().split('T')[0];
                           const isCurrentMonth = date.getMonth() === currentDate.getMonth();
-                          if (!isCurrentMonth) return <div key={i} className="aspect-square p-2" />;
+                          if (!isCurrentMonth) return <div key={i} className="aspect-square" />;
                           
                           const isSelected = batchSelectedDates.includes(dateStr);
                           const alreadyStaged = stagedShifts.find(s => s.dates.includes(dateStr));
@@ -1048,13 +1081,13 @@ export default function Horario() {
                               key={i}
                               type="button"
                               onClick={() => {
-                                if (hasShift && !alreadyStaged) return; // Prevent editing existing db shifts here
+                                if (hasShift && !alreadyStaged) return;
                                 setBatchSelectedDates(prev => 
                                   isSelected ? prev.filter(d => d !== dateStr) : [...prev, dateStr]
                                 );
                               }}
                               className={cn(
-                                "relative aspect-square flex items-center justify-center rounded-lg text-sm font-medium transition-all duration-200",
+                                "relative aspect-square flex items-center justify-center rounded text-[10px] sm:text-sm font-medium transition-all duration-200",
                                 isSelected ? "bg-primary text-primary-foreground shadow-md scale-105" : 
                                 alreadyStaged ? "bg-card border-2 border-dashed opacity-60 grayscale hover:grayscale-0" :
                                 hasShift ? "bg-muted text-muted-foreground opacity-50 cursor-not-allowed" : 
@@ -1071,22 +1104,22 @@ export default function Horario() {
                   </div>
 
                   {/* CENTER PANEL - SETTINGS */}
-                  <div className="w-full lg:w-[35%] flex flex-col p-6 bg-card border-b lg:border-b-0 lg:border-r border-border">
-                    <div className="mb-6">
-                      <h3 className="text-lg font-bold text-foreground">Definir Horario</h3>
-                      <p className="text-sm text-muted-foreground">Configura el turno para los {batchSelectedDates.length} días seleccionados.</p>
+                  <div className="w-full lg:w-[35%] flex flex-col p-3 sm:p-4 lg:p-6 bg-card border-b lg:border-b-0 lg:border-r border-border">
+                    <div className="mb-3 sm:mb-4 lg:mb-6">
+                      <h3 className="text-base sm:text-lg font-bold text-foreground">Definir Horario</h3>
+                      <p className="text-xs sm:text-sm text-muted-foreground">{batchSelectedDates.length} días seleccionados.</p>
                     </div>
 
-                    <div className="space-y-6 flex-1 overflow-y-auto pr-2">
-                      <div className="space-y-3 py-1">
-                        <label className="text-xs font-bold text-muted-foreground uppercase">Color / Tag</label>
-                        <div className="flex gap-3 items-center px-1">
+                    <div className="space-y-4 sm:space-y-6 flex-1 overflow-y-auto pr-1 sm:pr-2">
+                      <div className="space-y-2 sm:space-y-3 py-1">
+                        <label className="text-[10px] sm:text-xs font-bold text-muted-foreground uppercase">Color</label>
+                        <div className="flex gap-2 sm:gap-3 items-center px-1">
                           {PRESET_COLORS.map(c => (
                             <button
                               key={c.var}
                               onClick={() => setBatchColor(c.var)}
                               className={cn(
-                                "w-9 h-9 rounded-full transition-all relative",
+                                "w-7 h-7 sm:w-9 sm:h-9 rounded-full transition-all relative",
                                 c.class,
                                 batchColor === c.var
                                   ? "ring-2 ring-offset-2 ring-offset-background ring-foreground scale-110 shadow-lg"
@@ -1096,7 +1129,7 @@ export default function Horario() {
                             >
                               {batchColor === c.var && (
                                 <span className="absolute inset-0 flex items-center justify-center">
-                                  <CheckCircle2 className="w-4 h-4 text-white drop-shadow" />
+                                  <CheckCircle2 className="w-3 h-3 sm:w-4 sm:h-4 text-white drop-shadow" />
                                 </span>
                               )}
                             </button>
@@ -1104,88 +1137,91 @@ export default function Horario() {
                         </div>
                       </div>
 
-                      <div className="space-y-2">
-                        <label className="text-xs font-bold text-muted-foreground uppercase">Nombre del Turno</label>
+                      <div className="space-y-1.5 sm:space-y-2">
+                        <label className="text-[10px] sm:text-xs font-bold text-muted-foreground uppercase">Nombre</label>
                         <input
                           type="text"
                           value={batchRole}
                           onChange={(e) => setBatchRole(e.target.value)}
-                          className="w-full bg-muted/50 border border-border/50 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/50 outline-none text-foreground"
+                          className="w-full bg-muted/50 border border-border/50 rounded-lg sm:rounded-xl px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm focus:ring-2 focus:ring-primary/50 outline-none text-foreground"
                         />
                       </div>
 
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <label className="text-xs font-bold text-muted-foreground uppercase">Entrada</label>
+                      <div className="grid grid-cols-2 gap-2 sm:gap-4">
+                        <div className="space-y-1.5 sm:space-y-2">
+                          <label className="text-[10px] sm:text-xs font-bold text-muted-foreground uppercase">Entrada</label>
                           <input
                             type="time"
                             value={startTime}
                             onChange={(e) => setStartTime(e.target.value)}
-                            className="w-full bg-muted/50 border border-border/50 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/50 outline-none text-foreground"
+                            className="w-full bg-muted/50 border border-border/50 rounded-lg sm:rounded-xl px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm focus:ring-2 focus:ring-primary/50 outline-none text-foreground"
                           />
                         </div>
-                        <div className="space-y-2">
-                          <label className="text-xs font-bold text-muted-foreground uppercase">Salida</label>
+                        <div className="space-y-1.5 sm:space-y-2">
+                          <label className="text-[10px] sm:text-xs font-bold text-muted-foreground uppercase">Salida</label>
                           <input
                             type="time"
                             value={endTime}
                             onChange={(e) => setEndTime(e.target.value)}
-                            className="w-full bg-muted/50 border border-border/50 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/50 outline-none text-foreground"
+                            className="w-full bg-muted/50 border border-border/50 rounded-lg sm:rounded-xl px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm focus:ring-2 focus:ring-primary/50 outline-none text-foreground"
                           />
                         </div>
                       </div>
                     </div>
 
-                    <div className="pt-4 mt-auto">
+                    <div className="pt-3 sm:pt-4 mt-auto">
                       <button
                         onClick={handleStageShifts}
                         disabled={batchSelectedDates.length === 0}
-                        className="w-full py-4 bg-primary/10 text-primary hover:bg-primary/20 font-bold rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                        className="w-full py-3 sm:py-4 bg-primary/10 text-primary hover:bg-primary/20 font-bold rounded-lg sm:rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm"
                       >
-                        <Plus className="w-5 h-5" />
-                        Añadir a la lista ({batchSelectedDates.length})
+                        <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
+                        Añadir ({batchSelectedDates.length})
                       </button>
                     </div>
                   </div>
 
                   {/* RIGHT PANEL - SUMMARY */}
-                  <div className="w-full lg:w-[25%] flex flex-col p-6 bg-muted/10 relative">
+                  <div className="w-full lg:w-[25%] flex flex-col p-3 sm:p-4 lg:p-6 bg-muted/10 relative">
                     <button
                       onClick={() => { setIsBatchModalOpen(false); setStagedShifts([]); setBatchSelectedDates([]); }}
-                      className="absolute top-4 right-4 hidden lg:flex p-2 text-muted-foreground hover:bg-muted rounded-full z-50"
+                      className="absolute top-3 right-3 sm:top-4 sm:right-4 hidden lg:flex p-2 text-muted-foreground hover:bg-muted rounded-full z-50"
                     >
                       <X className="w-5 h-5" />
                     </button>
 
-                    <div className="mb-6">
-                      <h3 className="text-lg font-bold text-foreground">Tu Mes</h3>
-                      <p className="text-sm text-muted-foreground">Turnos preparados.</p>
+                    <div className="mb-3 sm:mb-4 lg:mb-6">
+                      <h3 className="text-base sm:text-lg font-bold text-foreground">Tu Mes</h3>
+                      <p className="text-xs sm:text-sm text-muted-foreground">Turnos готовos.</p>
                     </div>
 
-                    <div className="flex-1 space-y-3 overflow-y-auto pr-2">
+                    <div className="flex-1 space-y-2 sm:space-y-3 overflow-y-auto pr-1 sm:pr-2">
                       {stagedShifts.length === 0 ? (
                         <div className="h-full flex flex-col items-center justify-center text-center opacity-50">
-                          <CalendarIcon className="w-10 h-10 mb-2" />
-                          <p className="text-sm">Aún no has añadido turnos a la lista.</p>
+                          <CalendarIcon className="w-8 h-8 sm:w-10 mb-2" />
+                          <p className="text-xs sm:text-sm">Sin turnos aún.</p>
                         </div>
                       ) : (
                         stagedShifts.map((stage) => {
                           const c = PRESET_COLORS.find(x => x.var === stage.color);
                           return (
-                            <div key={stage.id} className={cn("p-3 rounded-xl border relative group", getColorClass(stage.color))}>
-                              <button onClick={() => handleRemoveStaged(stage.id)} className="absolute top-2 right-2 p-1 bg-background/50 rounded opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-500 hover:text-white">
+                            <div key={stage.id} className={cn("p-2 sm:p-3 rounded-lg sm:rounded-xl border relative group", getColorClass(stage.color))}>
+                              <button onClick={() => handleRemoveStaged(stage.id)} className="absolute top-1 right-1 p-1 bg-background/50 rounded opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-500 hover:text-white">
                                 <X className="w-3 h-3" />
                               </button>
-                              <div className="flex items-center gap-2 mb-1">
+                              <div className="flex items-center gap-1.5 sm:gap-2 mb-0.5 sm:mb-1">
                                 <span className={cn("w-2 h-2 rounded-full", c?.class)} />
-                                <span className="font-bold text-sm">{stage.role}</span>
+                                <span className="font-bold text-xs sm:text-sm">{stage.role}</span>
                               </div>
-                              <div className="text-xs opacity-80 mb-2">{stage.startTime} - {stage.endTime}</div>
+                              <div className="text-[10px] sm:text-xs opacity-80 mb-1 sm:mb-2">{stage.startTime} - {stage.endTime}</div>
                               <div className="flex flex-wrap gap-1">
-                                {stage.dates.map(d => {
+                                {stage.dates.slice(0, 5).map(d => {
                                   const date = new Date(d + "T00:00:00");
-                                  return <span key={d} className="px-1.5 py-0.5 bg-background/50 rounded text-[10px] font-bold">{DIES_CORTOS[date.getDay()]} {date.getDate()}</span>
+                                  return <span key={d} className="px-1 py-0.5 bg-background/50 rounded text-[8px] sm:text-[10px] font-bold">{DIES_CORTOS[date.getDay()]} {date.getDate()}</span>
                                 })}
+                                {stage.dates.length > 5 && (
+                                  <span className="px-1 py-0.5 bg-background/50 rounded text-[8px] sm:text-[10px] font-bold">+{stage.dates.length - 5}</span>
+                                )}
                               </div>
                             </div>
                           )
@@ -1193,13 +1229,13 @@ export default function Horario() {
                       )}
                     </div>
 
-                    <div className="pt-4 mt-auto">
+                    <div className="pt-3 sm:pt-4 mt-auto">
                       <button
                         onClick={handleBatchSave}
                         disabled={stagedShifts.length === 0}
-                        className="w-full py-4 bg-foreground text-background hover:bg-foreground/90 font-bold rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-xl"
+                        className="w-full py-3 sm:py-4 bg-foreground text-background hover:bg-foreground/90 font-bold rounded-lg sm:rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 sm:gap-2 shadow-xl text-xs sm:text-sm"
                       >
-                        Confirmar Calendario
+                        Confirmar
                       </button>
                     </div>
                   </div>
