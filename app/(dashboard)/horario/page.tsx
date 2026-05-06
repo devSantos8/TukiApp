@@ -300,11 +300,11 @@ export default function Horario() {
               </div>
             </div>
             
-            <div className="flex bg-background/50 dark:bg-muted/10 rounded-2xl p-1 w-full sm:w-auto border border-border/40">
-              <button onClick={() => setViewMode("semana")} className={cn("flex-1 sm:flex-none px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2", viewMode === "semana" ? "bg-white dark:bg-white/10 text-indigo-600 shadow-sm border border-border/40" : "text-muted-foreground")}>
+            <div className="flex bg-muted/60 dark:bg-black/40 rounded-2xl p-1 w-full sm:w-auto border border-border/80 shadow-inner">
+              <button onClick={() => setViewMode("semana")} className={cn("flex-1 sm:flex-none px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2", viewMode === "semana" ? "bg-white dark:bg-white/10 text-indigo-600 shadow-md border border-border" : "text-muted-foreground/70 hover:text-foreground")}>
                 <List className="w-3.5 h-3.5" /> Semana
               </button>
-              <button onClick={() => setViewMode("mes")} className={cn("flex-1 sm:flex-none px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2", viewMode === "mes" ? "bg-white dark:bg-white/10 text-indigo-600 shadow-sm border border-border/40" : "text-muted-foreground")}>
+              <button onClick={() => setViewMode("mes")} className={cn("flex-1 sm:flex-none px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2", viewMode === "mes" ? "bg-white dark:bg-white/10 text-indigo-600 shadow-md border border-border" : "text-muted-foreground/70 hover:text-foreground")}>
                 <LayoutGrid className="w-3.5 h-3.5" /> Mes
               </button>
             </div>

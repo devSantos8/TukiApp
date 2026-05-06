@@ -258,10 +258,10 @@ export default function Dashboard() {
             transition={{ delay: 0.1, duration: 0.4, ease: "easeOut" }}
             className="relative overflow-visible flex flex-col md:flex-row md:items-end justify-between gap-6 sm:gap-8 rounded-3xl border border-border/50 bg-gradient-to-br from-card/70 via-card/60 to-card/45 backdrop-blur-xl p-6 shadow-[0_18px_46px_-24px_rgba(84,51,235,0.75)] sm:p-0 sm:rounded-none sm:border-0 sm:bg-transparent sm:shadow-none sm:backdrop-blur-none"
           >
-            <div aria-hidden className="pointer-events-none absolute inset-0 sm:hidden overflow-hidden rounded-[inherit]">
-              <div className="absolute -top-16 -right-10 h-44 w-44 rounded-full bg-primary/30 blur-3xl" />
-              <div className="absolute -bottom-20 -left-14 h-44 w-44 rounded-full bg-secondary/20 blur-3xl" />
-              <div className="absolute inset-0 bg-gradient-to-br from-white/[0.08] via-transparent to-primary/[0.08]" />
+            <div aria-hidden className="pointer-events-none absolute -inset-2 sm:hidden overflow-hidden rounded-[3rem]">
+              <div className="absolute -top-12 -right-12 h-48 w-48 rounded-full bg-primary/25 blur-[70px]" />
+              <div className="absolute -bottom-20 -left-15 h-48 w-48 rounded-full bg-secondary/15 blur-[70px]" />
+              <div className="absolute inset-0 bg-gradient-to-br from-white/[0.05] via-transparent to-primary/[0.05]" />
             </div>
 
             <div className="flex-1 relative z-10">
@@ -278,7 +278,7 @@ export default function Dashboard() {
             {/* FLOATING PROFILE ICON IN CORNER */}
             <Link 
               href="/perfil" 
-              className="absolute top-6 right-6 md:hidden z-20 group active:scale-90 transition-transform"
+              className="absolute top-5 right-5 md:hidden z-20 group active:scale-90 transition-transform"
             >
               <div className="h-12 w-12 rounded-full bg-gradient-to-tr from-primary to-secondary p-[2px] shadow-lg shadow-primary/20">
                 <div className="h-full w-full rounded-full bg-card flex items-center justify-center">
