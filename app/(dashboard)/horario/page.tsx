@@ -262,10 +262,6 @@ export default function Horario() {
               >
                 <ChevronLeft className="w-6 h-6 text-foreground" />
               </Link>
-              <div className="hidden lg:block">
-                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/50">Dashboard</p>
-                <p className="text-sm font-black tracking-tight">Hola, {userName}</p>
-              </div>
             </div>
 
             <div className="flex items-center gap-2">
@@ -294,21 +290,21 @@ export default function Horario() {
           </div>
 
           {/* Toolbar: Navigation & View Toggle */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white/40 dark:bg-black/20 backdrop-blur-2xl border border-white/20 dark:border-white/5 p-2 rounded-[2rem] shadow-xl shadow-indigo-500/5">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-muted/40 dark:bg-black/40 backdrop-blur-2xl border border-border/60 dark:border-white/10 p-2 rounded-[2rem] shadow-sm">
             <div className="flex items-center gap-1 w-full sm:w-auto">
               <button onClick={() => setCurrentDate(new Date())} className="px-5 py-2.5 rounded-2xl text-[10px] font-black uppercase tracking-widest bg-foreground text-background shadow-sm active:scale-95 transition-all">Hoy</button>
-              <div className="flex-1 sm:flex-none flex items-center justify-between bg-muted/20 rounded-2xl p-1 ml-1">
+              <div className="flex-1 sm:flex-none flex items-center justify-between bg-background/50 dark:bg-muted/10 rounded-2xl p-1 ml-1 border border-border/40">
                 <button onClick={() => { const d = new Date(currentDate); d.setMonth(d.getMonth() - (viewMode === 'semana' ? 0 : 1)); if(viewMode === 'semana') d.setDate(d.getDate() - 7); setCurrentDate(d); }} className="p-2 text-muted-foreground hover:text-foreground transition-colors"><ChevronLeft className="w-5 h-5" /></button>
                 <span className="text-[9px] font-black uppercase text-muted-foreground px-2 sm:hidden">Navegar</span>
                 <button onClick={() => { const d = new Date(currentDate); d.setMonth(d.getMonth() + (viewMode === 'semana' ? 0 : 1)); if(viewMode === 'semana') d.setDate(d.getDate() + 7); setCurrentDate(d); }} className="p-2 text-muted-foreground hover:text-foreground transition-colors"><ChevronRight className="w-5 h-5" /></button>
               </div>
             </div>
             
-            <div className="flex bg-muted/20 rounded-2xl p-1 w-full sm:w-auto">
-              <button onClick={() => setViewMode("semana")} className={cn("flex-1 sm:flex-none px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2", viewMode === "semana" ? "bg-white dark:bg-white/10 text-indigo-600 shadow-sm" : "text-muted-foreground")}>
+            <div className="flex bg-background/50 dark:bg-muted/10 rounded-2xl p-1 w-full sm:w-auto border border-border/40">
+              <button onClick={() => setViewMode("semana")} className={cn("flex-1 sm:flex-none px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2", viewMode === "semana" ? "bg-white dark:bg-white/10 text-indigo-600 shadow-sm border border-border/40" : "text-muted-foreground")}>
                 <List className="w-3.5 h-3.5" /> Semana
               </button>
-              <button onClick={() => setViewMode("mes")} className={cn("flex-1 sm:flex-none px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2", viewMode === "mes" ? "bg-white dark:bg-white/10 text-indigo-600 shadow-sm" : "text-muted-foreground")}>
+              <button onClick={() => setViewMode("mes")} className={cn("flex-1 sm:flex-none px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2", viewMode === "mes" ? "bg-white dark:bg-white/10 text-indigo-600 shadow-sm border border-border/40" : "text-muted-foreground")}>
                 <LayoutGrid className="w-3.5 h-3.5" /> Mes
               </button>
             </div>
