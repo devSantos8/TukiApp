@@ -2,6 +2,12 @@
 
 import React, { createContext, useContext, useState, useEffect } from "react";
 
+export type ThemeMode = "blanco" | "negro";
+
+const normalizeTheme = (themeValue: string | null): ThemeMode => (
+  themeValue === "negro" ? "negro" : "blanco"
+);
+
 export interface CashBreakdown {
   c50: number; c100: number; c500: number;
   b1000: number; b2000: number; b5000: number; b10000: number; b20000: number;
@@ -21,8 +27,6 @@ export interface ShiftData {
   color?: string; // Color tag for the shift
 }
 
-
-
 interface SettingsContextType {
   hourlyRate: number;
   setHourlyRate: (rate: number) => void;
@@ -32,66 +36,66 @@ interface SettingsContextType {
   setUserRole: (role: string) => void;
   shiftsData: Record<string, ShiftData>;
   setShiftsData: React.Dispatch<React.SetStateAction<Record<string, ShiftData>>>;
-  theme: string;
-  setTheme: (t: string) => void;
+  theme: ThemeMode;
+  setTheme: (t: ThemeMode) => void;
+  isNavHidden: boolean;
+  setIsNavHidden: (hidden: boolean) => void;
 }
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
 
+const getInitialRate = (): number => {
+  if (typeof window === "undefined") return 5000;
+  const saved = localStorage.getItem("shiftly_hourly_rate");
+  return saved ? parseInt(saved, 10) : 5000;
+};
+
+const getInitialName = (): string => {
+  if (typeof window === "undefined") return "Isidora";
+  const saved = localStorage.getItem("shiftly_user_name");
+  return saved || "Isidora";
+};
+
+const getInitialRole = (): string => {
+  if (typeof window === "undefined") return "Cajera";
+  const saved = localStorage.getItem("shiftly_user_role");
+  return saved || "Cajera";
+};
+
+const getInitialShifts = (): Record<string, ShiftData> => {
+  if (typeof window === "undefined") return {};
+  const saved = localStorage.getItem("shiftly_shifts_data_v2");
+  if (saved) {
+    try {
+      return JSON.parse(saved);
+    } catch {
+      return {};
+    }
+  }
+  return {};
+};
+
+const getInitialTheme = (): ThemeMode => {
+  if (typeof window === "undefined") return "blanco";
+  return normalizeTheme(localStorage.getItem("shiftly_theme"));
+};
+
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
-  const [hourlyRate, setHourlyRateState] = useState(5000);
-  const [userName, setUserNameState] = useState("Isidora");
-  const [userRole, setUserRoleState] = useState("Cajera");
-  const [shiftsData, setShiftsData] = useState<Record<string, ShiftData>>({});
-  const [theme, setThemeState] = useState("blanco");
-
-  const setTheme = (newTheme: string) => {
-    setThemeState(newTheme);
-    localStorage.setItem("shiftly_theme", newTheme);
-    document.documentElement.setAttribute('data-theme', newTheme);
-  };
+  const [hourlyRate, setHourlyRateState] = useState(getInitialRate);
+  const [userName, setUserNameState] = useState(getInitialName);
+  const [userRole, setUserRoleState] = useState(getInitialRole);
+  const [shiftsData, setShiftsData] = useState<Record<string, ShiftData>>(getInitialShifts);
+  const [theme, setThemeState] = useState<ThemeMode>(getInitialTheme);
+  const [isNavHidden, setIsNavHidden] = useState(false);
 
   useEffect(() => {
-    let savedRate = 5000;
-    const saved = localStorage.getItem("shiftly_hourly_rate");
-    if (saved) {
-      savedRate = parseInt(saved, 10);
-      setHourlyRateState(savedRate);
-    }
-
-    const savedName = localStorage.getItem("shiftly_user_name");
-    if (savedName) setUserNameState(savedName);
-
-    const savedRole = localStorage.getItem("shiftly_user_role");
-    if (savedRole) setUserRoleState(savedRole);
-    
-    const savedTheme = localStorage.getItem("shiftly_theme");
-    if (savedTheme) {
-      setThemeState(savedTheme);
-      document.documentElement.setAttribute('data-theme', savedTheme);
+    document.documentElement.setAttribute("data-theme", theme);
+    if (theme === "negro") {
+      document.documentElement.classList.add("dark");
     } else {
-      document.documentElement.setAttribute('data-theme', "blanco");
+      document.documentElement.classList.remove("dark");
     }
-
-    // Check if shifts are in local storage, otherwise start empty
-    const savedShifts = localStorage.getItem("shiftly_shifts_data_v2");
-    if (savedShifts) {
-      try {
-        setShiftsData(JSON.parse(savedShifts));
-      } catch (e) {
-        setShiftsData({});
-      }
-    } else {
-      setShiftsData({});
-    }
-  }, []);
-
-  // Save shifts to localStorage whenever they change
-  useEffect(() => {
-    if (Object.keys(shiftsData).length > 0) {
-      localStorage.setItem("shiftly_shifts_data_v2", JSON.stringify(shiftsData));
-    }
-  }, [shiftsData]);
+  }, [theme]);
 
   const setHourlyRate = (rate: number) => {
     setHourlyRateState(rate);
@@ -108,13 +112,26 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem("shiftly_user_role", role);
   };
 
+  const setTheme = (newTheme: ThemeMode) => {
+    const safeTheme = normalizeTheme(newTheme);
+    setThemeState(safeTheme);
+    localStorage.setItem("shiftly_theme", safeTheme);
+    document.documentElement.setAttribute("data-theme", safeTheme);
+    if (safeTheme === "negro") {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  };
+
   return (
     <SettingsContext.Provider value={{ 
       hourlyRate, setHourlyRate, 
       userName, setUserName, 
       userRole, setUserRole, 
       shiftsData, setShiftsData,
-      theme, setTheme
+      theme, setTheme,
+      isNavHidden, setIsNavHidden
     }}>
       {children}
     </SettingsContext.Provider>

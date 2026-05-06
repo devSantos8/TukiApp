@@ -5,9 +5,8 @@ import { motion } from "framer-motion";
 import { 
   Calendar, 
   Briefcase, 
-  Settings, 
   LogOut, 
-  Activity 
+  Home
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
@@ -18,18 +17,22 @@ export function Sidebar() {
   const router = useRouter();
 
   const handleSignOut = () => {
-    // Si más adelante añades tokens o localStorage, puedes limpiarlos aquí
     router.push("/");
   };
+
+  const navItems = [
+    { path: "/dashboard", icon: <Home className="w-5 h-5" />, label: "Resumen" },
+    { path: "/horario", icon: <Calendar className="w-5 h-5" />, label: "Horario" },
+    { path: "/turnos", icon: <Briefcase className="w-5 h-5" />, label: "Turnos Libres" },
+  ];
 
   return (
     <motion.aside
       initial={{ x: -100, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
       transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-      className="w-[80px] lg:w-[240px] flex flex-col justify-between py-6 lg:py-8 z-20 relative shrink-0 h-full"
+      className="hidden lg:flex w-[240px] flex-col justify-between py-6 lg:py-8 z-20 relative shrink-0 h-full"
     >
-
       <div>
         <div className="flex items-center gap-3 px-4 lg:px-6 mb-10 relative z-10">
           <div className="w-8 h-8 rounded-lg bg-foreground flex items-center justify-center shrink-0">
@@ -43,18 +46,14 @@ export function Sidebar() {
         </div>
 
         <nav className="space-y-1 px-3 lg:px-4 relative z-10">
-          {[
-            { path: "/dashboard", icon: <Activity className="w-5 h-5" />, label: "Resumen" },
-            { path: "/horario", icon: <Calendar className="w-5 h-5" />, label: "Horario" },
-            { path: "/turnos", icon: <Briefcase className="w-5 h-5" />, label: "Turnos Libres" },
-          ].map((item) => {
+          {navItems.map((item) => {
             const isActive = pathname === item.path;
             return (
               <Link
                 key={item.path}
                 href={item.path}
                 className={cn(
-                  "w-full flex items-center gap-3 px-4 lg:px-5 py-2.5 transition-colors duration-200 relative group rounded-xl",
+                  "w-full flex items-center gap-4 px-4 lg:px-5 py-2.5 transition-colors duration-200 relative group rounded-xl",
                   isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                 )}
               >
