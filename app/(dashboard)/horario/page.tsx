@@ -448,14 +448,18 @@ export default function Horario() {
           <DollarSign className="absolute -right-4 -top-4 w-32 h-32 lg:w-48 lg:h-48 opacity-5 rotate-12" />
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[10px] lg:text-xs font-black uppercase tracking-widest opacity-40 mb-1">Ganancia Estimada</p>
+              <p className="text-[10px] lg:text-xs font-black uppercase tracking-widest opacity-40 mb-1">
+                {viewMode === "semana" ? "Ganancia de la Semana" : `Ganancia de ${MESES_ES[currentDate.getMonth()]}`}
+              </p>
               <h2 className="text-4xl lg:text-5xl font-black tracking-tighter" style={premiumFontStyle}>
-                ${Object.values(shiftsData).reduce((acc, s) => acc + s.earnings, 0).toLocaleString('es-CL')}
+                ${getVisibleShiftsList().reduce((acc, s) => acc + s.earnings, 0).toLocaleString('es-CL')}
               </h2>
             </div>
             <div className="text-right">
-              <p className="text-[10px] lg:text-xs font-black uppercase tracking-widest opacity-40 mb-1">Turnos Totales</p>
-              <p className="text-2xl lg:text-3xl font-black">{Object.keys(shiftsData).length}</p>
+              <p className="text-[10px] lg:text-xs font-black uppercase tracking-widest opacity-40 mb-1">
+                {viewMode === "semana" ? "Turnos Semanales" : "Turnos del Mes"}
+              </p>
+              <p className="text-2xl lg:text-3xl font-black">{getVisibleShiftsList().length}</p>
             </div>
           </div>
         </motion.div>
