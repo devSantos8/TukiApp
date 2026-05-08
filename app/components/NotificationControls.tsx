@@ -74,8 +74,8 @@ export function NotificationControls() {
 
       {status === "error" && (
         <div className="flex items-center gap-2 text-sm text-red-500">
-          <AlertCircle className="w-4 h-4" />
-          Revisa que estés usando HTTPS o localhost y que exista la clave VAPID.
+          <AlertCircle className="w-4 flex-shrink-0 h-4" />
+          <span>{message}</span>
         </div>
       )}
 
