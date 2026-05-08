@@ -19,12 +19,12 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "Shiftly",
+  title: "Tuki",
   description: "Tu gestión de turnos premium",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Shiftly",
+    title: "Tuki",
   },
   formatDetection: {
     telephone: false,

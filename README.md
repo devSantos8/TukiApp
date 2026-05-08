@@ -1,4 +1,4 @@
-# Shiftly 
+# Tuki 
 
 Una aplicación web progresiva (PWA) diseñada para simplificar el registro de horas laborales y automatizar el cálculo de pagos en tiempo real. Construida con un enfoque estricto en la experiencia de usuario (UX), interfaces fluidas y arquitectura limpia.
 
@@ -33,8 +33,8 @@ Sigue estos pasos para levantar el entorno de desarrollo local:
 ### 1. Clonar el repositorio
 
 ```bash
-git clone https://github.com/tu-usuario/shiftly.git
-cd shiftly
+git clone https://github.com/tu-usuario/tuki.git
+cd tuki
 ```
 
 ### 2. Instalar dependencias

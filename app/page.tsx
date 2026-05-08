@@ -22,7 +22,7 @@ export default function Home() {
   return (
     <AuthComponent 
       logo={<CustomLogo />} 
-      brandName="Shiftly" 
+      brandName="Tuki" 
     />
   );
 }

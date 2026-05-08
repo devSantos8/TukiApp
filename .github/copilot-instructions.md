@@ -25,7 +25,7 @@
 
 ## Key conventions in this repository
 
-- **State persistence contract:** Settings and shift data are persisted with specific localStorage keys (`shiftly_hourly_rate`, `shiftly_user_name`, `shiftly_user_role`, `shiftly_shifts_data_v2`, `shiftly_theme`). Keep those keys stable unless doing a deliberate migration.
+- **State persistence contract:** Settings and shift data are persisted with specific localStorage keys (`tuki_hourly_rate`, `tuki_user_name`, `tuki_user_role`, `tuki_shifts_data_v2`, `tuki_theme`). Keep those keys stable unless doing a deliberate migration.
 - **Theme contract:** Theme mode values are Spanish (`"blanco"` / `"negro"`), not `"light"` / `"dark"`. `SettingsContext` synchronizes both `data-theme` and the `dark` class on `<html>`.
 - **Date keying convention:** Shift records are keyed by ISO date strings (`YYYY-MM-DD`) and stored in a `Record<string, ShiftData>`. Cross-page logic (dashboard summaries, schedule editor, profile totals) depends on this shape.
 - **Time/earnings logic:** Shift duration calculations handle overnight shifts by adding 24h when `end < start`; this pattern appears across dashboard and schedule views and should remain consistent.

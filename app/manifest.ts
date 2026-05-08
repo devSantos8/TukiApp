@@ -2,8 +2,8 @@ import type { MetadataRoute } from 'next'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Shiftly',
-    short_name: 'Shiftly',
+    name: 'Tuki',
+    short_name: 'Tuki',
     description: 'Tu gestión de turnos',
     start_url: '/',
     display: 'standalone',
@@ -11,7 +11,7 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: '#5433eb',
     icons: [
       {
-        src: '/shiftly.png',
+        src: '/tuki.png',
         sizes: 'any',
         type: 'image/png',
       },

@@ -243,7 +243,7 @@ export default function Dashboard() {
     ];
 
     if (recentActivityList.length === 0) {
-      recentActivityList.push({ id: 99, text: "Bienvenido a Shiftly, comienza a registrar tus turnos.", time: "Ahora" });
+      recentActivityList.push({ id: 99, text: "Bienvenido a Tuki, comienza a registrar tus turnos.", time: "Ahora" });
     }
 
     return { stats: statsData, upcomingShifts: upcoming, recentActivity: recentActivityList, greeting, monthHours, monthEarnings, lastMonthEarnings };

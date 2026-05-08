@@ -41,7 +41,7 @@ export function Sidebar() {
             </svg>
           </div>
           <div className="hidden lg:block">
-            <h1 className="text-xl font-serif font-bold tracking-tight text-foreground leading-none">Shiftly</h1>
+            <h1 className="text-xl font-serif font-bold tracking-tight text-foreground leading-none">Tuki</h1>
           </div>
         </div>
 

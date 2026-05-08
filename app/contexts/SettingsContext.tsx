@@ -46,25 +46,25 @@ const SettingsContext = createContext<SettingsContextType | undefined>(undefined
 
 const getInitialRate = (): number => {
   if (typeof window === "undefined") return 5000;
-  const saved = localStorage.getItem("shiftly_hourly_rate");
+  const saved = localStorage.getItem("tuki_hourly_rate");
   return saved ? parseInt(saved, 10) : 5000;
 };
 
 const getInitialName = (): string => {
   if (typeof window === "undefined") return "Isidora";
-  const saved = localStorage.getItem("shiftly_user_name");
+  const saved = localStorage.getItem("tuki_user_name");
   return saved || "Isidora";
 };
 
 const getInitialRole = (): string => {
   if (typeof window === "undefined") return "Cajera";
-  const saved = localStorage.getItem("shiftly_user_role");
+  const saved = localStorage.getItem("tuki_user_role");
   return saved || "Cajera";
 };
 
 const getInitialShifts = (): Record<string, ShiftData> => {
   if (typeof window === "undefined") return {};
-  const saved = localStorage.getItem("shiftly_shifts_data_v2");
+  const saved = localStorage.getItem("tuki_shifts_data_v2");
   if (saved) {
     try {
       return JSON.parse(saved);
@@ -77,7 +77,7 @@ const getInitialShifts = (): Record<string, ShiftData> => {
 
 const getInitialTheme = (): ThemeMode => {
   if (typeof window === "undefined") return "blanco";
-  return normalizeTheme(localStorage.getItem("shiftly_theme"));
+  return normalizeTheme(localStorage.getItem("tuki_theme"));
 };
 
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
@@ -117,23 +117,23 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
 
   const setHourlyRate = (rate: number) => {
     setHourlyRateState(rate);
-    localStorage.setItem("shiftly_hourly_rate", rate.toString());
+    localStorage.setItem("tuki_hourly_rate", rate.toString());
   };
 
   const setUserName = (name: string) => {
     setUserNameState(name);
-    localStorage.setItem("shiftly_user_name", name);
+    localStorage.setItem("tuki_user_name", name);
   };
 
   const setUserRole = (role: string) => {
     setUserRoleState(role);
-    localStorage.setItem("shiftly_user_role", role);
+    localStorage.setItem("tuki_user_role", role);
   };
 
   const setTheme = (newTheme: ThemeMode) => {
     const safeTheme = normalizeTheme(newTheme);
     setThemeState(safeTheme);
-    localStorage.setItem("shiftly_theme", safeTheme);
+    localStorage.setItem("tuki_theme", safeTheme);
     document.documentElement.setAttribute("data-theme", safeTheme);
     if (safeTheme === "negro") {
       document.documentElement.classList.add("dark");
