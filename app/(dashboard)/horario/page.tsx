@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 import { useSettings, type ShiftData } from "@/app/contexts/SettingsContext";
 import { ThemeSwitcher } from "@/app/components/ThemeSwitcher";
 import Link from "next/link";
-import { AdminScheduleView } from "@/app/components/admin/AdminScheduleView";
+import { AdminUsersView } from "@/app/components/admin/AdminUsersView";
 
 const MESES_ES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 const DIES_ES = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
@@ -240,7 +240,7 @@ export default function Horario() {
   );
 
   if (isAdmin) {
-    return <AdminScheduleView userName={userName} />;
+    return <AdminUsersView userName={userName} />;
   }
 
   return (

@@ -26,6 +26,7 @@ export interface UserProfile {
   role: string;
   hourlyRate: number;
   theme: "blanco" | "negro";
+  isSuspended?: boolean;
   notificationTokens?: string[];
   createdAt: Timestamp;
   updatedAt: Timestamp;

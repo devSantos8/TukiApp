@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
+import { signOut } from "firebase/auth";
 import {
   createUserProfile,
   updateUserProfile,
@@ -8,6 +9,7 @@ import {
   subscribeToAllShifts,
 } from "@/lib/firestore";
 import { getCurrentUser, onAuthStateChange } from "@/lib/auth";
+import { auth } from "@/lib/firebase";
 
 export type ThemeMode = "blanco" | "negro";
 
@@ -109,6 +111,19 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         user.uid,
         (profile) => {
           if (profile) {
+            if (profile.isSuspended) {
+              setHourlyRateState(5000);
+              setUserNameState("Usuario");
+              setUserRoleState("Cajera");
+              setShiftsData({});
+              setThemeState("blanco");
+              document.documentElement.setAttribute("data-theme", "blanco");
+              document.documentElement.classList.remove("dark");
+              signOut(auth).catch((error) =>
+                console.error("Error signing out suspended user:", error),
+              );
+              return;
+            }
             setHourlyRateState(profile.hourlyRate);
             setUserNameState(profile.name);
             setUserRoleState(profile.role);

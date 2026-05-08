@@ -93,6 +93,9 @@ export const loginUser = async (username: string, password: string) => {
 
     // Get user profile from Firestore
     const profile = await getUserProfile(userCredential.user.uid);
+    if (profile?.isSuspended) {
+      throw new AuthError("auth/user-disabled", "La cuenta ha sido deshabilitada");
+    }
 
     return {
       uid: userCredential.user.uid,

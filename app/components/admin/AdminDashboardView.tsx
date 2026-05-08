@@ -5,17 +5,14 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   Activity,
-  Calendar,
-  Clock3,
-  DollarSign,
+  CheckCircle2,
+  CircleOff,
   ShieldCheck,
   Users,
   ArrowRight,
 } from "lucide-react";
 import {
-  subscribeToAllShiftsAcrossUsers,
   subscribeToAllUserProfiles,
-  type AdminShiftRecord,
   type UserProfile,
 } from "@/lib/firestore";
 import { cn } from "@/lib/utils";
@@ -24,43 +21,27 @@ const premiumFontStyle = {
   fontFamily: "var(--font-inter), sans-serif",
 } as const;
 
-const fmtCLP = (value: number) => value.toLocaleString("es-CL");
-
 export function AdminDashboardView({ userName, userRole }: { userName: string; userRole: string }) {
   const [users, setUsers] = useState<UserProfile[]>([]);
-  const [shifts, setShifts] = useState<AdminShiftRecord[]>([]);
 
   useEffect(() => {
     const unsubUsers = subscribeToAllUserProfiles(setUsers, (error) => {
       console.error("Failed to load admin users:", error);
     });
-    const unsubShifts = subscribeToAllShiftsAcrossUsers(setShifts, (error) => {
-      console.error("Failed to load admin shifts:", error);
-    });
 
     return () => {
       unsubUsers();
-      unsubShifts();
     };
   }, []);
 
   const metrics = useMemo(() => {
     const totalUsers = users.length;
     const adminUsers = users.filter((user) => user.role.toLowerCase().includes("admin")).length;
-    const totalShifts = shifts.length;
-    const totalEarnings = shifts.reduce((acc, shift) => acc + (shift.earnings || 0), 0);
+    const suspendedUsers = users.filter((user) => user.isSuspended).length;
     const activeRoles = new Set(users.map((user) => user.role).filter(Boolean)).size;
 
-    return { totalUsers, adminUsers, totalShifts, totalEarnings, activeRoles };
-  }, [users, shifts]);
-
-  const recentShifts = useMemo(
-    () =>
-      [...shifts]
-        .sort((a, b) => b.dateStr.localeCompare(a.dateStr))
-        .slice(0, 6),
-    [shifts],
-  );
+    return { totalUsers, adminUsers, suspendedUsers, activeRoles };
+  }, [users]);
 
   const roleGroups = useMemo(() => {
     const groups = new Map<string, number>();
@@ -86,14 +67,14 @@ export function AdminDashboardView({ userName, userRole }: { userName: string; u
                 Hola, {userName}
               </h1>
               <p className="text-sm text-muted-foreground mt-2">
-                {userRole} • control de usuarios, turnos y actividad general.
+                {userRole} • control de usuarios, suspensiones y roles.
               </p>
             </div>
             <Link
               href="/horario"
               className="inline-flex items-center justify-center gap-2 rounded-2xl bg-foreground px-5 py-3 text-sm font-black text-background"
             >
-              Ver turnos globales <ArrowRight className="h-4 w-4" />
+              Gestionar usuarios <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </section>
@@ -102,9 +83,9 @@ export function AdminDashboardView({ userName, userRole }: { userName: string; u
           {[
             { label: "Usuarios", value: metrics.totalUsers, icon: <Users className="h-4 w-4" />, tone: "bg-blue-500/10 text-blue-500" },
             { label: "Admins", value: metrics.adminUsers, icon: <ShieldCheck className="h-4 w-4" />, tone: "bg-emerald-500/10 text-emerald-500" },
-            { label: "Turnos", value: metrics.totalShifts, icon: <Calendar className="h-4 w-4" />, tone: "bg-violet-500/10 text-violet-500" },
+            { label: "Suspendidos", value: metrics.suspendedUsers, icon: <CircleOff className="h-4 w-4" />, tone: "bg-violet-500/10 text-violet-500" },
             { label: "Roles", value: metrics.activeRoles, icon: <Activity className="h-4 w-4" />, tone: "bg-amber-500/10 text-amber-500" },
-            { label: "Ventas", value: `$${fmtCLP(metrics.totalEarnings)}`, icon: <DollarSign className="h-4 w-4" />, tone: "bg-green-500/10 text-green-500" },
+            { label: "Activos", value: metrics.totalUsers - metrics.suspendedUsers, icon: <CheckCircle2 className="h-4 w-4" />, tone: "bg-green-500/10 text-green-500" },
           ].map((metric) => (
             <div key={metric.label} className="rounded-[1.75rem] border border-border/50 bg-card/30 p-4 sm:p-5">
               <div className={cn("mb-3 inline-flex h-10 w-10 items-center justify-center rounded-2xl", metric.tone)}>
@@ -123,80 +104,76 @@ export function AdminDashboardView({ userName, userRole }: { userName: string; u
             <div className="flex items-center justify-between gap-4 mb-5">
               <div>
                 <p className="text-[10px] font-black uppercase tracking-[0.25em] text-muted-foreground/60">Usuarios</p>
-                <h2 className="text-xl font-black tracking-tight" style={premiumFontStyle}>Acceso y roles</h2>
+                <h2 className="text-xl font-black tracking-tight" style={premiumFontStyle}>Tabla de acceso</h2>
               </div>
               <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">
-                {users.length} activos
+                {users.length} usuarios
               </span>
             </div>
 
-            <div className="space-y-3">
-              {users
-                .slice()
-                .sort((a, b) => a.name.localeCompare(b.name))
-                .map((user) => (
-                  <div key={user.uid} className="flex items-center justify-between gap-4 rounded-2xl border border-border/40 bg-background/50 px-4 py-3">
-                    <div className="min-w-0">
-                      <p className="font-black truncate" style={premiumFontStyle}>{user.name}</p>
-                      <p className="text-xs text-muted-foreground truncate">{user.email}</p>
-                    </div>
-                    <div className="text-right shrink-0">
-                      <p className="text-xs font-black uppercase tracking-widest text-primary">{user.role}</p>
-                      <p className="text-[10px] text-muted-foreground">UID: {user.uid.slice(0, 6)}</p>
-                    </div>
-                  </div>
-                ))}
+            <div className="overflow-x-auto overflow-hidden rounded-[1.5rem] border border-border/40 bg-background/50">
+              <table className="w-full border-collapse">
+                <thead className="bg-background/70">
+                  <tr className="text-left text-[10px] font-black uppercase tracking-[0.25em] text-muted-foreground/60">
+                    <th className="px-4 py-3 w-14">#</th>
+                    <th className="px-4 py-3">Nombre</th>
+                    <th className="px-4 py-3">Rol</th>
+                    <th className="px-4 py-3 text-right">Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {users
+                    .slice()
+                    .sort((a, b) => a.name.localeCompare(b.name))
+                    .map((user, index) => (
+                      <tr key={user.uid} className="border-t border-border/30 hover:bg-background/70 transition-colors">
+                        <td className="px-4 py-4 text-sm font-black text-muted-foreground">{String(index + 1).padStart(2, "0")}</td>
+                        <td className="px-4 py-4">
+                          <div>
+                            <p className="font-black leading-tight" style={premiumFontStyle}>{user.name}</p>
+                            <p className="text-xs text-muted-foreground truncate">{user.email}</p>
+                          </div>
+                        </td>
+                        <td className="px-4 py-4">
+                          <span className="inline-flex items-center rounded-full border border-border/40 bg-card px-3 py-1 text-[10px] font-black uppercase tracking-widest text-primary">
+                            {user.role}
+                          </span>
+                        </td>
+                        <td className="px-4 py-4 text-right">
+                          <span className={cn(
+                            "inline-flex items-center rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-widest",
+                            user.isSuspended ? "bg-red-500/10 text-red-600" : "bg-emerald-500/10 text-emerald-600",
+                          )}>
+                            {user.isSuspended ? "Suspendido" : "Activo"}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
               {users.length === 0 && (
-                <div className="rounded-2xl border border-dashed border-border/60 p-6 text-center text-sm text-muted-foreground">
+                <div className="border-t border-border/30 p-6 text-center text-sm text-muted-foreground">
                   No hay usuarios cargados aún.
                 </div>
               )}
             </div>
           </div>
 
-          <div className="space-y-4">
-            <div className="rounded-[2rem] border border-border/50 bg-card/30 backdrop-blur-xl p-5 sm:p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <p className="text-[10px] font-black uppercase tracking-[0.25em] text-muted-foreground/60">Roles</p>
-                  <h2 className="text-xl font-black tracking-tight" style={premiumFontStyle}>Distribución</h2>
-                </div>
-                <Clock3 className="h-5 w-5 text-muted-foreground" />
-              </div>
-              <div className="space-y-3">
-                {roleGroups.map(([role, count]) => (
-                  <div key={role} className="flex items-center justify-between rounded-2xl bg-background/50 px-4 py-3">
-                    <span className="font-bold">{role}</span>
-                    <span className="text-sm font-black text-primary">{count}</span>
-                  </div>
-                ))}
-                {roleGroups.length === 0 && (
-                  <p className="text-sm text-muted-foreground">Sin roles registrados.</p>
-                )}
-              </div>
+          <div className="rounded-[2rem] border border-border/50 bg-card/30 backdrop-blur-xl p-5 sm:p-6 space-y-4">
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-[0.25em] text-muted-foreground/60">Roles</p>
+              <h2 className="text-xl font-black tracking-tight" style={premiumFontStyle}>Distribución</h2>
             </div>
-
-            <div className="rounded-[2rem] border border-border/50 bg-card/30 backdrop-blur-xl p-5 sm:p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <p className="text-[10px] font-black uppercase tracking-[0.25em] text-muted-foreground/60">Actividad reciente</p>
-                  <h2 className="text-xl font-black tracking-tight" style={premiumFontStyle}>Últimos turnos</h2>
+            <div className="space-y-3">
+              {roleGroups.map(([role, count]) => (
+                <div key={role} className="flex items-center justify-between rounded-2xl bg-background/50 px-4 py-3">
+                  <span className="font-bold">{role}</span>
+                  <span className="text-sm font-black text-primary">{count}</span>
                 </div>
-                <Calendar className="h-5 w-5 text-muted-foreground" />
-              </div>
-              <div className="space-y-3">
-                {recentShifts.map((shift) => (
-                  <div key={`${shift.uid}-${shift.dateStr}`} className="rounded-2xl bg-background/50 px-4 py-3">
-                    <p className="font-bold truncate">{shift.role}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {shift.dateStr} · {shift.startTime} - {shift.endTime} · {shift.uid}
-                    </p>
-                  </div>
-                ))}
-                {recentShifts.length === 0 && (
-                  <p className="text-sm text-muted-foreground">No hay turnos globales registrados.</p>
-                )}
-              </div>
+              ))}
+              {roleGroups.length === 0 && (
+                <p className="text-sm text-muted-foreground">Sin roles registrados.</p>
+              )}
             </div>
           </div>
         </section>
