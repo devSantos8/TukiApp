@@ -5,7 +5,7 @@ import {
   onAuthStateChanged,
   User,
   setPersistence,
-  browserSessionPersistence,
+  browserLocalPersistence,
 } from "firebase/auth";
 import { auth } from "./firebase";
 import { createUserProfile, getUserProfile } from "./firestore";
@@ -47,8 +47,8 @@ export const registerUser = async (
   role: string = "Cajera",
 ) => {
   try {
-    // Set session persistence
-    await setPersistence(auth, browserSessionPersistence);
+    // Set local persistence
+    await setPersistence(auth, browserLocalPersistence);
 
     // Create user
     const userCredential = await createUserWithEmailAndPassword(
@@ -82,8 +82,8 @@ export const registerUser = async (
 
 export const loginUser = async (username: string, password: string) => {
   try {
-    // Set session persistence
-    await setPersistence(auth, browserSessionPersistence);
+    // Set local persistence
+    await setPersistence(auth, browserLocalPersistence);
 
     const userCredential = await signInWithEmailAndPassword(
       auth,
