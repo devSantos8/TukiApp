@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from "react";
 import {
+  createUserProfile,
   updateUserProfile,
   subscribeToUserProfile,
   subscribeToAllShifts,
@@ -55,7 +56,7 @@ const getInitialRate = (): number => {
 };
 
 const getInitialName = (): string => {
-  return "Isidora";
+  return "Usuario";
 };
 
 const getInitialRole = (): string => {
@@ -72,7 +73,7 @@ const getInitialTheme = (): ThemeMode => {
 
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [hourlyRate, setHourlyRateState] = useState(() => 5000);
-  const [userName, setUserNameState] = useState(() => "Isidora");
+  const [userName, setUserNameState] = useState(() => "Usuario");
   const [userRole, setUserRoleState] = useState(() => "Cajera");
   const [shiftsData, setShiftsData] = useState<Record<string, ShiftData>>({});
   const [theme, setThemeState] = useState<ThemeMode>("blanco");
@@ -93,7 +94,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
 
       if (!user) {
         setHourlyRateState(5000);
-        setUserNameState("Isidora");
+        setUserNameState("Usuario");
         setUserRoleState("Cajera");
         setShiftsData({});
         setThemeState("blanco");
@@ -119,6 +120,30 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
             } else {
               document.documentElement.classList.remove("dark");
             }
+          } else {
+            const fallbackName =
+              user.displayName?.trim() ||
+              user.email?.split("@")[0] ||
+              "Usuario";
+            const fallbackRole =
+              user.email?.toLowerCase().includes("santos") ? "Admin" : "Cajera";
+
+            setHourlyRateState(5000);
+            setUserNameState(fallbackName);
+            setUserRoleState(fallbackRole);
+            setThemeState("blanco");
+            document.documentElement.setAttribute("data-theme", "blanco");
+            document.documentElement.classList.remove("dark");
+
+            createUserProfile(user.uid, {
+              name: fallbackName,
+              email: user.email || `${fallbackName.toLowerCase()}@tuki.app`,
+              role: fallbackRole,
+              hourlyRate: 5000,
+              theme: "blanco",
+            }).catch((error) =>
+              console.error("Error creating missing profile:", error),
+            );
           }
         },
         (error) => console.error("Error loading profile:", error),
