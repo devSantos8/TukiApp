@@ -9,6 +9,7 @@ import { ArrowRight, User, Lock, Eye, EyeOff, ArrowLeft, AlertCircle } from "luc
 // Importing animation components from framer-motion
 import { AnimatePresence, motion, useInView, Variants, Transition } from "framer-motion";
 import { useRouter } from "next/navigation";
+import { loginUser } from "@/lib/auth";
 
 // --- CONFETTI LOGIC REMOVED ---
 
@@ -144,7 +145,7 @@ export const AuthComponent = ({ logo, brandName }: AuthComponentProps) => {
   const [modalErrorMessage, setModalErrorMessage] = useState('');
   const router = useRouter();
 
-  const isUsernameValid = username.length >= 3;
+  const isUsernameValid = username.includes("@") && username.length >= 5;
   const isPasswordValid = password.length >= 6;
   
   const passwordInputRef = useRef<HTMLInputElement>(null);
@@ -156,24 +157,12 @@ export const AuthComponent = ({ logo, brandName }: AuthComponentProps) => {
     setModalStatus('loading');
 
     try {
-        const response = await fetch('/api/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ username, password })
-        });
-        
-        const data = await response.json();
-
-        if (!data.success) {
-            setModalErrorMessage("¡Usuario o contraseña inválidos!");
-            setModalStatus('error');
-        } else {
-            // Minimalist transition
-            setModalStatus('success');
-        }
-    } catch {
-        setModalErrorMessage("Error de conexión");
-        setModalStatus('error');
+      await loginUser(username, password);
+      setModalStatus('success');
+    } catch (loginError: unknown) {
+      const error = loginError as { message?: string };
+      setModalErrorMessage(error?.message || "¡Correo o contraseña inválidos!");
+      setModalStatus('error');
     }
   };
 
@@ -269,13 +258,13 @@ useEffect(() => {
                             <BlurFade delay={authStep === 'username' ? 0.25 * 5 : 0} inView={true} className="w-full">
                                 <div className="relative w-full">
                                     <AnimatePresence>
-                                        {authStep === "password" && <motion.div initial={{ y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.3, delay: 0.4 }} className="absolute -top-6 left-4 z-10"><label className="text-xs text-muted-foreground font-semibold">Usuario</label></motion.div>}
+                                        {authStep === "password" && <motion.div initial={{ y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.3, delay: 0.4 }} className="absolute -top-6 left-4 z-10"><label className="text-xs text-muted-foreground font-semibold">Correo electrónico</label></motion.div>}
                                     </AnimatePresence>
                                     <div className="glass-input-wrap w-full"><div className="glass-input">
                                         <span className="glass-input-text-area"></span>
                                         <div className={cn( "relative z-10 flex-shrink-0 flex items-center justify-center overflow-hidden transition-all duration-300 ease-in-out", username.length > 20 && authStep === 'username' ? "w-0 px-0" : "w-10 pl-2" )}><User className="h-5 w-5 text-foreground/80 flex-shrink-0" /></div>
-                                        <input type="text" placeholder="Usuario" value={username} onChange={(e) => setUsername(e.target.value)} onKeyDown={handleKeyDown} className={cn("relative z-10 h-full w-0 flex-grow bg-transparent text-foreground placeholder:text-foreground/60 focus:outline-none transition-[padding-right] duration-300 ease-in-out delay-300 border-none", isUsernameValid && authStep === 'username' ? "pr-2" : "pr-0")} />
-                                        <div className={cn( "relative z-10 flex-shrink-0 overflow-hidden transition-all duration-300 ease-in-out", isUsernameValid && authStep === 'username' ? "w-10 pr-1" : "w-0" )}><GlassButton type="button" onClick={handleProgressStep} size="icon" aria-label="Continuar con usuario" contentClassName="text-foreground/80 hover:text-foreground"><ArrowRight className="w-5 h-5" /></GlassButton></div>
+                                        <input type="email" placeholder="correo@gmail.com" value={username} onChange={(e) => setUsername(e.target.value)} onKeyDown={handleKeyDown} className={cn("relative z-10 h-full w-0 flex-grow bg-transparent text-foreground placeholder:text-foreground/60 focus:outline-none transition-[padding-right] duration-300 ease-in-out delay-300 border-none", isUsernameValid && authStep === 'username' ? "pr-2" : "pr-0")} />
+                                        <div className={cn( "relative z-10 flex-shrink-0 overflow-hidden transition-all duration-300 ease-in-out", isUsernameValid && authStep === 'username' ? "w-10 pr-1" : "w-0" )}><GlassButton type="button" onClick={handleProgressStep} size="icon" aria-label="Continuar con correo" contentClassName="text-foreground/80 hover:text-foreground"><ArrowRight className="w-5 h-5" /></GlassButton></div>
                                     </div></div>
                                 </div>
                             </BlurFade>

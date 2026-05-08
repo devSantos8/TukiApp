@@ -1,13 +1,14 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import { Sidebar } from "@/app/components/sidebar";
 import { SettingsProvider, useSettings } from "@/app/contexts/SettingsContext";
-import { Home, Calendar, Briefcase, LogOut, User } from "lucide-react";
+import { Home, Briefcase, LogOut, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence, useSpring, useTransform, useScroll, useMotionValueEvent } from "framer-motion";
+import { onAuthStateChange } from "@/lib/auth";
 
 function NavItem({ item, isActive }: { item: { path: string; icon: React.ReactNode; label: string }; isActive: boolean }) {
   const spring = useSpring(1, { stiffness: 400, damping: 30 });
@@ -43,11 +44,13 @@ function NavItem({ item, isActive }: { item: { path: string; icon: React.ReactNo
 
 function FloatingMobileNav() {
   const pathname = usePathname();
+  const { userRole } = useSettings();
+  const isAdmin = userRole?.toLowerCase().includes("admin");
   
   const navItems = [
-    { path: "/dashboard", icon: <Home className="w-5 h-5" />, label: "Inicio" },
-    { path: "/horario", icon: <Calendar className="w-5 h-5" />, label: "Horario" },
-    { path: "/perfil", icon: <User className="w-5 h-5" />, label: "Perfil" },
+    { path: "/dashboard", icon: isAdmin ? <Briefcase className="w-5 h-5" /> : <Home className="w-5 h-5" />, label: isAdmin ? "Panel" : "Inicio" },
+    { path: isAdmin ? "/usuarios" : "/horario", icon: <User className="w-5 h-5" />, label: isAdmin ? "Usuarios" : "Horario" },
+    { path: "/perfil", icon: <User className="w-5 h-5" />, label: isAdmin ? "Admin" : "Perfil" },
   ];
 
   return (
@@ -85,6 +88,36 @@ function FloatingMobileNav() {
 function SidebarMobile({ scrollY }: { scrollY: any }) {
   // Legacy component kept for reference or secondary uses if needed
   return null;
+}
+
+function ProtectedLayout({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const [isLoading, setIsLoading] = React.useState(true);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChange((user) => {
+      if (!user) {
+        router.replace("/");
+      }
+      setIsLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [router]);
+
+  if (isLoading) {
+    return (
+      <div className="h-screen bg-background flex items-center justify-center">
+        <motion.div 
+          animate={{ rotate: 360 }} 
+          transition={{ repeat: Infinity, duration: 1, ease: "linear" }} 
+          className="w-8 h-8 border-[3px] border-foreground/20 border-t-foreground rounded-full" 
+        />
+      </div>
+    );
+  }
+
+  return <>{children}</>;
 }
 
 function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
@@ -164,8 +197,10 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <SettingsProvider>
-      <DashboardLayoutContent>{children}</DashboardLayoutContent>
-    </SettingsProvider>
+    <ProtectedLayout>
+      <SettingsProvider>
+        <DashboardLayoutContent>{children}</DashboardLayoutContent>
+      </SettingsProvider>
+    </ProtectedLayout>
   );
 }

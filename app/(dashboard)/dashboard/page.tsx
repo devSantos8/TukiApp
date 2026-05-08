@@ -22,12 +22,13 @@ import {
 import { cn } from "@/lib/utils";
 import { ThemeSwitcher } from "@/app/components/ThemeSwitcher";
 import { useSettings, type ShiftData } from "@/app/contexts/SettingsContext";
+import { AdminDashboardView } from "@/app/components/admin/AdminDashboardView";
 
 const DIES_CORTOS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 const MESES_ES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 
 const premiumFontStyle = {
-  fontFamily: "var(--font-space-grotesk), var(--font-geist-sans), sans-serif",
+  fontFamily: "var(--font-inter), sans-serif",
 } as const;
 
 type StatType = "next_shift" | "progress" | "earnings";
@@ -188,6 +189,7 @@ const ShiftCard = ({ shift, index }: { shift: UpcomingShift; index: number }) =>
 
 export default function Dashboard() {
   const { shiftsData, userName, userRole } = useSettings();
+  const isAdmin = userRole?.toLowerCase().includes("admin");
   const [activeStat, setActiveStat] = useState<StatType | null>(null);
 
   const { stats, upcomingShifts, recentActivity, greeting, monthHours, monthEarnings, lastMonthEarnings } = React.useMemo(() => {
@@ -248,6 +250,10 @@ export default function Dashboard() {
 
     return { stats: statsData, upcomingShifts: upcoming, recentActivity: recentActivityList, greeting, monthHours, monthEarnings, lastMonthEarnings };
   }, [shiftsData]);
+
+  if (isAdmin) {
+    return <AdminDashboardView userName={userName} userRole={userRole} />;
+  }
 
   return (
     <>

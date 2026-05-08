@@ -11,8 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: '#5433eb',
     icons: [
       {
-        src: '/tuki.png',
-        sizes: 'any',
+        src: '/icon',
+        sizes: '512x512',
         type: 'image/png',
       },
     ],

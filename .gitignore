@@ -38,9 +38,13 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts
 
 # agents & tools
 .agents/
 .vscode/
 skills-lock.json
+
+# firebase local artifacts
+serviceAccountKey.json
+seed-firestore.js
+seed-users.js

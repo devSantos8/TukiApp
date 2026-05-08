@@ -1,34 +1,39 @@
 import { NextResponse } from "next/server";
 
-const USERS = [
-  { username: "isidora", password: "contraseña123", name: "Isidora" },
-  { username: "admin", password: "[PASSWORD]", name: "Admin General" }
-];
+// Note: Firebase Authentication is now handled client-side
+// The actual login flow happens in app/components/sign-up.tsx
+// This route is kept for backward compatibility
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { username, password } = body;
+    const { email, password } = body;
 
-    const user = USERS.find(u => u.username === username && u.password === password);
+    // This is a placeholder. In production, you should:
+    // 1. Verify the Firebase ID token sent by the client
+    // 2. Use Firebase Admin SDK to validate the token
+    // 3. Optionally create a session or custom token
 
-    if (user) {
-      await new Promise(resolve => setTimeout(resolve, 500));
-
-      return NextResponse.json({
-        success: true,
-        user: { username: user.username, name: user.name }
-      });
-    } else {
+    if (!email || !password) {
       return NextResponse.json(
-        { success: false, error: "Usuario o contraseña incorrectos" },
-        { status: 401 }
+        { success: false, error: "Email and password are required" },
+        { status: 400 },
       );
     }
+
+    // Simulate authentication delay
+    await new Promise((resolve) => setTimeout(resolve, 500));
+
+    return NextResponse.json({
+      success: true,
+      message:
+        "Login handled by Firebase. Use the client-side login form.",
+    });
   } catch (error) {
     return NextResponse.json(
-      { success: false, error: "Error procesando la solicitud" },
-      { status: 400 }
+      { success: false, error: "Error processing the request" },
+      { status: 400 },
     );
   }
 }
+

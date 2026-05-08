@@ -3,27 +3,35 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { 
-  Calendar, 
-  Briefcase, 
   LogOut, 
-  Home
+  Home,
+  Users,
+  LayoutDashboard,
+  User
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useSettings } from "@/app/contexts/SettingsContext";
 
 export function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
+  const { userRole } = useSettings();
+  const isAdmin = userRole?.toLowerCase().includes("admin");
 
   const handleSignOut = () => {
     router.push("/");
   };
 
   const navItems = [
-    { path: "/dashboard", icon: <Home className="w-5 h-5" />, label: "Resumen" },
-    { path: "/horario", icon: <Calendar className="w-5 h-5" />, label: "Horario" },
-    { path: "/turnos", icon: <Briefcase className="w-5 h-5" />, label: "Turnos Libres" },
+    isAdmin
+      ? { path: "/dashboard", icon: <LayoutDashboard className="w-5 h-5" />, label: "Panel" }
+      : { path: "/dashboard", icon: <Home className="w-5 h-5" />, label: "Resumen" },
+    isAdmin
+      ? { path: "/usuarios", icon: <Users className="w-5 h-5" />, label: "Usuarios" }
+      : { path: "/horario", icon: <Users className="w-5 h-5" />, label: "Horario" },
+    { path: "/perfil", icon: <User className="w-5 h-5" />, label: isAdmin ? "Admin" : "Perfil" },
   ];
 
   return (
