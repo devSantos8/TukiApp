@@ -9,6 +9,7 @@ import { ArrowRight, User, Lock, Eye, EyeOff, ArrowLeft, AlertCircle } from "luc
 // Importing animation components from framer-motion
 import { AnimatePresence, motion, useInView, Variants, Transition } from "framer-motion";
 import { useRouter } from "next/navigation";
+import { loginUser } from "@/lib/auth";
 
 // --- CONFETTI LOGIC REMOVED ---
 
@@ -156,24 +157,12 @@ export const AuthComponent = ({ logo, brandName }: AuthComponentProps) => {
     setModalStatus('loading');
 
     try {
-        const response = await fetch('/api/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ username, password })
-        });
-        
-        const data = await response.json();
-
-        if (!data.success) {
-            setModalErrorMessage("¡Usuario o contraseña inválidos!");
-            setModalStatus('error');
-        } else {
-            // Minimalist transition
-            setModalStatus('success');
-        }
-    } catch {
-        setModalErrorMessage("Error de conexión");
-        setModalStatus('error');
+      await loginUser(username, password);
+      setModalStatus('success');
+    } catch (loginError: unknown) {
+      const error = loginError as { message?: string };
+      setModalErrorMessage(error?.message || "¡Usuario o contraseña inválidos!");
+      setModalStatus('error');
     }
   };
 

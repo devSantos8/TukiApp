@@ -20,6 +20,7 @@ import { useSettings } from "@/app/contexts/SettingsContext";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
+import { NotificationControls } from "@/app/components/NotificationControls";
 
 const premiumFontStyle = {
   fontFamily: "var(--font-space-grotesk), var(--font-geist-sans), sans-serif",
@@ -203,6 +204,8 @@ export default function PerfilPage() {
               <p className="text-xl font-black text-green-500" style={premiumFontStyle}>Activo</p>
             </div>
           </div>
+
+          <NotificationControls />
 
         </div>
 

@@ -1,6 +1,12 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
+import {
+  updateUserProfile,
+  subscribeToUserProfile,
+  subscribeToAllShifts,
+} from "@/lib/firestore";
+import { getCurrentUser, onAuthStateChange } from "@/lib/auth";
 
 export type ThemeMode = "blanco" | "negro";
 
@@ -45,39 +51,23 @@ interface SettingsContextType {
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
 
 const getInitialRate = (): number => {
-  if (typeof window === "undefined") return 5000;
-  const saved = localStorage.getItem("tuki_hourly_rate");
-  return saved ? parseInt(saved, 10) : 5000;
+  return 5000;
 };
 
 const getInitialName = (): string => {
-  if (typeof window === "undefined") return "Isidora";
-  const saved = localStorage.getItem("tuki_user_name");
-  return saved || "Isidora";
+  return "Isidora";
 };
 
 const getInitialRole = (): string => {
-  if (typeof window === "undefined") return "Cajera";
-  const saved = localStorage.getItem("tuki_user_role");
-  return saved || "Cajera";
+  return "Cajera";
 };
 
 const getInitialShifts = (): Record<string, ShiftData> => {
-  if (typeof window === "undefined") return {};
-  const saved = localStorage.getItem("tuki_shifts_data_v2");
-  if (saved) {
-    try {
-      return JSON.parse(saved);
-    } catch {
-      return {};
-    }
-  }
   return {};
 };
 
 const getInitialTheme = (): ThemeMode => {
-  if (typeof window === "undefined") return "blanco";
-  return normalizeTheme(localStorage.getItem("tuki_theme"));
+  return "blanco";
 };
 
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
@@ -89,20 +79,68 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [isNavHidden, setIsNavHidden] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
 
+  // Sync Firestore data on mount
   useEffect(() => {
-    setIsHydrated(true);
-    setHourlyRateState(getInitialRate());
-    setUserNameState(getInitialName());
-    setUserRoleState(getInitialRole());
-    setShiftsData(getInitialShifts());
-    const initialTheme = getInitialTheme();
-    setThemeState(initialTheme);
-    document.documentElement.setAttribute("data-theme", initialTheme);
-    if (initialTheme === "negro") {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
+    let unsubscribeProfile: (() => void) | null = null;
+    let unsubscribeShifts: (() => void) | null = null;
+
+    // Use Firebase's auth state listener to wait for user
+    const unsubscribeAuth = onAuthStateChange((user) => {
+      unsubscribeProfile?.();
+      unsubscribeShifts?.();
+      unsubscribeProfile = null;
+      unsubscribeShifts = null;
+
+      if (!user) {
+        setHourlyRateState(5000);
+        setUserNameState("Isidora");
+        setUserRoleState("Cajera");
+        setShiftsData({});
+        setThemeState("blanco");
+        document.documentElement.setAttribute("data-theme", "blanco");
+        document.documentElement.classList.remove("dark");
+        setIsHydrated(true);
+        return;
+      }
+
+      // Subscribe to user profile
+      unsubscribeProfile = subscribeToUserProfile(
+        user.uid,
+        (profile) => {
+          if (profile) {
+            setHourlyRateState(profile.hourlyRate);
+            setUserNameState(profile.name);
+            setUserRoleState(profile.role);
+            setThemeState(profile.theme);
+
+            document.documentElement.setAttribute("data-theme", profile.theme);
+            if (profile.theme === "negro") {
+              document.documentElement.classList.add("dark");
+            } else {
+              document.documentElement.classList.remove("dark");
+            }
+          }
+        },
+        (error) => console.error("Error loading profile:", error),
+      );
+
+      // Subscribe to shifts
+      unsubscribeShifts = subscribeToAllShifts(
+        user.uid,
+        (shifts) => {
+          setShiftsData(shifts);
+        },
+        (error) => console.error("Error loading shifts:", error),
+      );
+
+      setIsHydrated(true);
+    });
+
+    return () => {
+      unsubscribeAuth();
+      unsubscribeProfile?.();
+      unsubscribeShifts?.();
+    };
   }, []);
 
   useEffect(() => {
@@ -117,28 +155,48 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
 
   const setHourlyRate = (rate: number) => {
     setHourlyRateState(rate);
-    localStorage.setItem("tuki_hourly_rate", rate.toString());
+    const user = getCurrentUser();
+    if (user) {
+      updateUserProfile(user.uid, { hourlyRate: rate }).catch((error) =>
+        console.error("Error updating hourly rate:", error),
+      );
+    }
   };
 
   const setUserName = (name: string) => {
     setUserNameState(name);
-    localStorage.setItem("tuki_user_name", name);
+    const user = getCurrentUser();
+    if (user) {
+      updateUserProfile(user.uid, { name }).catch((error) =>
+        console.error("Error updating name:", error),
+      );
+    }
   };
 
   const setUserRole = (role: string) => {
     setUserRoleState(role);
-    localStorage.setItem("tuki_user_role", role);
+    const user = getCurrentUser();
+    if (user) {
+      updateUserProfile(user.uid, { role }).catch((error) =>
+        console.error("Error updating role:", error),
+      );
+    }
   };
 
   const setTheme = (newTheme: ThemeMode) => {
     const safeTheme = normalizeTheme(newTheme);
     setThemeState(safeTheme);
-    localStorage.setItem("tuki_theme", safeTheme);
     document.documentElement.setAttribute("data-theme", safeTheme);
     if (safeTheme === "negro") {
       document.documentElement.classList.add("dark");
     } else {
       document.documentElement.classList.remove("dark");
+    }
+    const user = getCurrentUser();
+    if (user) {
+      updateUserProfile(user.uid, { theme: safeTheme }).catch((error) =>
+        console.error("Error updating theme:", error),
+      );
     }
   };
 

@@ -54,7 +54,10 @@ NEXT_PUBLIC_FIREBASE_PROJECT_ID=tu_project_id
 NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=tu_storage_bucket
 NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=tu_sender_id
 NEXT_PUBLIC_FIREBASE_APP_ID=tu_app_id
+NEXT_PUBLIC_FIREBASE_VAPID_KEY=tu_vapid_public_key
 ```
+
+La clave VAPID se obtiene en Firebase Console, en la configuración de Cloud Messaging.
 
 ### 4. Ejecutar el servidor de desarrollo
 

@@ -1,0 +1,243 @@
+import {
+  collection,
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  query,
+  where,
+  getDocs,
+  Timestamp,
+  onSnapshot,
+  Unsubscribe,
+  arrayUnion,
+  arrayRemove,
+} from "firebase/firestore";
+import { db } from "./firebase";
+import { ShiftData } from "@/app/contexts/SettingsContext";
+
+// Types
+interface UserProfile {
+  uid: string;
+  name: string;
+  email: string;
+  role: string;
+  hourlyRate: number;
+  theme: "blanco" | "negro";
+  notificationTokens?: string[];
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+// Collections
+const USERS_COLLECTION = "users";
+const SHIFTS_COLLECTION = "shifts";
+
+// ===== USER OPERATIONS =====
+export const createUserProfile = async (
+  uid: string,
+  data: Omit<UserProfile, "uid" | "createdAt" | "updatedAt">,
+) => {
+  try {
+    const userRef = doc(db, USERS_COLLECTION, uid);
+    const userProfile: UserProfile = {
+      ...data,
+      uid,
+      createdAt: Timestamp.now(),
+      updatedAt: Timestamp.now(),
+    };
+    await setDoc(userRef, userProfile);
+    return userProfile;
+  } catch (error) {
+    console.error("Error creating user profile:", error);
+    throw error;
+  }
+};
+
+export const getUserProfile = async (uid: string): Promise<UserProfile | null> => {
+  try {
+    const userRef = doc(db, USERS_COLLECTION, uid);
+    const userSnap = await getDoc(userRef);
+    return userSnap.exists() ? (userSnap.data() as UserProfile) : null;
+  } catch (error) {
+    console.error("Error getting user profile:", error);
+    throw error;
+  }
+};
+
+export const updateUserProfile = async (
+  uid: string,
+  updates: Partial<Omit<UserProfile, "uid" | "createdAt">>,
+) => {
+  try {
+    const userRef = doc(db, USERS_COLLECTION, uid);
+    await updateDoc(userRef, {
+      ...updates,
+      updatedAt: Timestamp.now(),
+    });
+  } catch (error) {
+    console.error("Error updating user profile:", error);
+    throw error;
+  }
+};
+
+export const saveNotificationToken = async (uid: string, token: string) => {
+  try {
+    const userRef = doc(db, USERS_COLLECTION, uid);
+    await setDoc(userRef, {
+      notificationTokens: arrayUnion(token),
+      updatedAt: Timestamp.now(),
+    }, { merge: true });
+  } catch (error) {
+    console.error("Error saving notification token:", error);
+    throw error;
+  }
+};
+
+export const removeNotificationToken = async (uid: string, token: string) => {
+  try {
+    const userRef = doc(db, USERS_COLLECTION, uid);
+    await setDoc(userRef, {
+      notificationTokens: arrayRemove(token),
+      updatedAt: Timestamp.now(),
+    }, { merge: true });
+  } catch (error) {
+    console.error("Error removing notification token:", error);
+    throw error;
+  }
+};
+
+// ===== SHIFTS OPERATIONS =====
+export const createShift = async (
+  uid: string,
+  dateStr: string,
+  shiftData: ShiftData,
+) => {
+  try {
+    const shiftRef = doc(
+      db,
+      USERS_COLLECTION,
+      uid,
+      SHIFTS_COLLECTION,
+      dateStr,
+    );
+    await setDoc(shiftRef, {
+      ...shiftData,
+      createdAt: Timestamp.now(),
+      updatedAt: Timestamp.now(),
+    });
+  } catch (error) {
+    console.error("Error creating shift:", error);
+    throw error;
+  }
+};
+
+export const getShift = async (
+  uid: string,
+  dateStr: string,
+): Promise<ShiftData | null> => {
+  try {
+    const shiftRef = doc(
+      db,
+      USERS_COLLECTION,
+      uid,
+      SHIFTS_COLLECTION,
+      dateStr,
+    );
+    const shiftSnap = await getDoc(shiftRef);
+    return shiftSnap.exists() ? (shiftSnap.data() as ShiftData) : null;
+  } catch (error) {
+    console.error("Error getting shift:", error);
+    throw error;
+  }
+};
+
+export const getAllShifts = async (uid: string): Promise<Record<string, ShiftData>> => {
+  try {
+    const shiftsRef = collection(db, USERS_COLLECTION, uid, SHIFTS_COLLECTION);
+    const querySnap = await getDocs(shiftsRef);
+    const shifts: Record<string, ShiftData> = {};
+    querySnap.forEach((doc) => {
+      shifts[doc.id] = doc.data() as ShiftData;
+    });
+    return shifts;
+  } catch (error) {
+    console.error("Error getting all shifts:", error);
+    throw error;
+  }
+};
+
+export const updateShift = async (
+  uid: string,
+  dateStr: string,
+  updates: Partial<ShiftData>,
+) => {
+  try {
+    const shiftRef = doc(
+      db,
+      USERS_COLLECTION,
+      uid,
+      SHIFTS_COLLECTION,
+      dateStr,
+    );
+    await updateDoc(shiftRef, {
+      ...updates,
+      updatedAt: Timestamp.now(),
+    });
+  } catch (error) {
+    console.error("Error updating shift:", error);
+    throw error;
+  }
+};
+
+export const deleteShift = async (uid: string, dateStr: string) => {
+  try {
+    const shiftRef = doc(
+      db,
+      USERS_COLLECTION,
+      uid,
+      SHIFTS_COLLECTION,
+      dateStr,
+    );
+    await deleteDoc(shiftRef);
+  } catch (error) {
+    console.error("Error deleting shift:", error);
+    throw error;
+  }
+};
+
+// ===== REAL-TIME LISTENERS =====
+export const subscribeToUserProfile = (
+  uid: string,
+  onData: (profile: UserProfile | null) => void,
+  onError: (error: Error) => void,
+): Unsubscribe => {
+  const userRef = doc(db, USERS_COLLECTION, uid);
+  return onSnapshot(
+    userRef,
+    (snap) => {
+      onData(snap.exists() ? (snap.data() as UserProfile) : null);
+    },
+    onError,
+  );
+};
+
+export const subscribeToAllShifts = (
+  uid: string,
+  onData: (shifts: Record<string, ShiftData>) => void,
+  onError: (error: Error) => void,
+): Unsubscribe => {
+  const shiftsRef = collection(db, USERS_COLLECTION, uid, SHIFTS_COLLECTION);
+  return onSnapshot(
+    shiftsRef,
+    (querySnap) => {
+      const shifts: Record<string, ShiftData> = {};
+      querySnap.forEach((doc) => {
+        shifts[doc.id] = doc.data() as ShiftData;
+      });
+      onData(shifts);
+    },
+    onError,
+  );
+};
