@@ -10,7 +10,10 @@ import {
   ShieldCheck,
   Users,
   ArrowRight,
+  Send,
+  Bell,
 } from "lucide-react";
+import { getUserIdToken } from "@/lib/auth";
 import {
   subscribeToAllUserProfiles,
   type UserProfile,
@@ -42,6 +45,39 @@ export function AdminDashboardView({ userName, userRole }: { userName: string; u
     column: "name",
     direction: "ascending",
   });
+  
+  const [pushTitle, setPushTitle] = useState("");
+  const [pushBody, setPushBody] = useState("");
+  const [isPushing, setIsPushing] = useState(false);
+  const [pushResult, setPushResult] = useState<{success?: boolean; message?: string} | null>(null);
+
+  const handleSendPush = async () => {
+    if (!pushTitle || !pushBody) return;
+    setIsPushing(true);
+    setPushResult(null);
+    try {
+      const token = await getUserIdToken();
+      if (!token) throw new Error("No token");
+      const res = await fetch("/api/admin/push", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ title: pushTitle, body: pushBody })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setPushResult({ success: true, message: `Enviado a ${data.successCount} dispositivos` });
+        setPushTitle("");
+        setPushBody("");
+      } else {
+        setPushResult({ success: false, message: data.error || "Error al enviar" });
+      }
+    } catch (e) {
+      setPushResult({ success: false, message: "Error de red o sesión" });
+    } finally {
+      setIsPushing(false);
+      setTimeout(() => setPushResult(null), 5000);
+    }
+  };
 
   useEffect(() => {
     const unsubUsers = subscribeToAllUserProfiles(setUsers, (error) => {
@@ -211,21 +247,67 @@ export function AdminDashboardView({ userName, userRole }: { userName: string; u
             </div>
           </div>
 
-          <div className="rounded-[2rem] border border-border/50 bg-card/30 backdrop-blur-xl p-5 sm:p-6 space-y-4">
-            <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.25em] text-muted-foreground/60">Roles</p>
-              <h2 className="text-xl font-black tracking-tight" style={premiumFontStyle}>Distribución</h2>
+          <div className="flex flex-col gap-4">
+            <div className="rounded-[2rem] border border-border/50 bg-card/30 backdrop-blur-xl p-5 sm:p-6 space-y-4">
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-[0.25em] text-muted-foreground/60">Roles</p>
+                <h2 className="text-xl font-black tracking-tight" style={premiumFontStyle}>Distribución</h2>
+              </div>
+              <div className="space-y-3">
+                {roleGroups.map(([role, count]) => (
+                  <div key={role} className="flex items-center justify-between rounded-2xl bg-background/50 px-4 py-3">
+                    <span className="font-bold">{role}</span>
+                    <span className="text-sm font-black text-primary">{count}</span>
+                  </div>
+                ))}
+                {roleGroups.length === 0 && (
+                  <p className="text-sm text-muted-foreground">Sin roles registrados.</p>
+                )}
+              </div>
             </div>
-            <div className="space-y-3">
-              {roleGroups.map(([role, count]) => (
-                <div key={role} className="flex items-center justify-between rounded-2xl bg-background/50 px-4 py-3">
-                  <span className="font-bold">{role}</span>
-                  <span className="text-sm font-black text-primary">{count}</span>
+
+            <div className="rounded-[2rem] border border-border/50 bg-card/30 backdrop-blur-xl p-5 sm:p-6 space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-primary/10 rounded-xl text-primary">
+                  <Bell className="w-5 h-5" />
                 </div>
-              ))}
-              {roleGroups.length === 0 && (
-                <p className="text-sm text-muted-foreground">Sin roles registrados.</p>
-              )}
+                <div>
+                  <p className="text-[10px] font-black uppercase tracking-[0.25em] text-muted-foreground/60">Anuncios</p>
+                  <h2 className="text-xl font-black tracking-tight" style={premiumFontStyle}>Push General</h2>
+                </div>
+              </div>
+              
+              <div className="space-y-3">
+                <input 
+                  type="text" 
+                  placeholder="Título del mensaje" 
+                  value={pushTitle}
+                  onChange={(e) => setPushTitle(e.target.value)}
+                  className="w-full bg-background/50 border border-border/40 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-primary/50 transition-colors"
+                />
+                <textarea 
+                  placeholder="Cuerpo de la notificación..." 
+                  value={pushBody}
+                  onChange={(e) => setPushBody(e.target.value)}
+                  rows={3}
+                  className="w-full bg-background/50 border border-border/40 rounded-xl px-4 py-3 text-sm outline-none focus:border-primary/50 transition-colors resize-none"
+                />
+                
+                {pushResult && (
+                  <p className={cn("text-xs font-bold", pushResult.success ? "text-emerald-500" : "text-red-500")}>
+                    {pushResult.message}
+                  </p>
+                )}
+
+                <button
+                  onClick={handleSendPush}
+                  disabled={isPushing || !pushTitle || !pushBody}
+                  className="w-full flex items-center justify-center gap-2 bg-primary text-primary-foreground font-black uppercase tracking-widest text-xs py-3 rounded-xl disabled:opacity-50 hover:bg-primary/90 transition-all active:scale-[0.98]"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  {isPushing ? "Enviando..." : "Enviar a todos"}
+                </button>
+              </div>
             </div>
           </div>
         </section>

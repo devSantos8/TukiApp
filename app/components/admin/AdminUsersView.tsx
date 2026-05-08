@@ -181,17 +181,31 @@ export function AdminUsersView({ userName }: { userName: string }) {
     setSaving(true);
     setError("");
     try {
-      const randomUid = Math.random().toString(36).substr(2, 9);
-      const { createUserProfile } = await import("@/lib/firestore");
-      await createUserProfile(randomUid, {
-        name: newUserForm.name,
-        email: newUserForm.email,
-        role: newUserForm.role,
-        hourlyRate: parseInt(newUserForm.hourlyRate, 10),
-        theme: "blanco",
-        isSuspended: false
+      const { getUserIdToken } = await import("@/lib/auth");
+      const token = await getUserIdToken();
+      if (!token) throw new Error("No tienes autorización");
+
+      const response = await fetch("/api/admin/users", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          name: newUserForm.name,
+          email: newUserForm.email,
+          role: newUserForm.role,
+          hourlyRate: parseInt(newUserForm.hourlyRate, 10),
+          theme: "blanco"
+        })
       });
-      setSuccess("Usuario creado exitosamente");
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || "Error al crear el usuario");
+      }
+
+      setSuccess(`Usuario creado exitosamente. (Contraseña temporal: ${data.tempPassword})`);
       setIsCreateModalOpen(false);
       setNewUserForm({ name: "", email: "", role: "Usuario Regular", hourlyRate: "2500" });
       await loadUsers();

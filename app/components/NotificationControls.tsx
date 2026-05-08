@@ -40,16 +40,6 @@ export function NotificationControls() {
     }
   };
 
-  const handleTest = async () => {
-    try {
-      await showLocalNotification("Tuki", "Esta es una alerta de prueba.");
-    } catch (error) {
-      const err = error as { message?: string };
-      setStatus("error");
-      setMessage(err.message || "No se pudo mostrar la alerta.");
-    }
-  };
-
   return (
     <motion.div
       whileHover={{ y: -5 }}
@@ -79,15 +69,6 @@ export function NotificationControls() {
         >
           {status === "loading" ? <Smartphone className="w-5 h-5 animate-pulse" /> : <BellRing className="w-5 h-5" />}
           {status === "enabled" ? "Activadas" : "Activar alertas"}
-        </button>
-
-        <button
-          type="button"
-          onClick={handleTest}
-          className="inline-flex items-center justify-center gap-2 rounded-3xl px-5 py-4 font-black bg-card border border-border/60 text-foreground transition-all"
-        >
-          <Send className="w-5 h-5" />
-          Probar alerta
         </button>
       </div>
 
