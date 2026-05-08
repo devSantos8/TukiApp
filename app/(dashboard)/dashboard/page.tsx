@@ -95,37 +95,46 @@ const StatCard = ({ stat, index, onClick, className, isCompact = false }: { stat
       animate={{ opacity: 1, scale: 1 }}
       transition={{ delay: index * 0.05, duration: 0.4 }}
       onClick={onClick}
-      className={cn(
-        "bg-card/40 backdrop-blur-xl border border-border/40 rounded-[2rem] p-4 relative overflow-hidden group hover:bg-card/70 transition-all cursor-pointer shadow-sm active:scale-[0.98]",
-        className
-      )}
+      className={cn("relative group cursor-pointer active:scale-[0.98] transition-transform", className)}
     >
-      <div className="flex flex-col h-full relative z-10">
-        <div className="flex justify-between items-start mb-2">
-          <div className={cn("p-2 rounded-xl", stat.bg, stat.color)}>
-            {React.cloneElement(stat.icon as React.ReactElement<{ className?: string }>, { className: "w-4 h-4 sm:w-5 sm:h-5" })}
-          </div>
-          {stat.type === 'progress' && <ProgressRing progress={stat.progress || 0} color={stat.color} />}
-          {stat.type === 'earnings' && stat.trend && (
-            <div 
-              className={cn("flex items-center gap-1 text-[9px] font-black px-2 py-0.5 rounded-full", stat.trend.isPositive ? "bg-green-500/10 text-green-500" : "bg-red-500/10 text-red-500")}
-              style={premiumFontStyle}
-            >
-              {stat.trend.isPositive ? <ArrowUpRight className="w-2.5 h-2.5" /> : <ArrowDownRight className="w-2.5 h-2.5" />}
-              {stat.trend.value}
+      {/* Ambient Glow that spills out */}
+      <div className={cn("absolute -inset-3 blur-3xl opacity-0 group-hover:opacity-20 transition-all duration-700 rounded-[3rem]", stat.bg)} />
+      
+      <div className="bg-card/40 backdrop-blur-xl border border-border/40 rounded-[2rem] p-4 relative overflow-hidden h-full group-hover:bg-card/70 transition-all shadow-sm">
+        <div className="flex flex-col h-full relative z-10">
+          <div className="flex justify-between items-start mb-2">
+            <div className={cn("p-2 rounded-xl relative overflow-hidden", stat.bg, stat.color)}>
+              <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity" />
+              {React.cloneElement(stat.icon as React.ReactElement<{ className?: string }>, { className: "w-4 h-4 sm:w-5 sm:h-5 relative z-10" })}
             </div>
-          )}
-        </div>
+            {stat.type === 'progress' && (
+              <div className="relative">
+                <div className={cn("absolute inset-0 blur-xl opacity-20", stat.color.replace('text-', 'bg-'))} />
+                <ProgressRing progress={stat.progress || 0} color={stat.color} />
+              </div>
+            )}
+            {stat.type === 'earnings' && stat.trend && (
+              <div 
+                className={cn("flex items-center gap-1 text-[9px] font-black px-2 py-0.5 rounded-full relative overflow-hidden", stat.trend.isPositive ? "bg-green-500/10 text-green-500" : "bg-red-500/10 text-red-500")}
+                style={premiumFontStyle}
+              >
+                <div className="absolute inset-0 bg-current opacity-5 animate-pulse" />
+                {stat.trend.isPositive ? <ArrowUpRight className="w-2.5 h-2.5" /> : <ArrowDownRight className="w-2.5 h-2.5" />}
+                {stat.trend.value}
+              </div>
+            )}
+          </div>
 
-        <div className="mt-auto">
-          <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground/50 mb-0.5" style={premiumFontStyle}>{stat.label}</p>
-          <h3 className={cn("font-black tracking-tighter text-foreground leading-tight truncate", isCompact ? "text-lg" : "text-xl sm:text-2xl")} style={premiumFontStyle}>
-            {stat.value}
-          </h3>
-          {stat.subValue && !isCompact && <p className="text-[9px] font-bold text-muted-foreground truncate" style={premiumFontStyle}>{stat.subValue}</p>}
+          <div className="mt-auto">
+            <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground/50 mb-0.5" style={premiumFontStyle}>{stat.label}</p>
+            <h3 className={cn("font-black tracking-tighter text-foreground leading-tight truncate", isCompact ? "text-lg" : "text-xl sm:text-2xl")} style={premiumFontStyle}>
+              {stat.value}
+            </h3>
+            {stat.subValue && !isCompact && <p className="text-[9px] font-bold text-muted-foreground truncate" style={premiumFontStyle}>{stat.subValue}</p>}
+          </div>
         </div>
+        <div className={cn("absolute -right-6 -bottom-6 w-16 h-16 bg-gradient-to-br blur-2xl opacity-15 group-hover:opacity-30 transition-opacity duration-500", stat.bg)} />
       </div>
-      <div className={cn("absolute -right-4 -bottom-4 w-12 h-12 bg-gradient-to-br blur-2xl opacity-10", stat.bg)} />
     </motion.div>
   );
 };
@@ -258,10 +267,26 @@ export default function Dashboard() {
             transition={{ delay: 0.1, duration: 0.4, ease: "easeOut" }}
             className="relative overflow-visible flex flex-col md:flex-row md:items-end justify-between gap-6 sm:gap-8 rounded-3xl border border-border/50 bg-gradient-to-br from-card/70 via-card/60 to-card/45 backdrop-blur-xl p-6 shadow-[0_18px_46px_-24px_rgba(84,51,235,0.75)] sm:p-0 sm:rounded-none sm:border-0 sm:bg-transparent sm:shadow-none sm:backdrop-blur-none"
           >
-            <div aria-hidden className="pointer-events-none absolute -inset-2 sm:hidden overflow-hidden rounded-[3rem]">
-              <div className="absolute -top-12 -right-12 h-48 w-48 rounded-full bg-primary/25 blur-[70px]" />
-              <div className="absolute -bottom-20 -left-15 h-48 w-48 rounded-full bg-secondary/15 blur-[70px]" />
-              <div className="absolute inset-0 bg-gradient-to-br from-white/[0.05] via-transparent to-primary/[0.05]" />
+            <div aria-hidden className="pointer-events-none absolute -inset-6 sm:hidden overflow-visible hidden">
+              <motion.div 
+                animate={{ 
+                  scale: [1, 1.2, 1],
+                  opacity: [0.2, 0.35, 0.2],
+                  rotate: [0, 45, 0]
+                }}
+                transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+                className="absolute -top-20 -right-20 h-64 w-64 rounded-full bg-primary/30 blur-[90px]" 
+              />
+              <motion.div 
+                animate={{ 
+                  scale: [1, 1.3, 1],
+                  opacity: [0.15, 0.25, 0.15],
+                  rotate: [0, -30, 0]
+                }}
+                transition={{ duration: 12, repeat: Infinity, ease: "easeInOut", delay: 2 }}
+                className="absolute -bottom-32 -left-24 h-64 w-64 rounded-full bg-secondary/20 blur-[90px]" 
+              />
+              <div className="absolute inset-6 bg-gradient-to-br from-white/[0.08] via-transparent to-primary/[0.05] rounded-[2.5rem] border-0" />
             </div>
 
             <div className="flex-1 relative z-10">
