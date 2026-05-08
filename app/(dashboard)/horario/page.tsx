@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { useSettings, type ShiftData } from "@/app/contexts/SettingsContext";
 import { ThemeSwitcher } from "@/app/components/ThemeSwitcher";
 import Link from "next/link";
+import { AdminScheduleView } from "@/app/components/admin/AdminScheduleView";
 
 const MESES_ES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 const DIES_ES = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
@@ -36,7 +37,7 @@ const PRESET_COLORS = [
 ];
 
 const premiumFontStyle = {
-  fontFamily: "var(--font-space-grotesk), var(--font-geist-sans), sans-serif",
+  fontFamily: "var(--font-inter), sans-serif",
 } as const;
 
 function getColorClass(colorVar?: string) {
@@ -81,7 +82,8 @@ function useSwipeGesture(ref: React.RefObject<HTMLElement | null>, onLeft: () =>
 }
 
 export default function Horario() {
-  const { shiftsData, setShiftsData, hourlyRate, userName } = useSettings();
+  const { shiftsData, setShiftsData, hourlyRate, userName, userRole } = useSettings();
+  const isAdmin = userRole?.toLowerCase().includes("admin");
   const [currentDate, setCurrentDate] = useState(new Date());
   const [viewMode, setViewMode] = useState<"semana" | "mes">("semana");
   
@@ -236,6 +238,10 @@ export default function Horario() {
     () => { const d = new Date(currentDate); d.setDate(d.getDate() + 7); setCurrentDate(d); },
     () => { const d = new Date(currentDate); d.setDate(d.getDate() - 7); setCurrentDate(d); }
   );
+
+  if (isAdmin) {
+    return <AdminScheduleView userName={userName} />;
+  }
 
   return (
     <motion.div 

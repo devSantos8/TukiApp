@@ -1,5 +1,6 @@
 import {
   collection,
+  collectionGroup,
   doc,
   getDoc,
   setDoc,
@@ -18,7 +19,7 @@ import { db } from "./firebase";
 import { ShiftData } from "@/app/contexts/SettingsContext";
 
 // Types
-interface UserProfile {
+export interface UserProfile {
   uid: string;
   name: string;
   email: string;
@@ -59,9 +60,20 @@ export const getUserProfile = async (uid: string): Promise<UserProfile | null> =
   try {
     const userRef = doc(db, USERS_COLLECTION, uid);
     const userSnap = await getDoc(userRef);
-    return userSnap.exists() ? (userSnap.data() as UserProfile) : null;
+    return userSnap.exists() ? ({ uid: userSnap.id, ...(userSnap.data() as UserProfile) }) : null;
   } catch (error) {
     console.error("Error getting user profile:", error);
+    throw error;
+  }
+};
+
+export const getAllUserProfiles = async (): Promise<UserProfile[]> => {
+  try {
+    const usersRef = collection(db, USERS_COLLECTION);
+    const querySnap = await getDocs(usersRef);
+    return querySnap.docs.map((userDoc) => ({ uid: userDoc.id, ...(userDoc.data() as UserProfile) }));
+  } catch (error) {
+    console.error("Error getting all user profiles:", error);
     throw error;
   }
 };
@@ -168,6 +180,29 @@ export const getAllShifts = async (uid: string): Promise<Record<string, ShiftDat
   }
 };
 
+export type AdminShiftRecord = ShiftData & {
+  uid: string;
+  userName?: string;
+  userEmail?: string;
+};
+
+export const getAllShiftsAcrossUsers = async (): Promise<AdminShiftRecord[]> => {
+  try {
+    const shiftsRef = collectionGroup(db, SHIFTS_COLLECTION);
+    const querySnap = await getDocs(shiftsRef);
+    return querySnap.docs.map((shiftDoc) => {
+      const uid = shiftDoc.ref.parent.parent?.id ?? "unknown";
+      return {
+        ...(shiftDoc.data() as ShiftData),
+        uid,
+      };
+    });
+  } catch (error) {
+    console.error("Error getting all shifts across users:", error);
+    throw error;
+  }
+};
+
 export const updateShift = async (
   uid: string,
   dateStr: string,
@@ -217,7 +252,21 @@ export const subscribeToUserProfile = (
   return onSnapshot(
     userRef,
     (snap) => {
-      onData(snap.exists() ? (snap.data() as UserProfile) : null);
+      onData(snap.exists() ? ({ uid: snap.id, ...(snap.data() as UserProfile) }) : null);
+    },
+    onError,
+  );
+};
+
+export const subscribeToAllUserProfiles = (
+  onData: (profiles: UserProfile[]) => void,
+  onError: (error: Error) => void,
+): Unsubscribe => {
+  const usersRef = collection(db, USERS_COLLECTION);
+  return onSnapshot(
+    usersRef,
+    (querySnap) => {
+      onData(querySnap.docs.map((userDoc) => ({ uid: userDoc.id, ...(userDoc.data() as UserProfile) })));
     },
     onError,
   );
@@ -237,6 +286,25 @@ export const subscribeToAllShifts = (
         shifts[doc.id] = doc.data() as ShiftData;
       });
       onData(shifts);
+    },
+    onError,
+  );
+};
+
+export const subscribeToAllShiftsAcrossUsers = (
+  onData: (shifts: AdminShiftRecord[]) => void,
+  onError: (error: Error) => void,
+): Unsubscribe => {
+  const shiftsRef = collectionGroup(db, SHIFTS_COLLECTION);
+  return onSnapshot(
+    shiftsRef,
+    (querySnap) => {
+      onData(
+        querySnap.docs.map((shiftDoc) => ({
+          ...(shiftDoc.data() as ShiftData),
+          uid: shiftDoc.ref.parent.parent?.id ?? "unknown",
+        })),
+      );
     },
     onError,
   );

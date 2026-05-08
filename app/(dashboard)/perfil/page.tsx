@@ -21,13 +21,15 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { NotificationControls } from "@/app/components/NotificationControls";
+import { AdminProfileView } from "@/app/components/admin/AdminProfileView";
 
 const premiumFontStyle = {
-  fontFamily: "var(--font-space-grotesk), var(--font-geist-sans), sans-serif",
+  fontFamily: "var(--font-inter), sans-serif",
 } as const;
 
 export default function PerfilPage() {
   const { hourlyRate, setHourlyRate, userName, setUserName, userRole, setUserRole, shiftsData } = useSettings();
+  const isAdmin = userRole?.toLowerCase().includes("admin");
   const [localRate, setLocalRate] = useState(() => hourlyRate.toString());
   const [localName, setLocalName] = useState(() => userName);
   const [localRole, setLocalRole] = useState(() => userRole);
@@ -42,6 +44,10 @@ export default function PerfilPage() {
     if (diff < 0) diff += 24;
     return acc + diff;
   }, 0);
+
+  if (isAdmin) {
+    return <AdminProfileView />;
+  }
 
   const handleSave = () => {
     const parsed = parseInt(localRate, 10);

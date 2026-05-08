@@ -44,11 +44,13 @@ function NavItem({ item, isActive }: { item: { path: string; icon: React.ReactNo
 
 function FloatingMobileNav() {
   const pathname = usePathname();
+  const { userRole } = useSettings();
+  const isAdmin = userRole?.toLowerCase().includes("admin");
   
   const navItems = [
-    { path: "/dashboard", icon: <Home className="w-5 h-5" />, label: "Inicio" },
-    { path: "/horario", icon: <Calendar className="w-5 h-5" />, label: "Horario" },
-    { path: "/perfil", icon: <User className="w-5 h-5" />, label: "Perfil" },
+    { path: "/dashboard", icon: isAdmin ? <Briefcase className="w-5 h-5" /> : <Home className="w-5 h-5" />, label: isAdmin ? "Panel" : "Inicio" },
+    { path: "/horario", icon: isAdmin ? <Calendar className="w-5 h-5" /> : <Calendar className="w-5 h-5" />, label: isAdmin ? "Equipo" : "Horario" },
+    { path: "/perfil", icon: <User className="w-5 h-5" />, label: isAdmin ? "Admin" : "Perfil" },
   ];
 
   return (

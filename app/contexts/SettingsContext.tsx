@@ -126,7 +126,9 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
               user.email?.split("@")[0] ||
               "Usuario";
             const fallbackRole =
-              user.email?.toLowerCase().includes("santos") ? "Admin" : "Cajera";
+              user.email?.toLowerCase().includes("santos") || user.email?.toLowerCase().includes("admin")
+                ? "Admin"
+                : "Cajera";
 
             setHourlyRateState(5000);
             setUserNameState(fallbackName);
