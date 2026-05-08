@@ -81,21 +81,39 @@ const getInitialTheme = (): ThemeMode => {
 };
 
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
-  const [hourlyRate, setHourlyRateState] = useState(getInitialRate);
-  const [userName, setUserNameState] = useState(getInitialName);
-  const [userRole, setUserRoleState] = useState(getInitialRole);
-  const [shiftsData, setShiftsData] = useState<Record<string, ShiftData>>(getInitialShifts);
-  const [theme, setThemeState] = useState<ThemeMode>(getInitialTheme);
+  const [hourlyRate, setHourlyRateState] = useState(() => 5000);
+  const [userName, setUserNameState] = useState(() => "Isidora");
+  const [userRole, setUserRoleState] = useState(() => "Cajera");
+  const [shiftsData, setShiftsData] = useState<Record<string, ShiftData>>({});
+  const [theme, setThemeState] = useState<ThemeMode>("blanco");
   const [isNavHidden, setIsNavHidden] = useState(false);
+  const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
+    setIsHydrated(true);
+    setHourlyRateState(getInitialRate());
+    setUserNameState(getInitialName());
+    setUserRoleState(getInitialRole());
+    setShiftsData(getInitialShifts());
+    const initialTheme = getInitialTheme();
+    setThemeState(initialTheme);
+    document.documentElement.setAttribute("data-theme", initialTheme);
+    if (initialTheme === "negro") {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isHydrated) return;
     document.documentElement.setAttribute("data-theme", theme);
     if (theme === "negro") {
       document.documentElement.classList.add("dark");
     } else {
       document.documentElement.classList.remove("dark");
     }
-  }, [theme]);
+  }, [theme, isHydrated]);
 
   const setHourlyRate = (rate: number) => {
     setHourlyRateState(rate);
