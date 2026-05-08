@@ -81,7 +81,7 @@ function useSwipeGesture(ref: React.RefObject<HTMLElement | null>, onLeft: () =>
 }
 
 export default function Horario() {
-  const { shiftsData, setShiftsData, hourlyRate, userName, userRole, setIsNavHidden } = useSettings();
+  const { shiftsData, addShift, deleteShift, bulkAddShifts, hourlyRate, userName, userRole, setIsNavHidden } = useSettings();
   const isAdmin = userRole?.toLowerCase().includes("admin");
   const [currentDate, setCurrentDate] = useState(new Date());
   const [viewMode, setViewMode] = useState<"semana" | "mes">("semana");
@@ -166,18 +166,14 @@ export default function Horario() {
       isExtra,
       registerTotal: registerTotal ? parseInt(registerTotal) : undefined
     };
-    setShiftsData(prev => ({ ...prev, [dateStr]: newShift }));
+    addShift(dateStr, newShift);
     setIsModalOpen(false);
   };
 
   const handleDeleteShift = () => {
     if (!selectedDate) return;
     const dateStr = selectedDate.toISOString().split('T')[0];
-    setShiftsData(prev => {
-      const copy = { ...prev };
-      delete copy[dateStr];
-      return copy;
-    });
+    deleteShift(dateStr);
     setShowDeleteConfirm(false);
     setIsNavHidden(false);
     setIsModalOpen(false);
@@ -199,10 +195,10 @@ export default function Horario() {
   const handleRemoveStaged = (id: string) => setStagedShifts(prev => prev.filter(s => s.id !== id));
 
   const handleBatchSave = () => {
-    const newData = { ...shiftsData };
+    const newBatchData: Record<string, ShiftData> = {};
     stagedShifts.forEach(group => {
       group.dates.forEach(dateStr => {
-        newData[dateStr] = {
+        newBatchData[dateStr] = {
           dateStr,
           role: group.role,
           location: "Local Principal",
@@ -214,7 +210,7 @@ export default function Horario() {
         };
       });
     });
-    setShiftsData(newData);
+    bulkAddShifts(newBatchData);
     setShowBatchSuccess(true);
     setTimeout(() => {
       setShowBatchSuccess(false);

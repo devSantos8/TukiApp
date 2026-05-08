@@ -45,7 +45,9 @@ interface SettingsContextType {
   userRole: string;
   setUserRole: (role: string) => void;
   shiftsData: Record<string, ShiftData>;
-  setShiftsData: React.Dispatch<React.SetStateAction<Record<string, ShiftData>>>;
+  addShift: (dateStr: string, shift: ShiftData) => Promise<void>;
+  deleteShift: (dateStr: string) => Promise<void>;
+  bulkAddShifts: (shifts: Record<string, ShiftData>) => Promise<void>;
   theme: ThemeMode;
   setTheme: (t: ThemeMode) => void;
   isNavHidden: boolean;
@@ -238,6 +240,56 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const addShift = async (dateStr: string, shift: ShiftData) => {
+    const user = getCurrentUser();
+    if (!user) return;
+    try {
+      await import("@/lib/firestore").then(({ createShift }) => 
+        createShift(user.uid, dateStr, shift)
+      );
+      // Local state is updated via the snapshot listener in useEffect, 
+      // but we can update it immediately for better UX if we want.
+      // However, since we have a real-time listener, it's safer to let the listener handle it
+      // or update local state manually if latency is an issue.
+      setShiftsData(prev => ({ ...prev, [dateStr]: shift }));
+    } catch (error) {
+      console.error("Error adding shift:", error);
+    }
+  };
+
+  const deleteShiftLocal = async (dateStr: string) => {
+    const user = getCurrentUser();
+    if (!user) return;
+    try {
+      await import("@/lib/firestore").then(({ deleteShift }) => 
+        deleteShift(user.uid, dateStr)
+      );
+      setShiftsData(prev => {
+        const copy = { ...prev };
+        delete copy[dateStr];
+        return copy;
+      });
+    } catch (error) {
+      console.error("Error deleting shift:", error);
+    }
+  };
+
+  const bulkAddShifts = async (newShifts: Record<string, ShiftData>) => {
+    const user = getCurrentUser();
+    if (!user) return;
+    try {
+      const { createShift } = await import("@/lib/firestore");
+      // Use Promise.all for batching or just loop. Firestore batch is better but this is simpler for now.
+      const promises = Object.entries(newShifts).map(([dateStr, shift]) => 
+        createShift(user.uid, dateStr, shift)
+      );
+      await Promise.all(promises);
+      setShiftsData(prev => ({ ...prev, ...newShifts }));
+    } catch (error) {
+      console.error("Error in bulk adding shifts:", error);
+    }
+  };
+
   const setTheme = (newTheme: ThemeMode) => {
     const safeTheme = normalizeTheme(newTheme);
     setThemeState(safeTheme);
@@ -270,7 +322,10 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       hourlyRate, setHourlyRate, 
       userName, setUserName, 
       userRole, setUserRole, 
-      shiftsData, setShiftsData,
+      shiftsData, 
+      addShift,
+      deleteShift: deleteShiftLocal,
+      bulkAddShifts,
       theme, setTheme,
       isNavHidden, setIsNavHidden
     }}>
