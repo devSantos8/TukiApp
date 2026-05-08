@@ -127,7 +127,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
               );
               return;
             }
-            setHourlyRateState(profile.hourlyRate);
+            setHourlyRateState(Number(profile.hourlyRate) || 5000);
             setUserNameState(profile.name);
             setUserRoleState(profile.role);
             setThemeState(profile.theme);

@@ -52,6 +52,13 @@ function calculateEarnings(start: string, end: string, rate: number) {
   return Math.round(diff * rate);
 }
 
+function formatDateKey(date: Date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 function useSwipeGesture(ref: React.RefObject<HTMLElement | null>, onLeft: () => void, onRight: () => void) {
   const touchStart = useRef<number | null>(null);
   const touchEnd = useRef<number | null>(null);
@@ -130,7 +137,7 @@ export default function Horario() {
   }, [currentDate]);
 
   const openModal = (date: Date) => {
-    const dateStr = date.toISOString().split('T')[0];
+    const dateStr = formatDateKey(date);
     const existing = shiftsData[dateStr];
     setSelectedDate(date);
     if (existing) {
@@ -154,7 +161,7 @@ export default function Horario() {
   const handleSaveShift = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedDate) return;
-    const dateStr = selectedDate.toISOString().split('T')[0];
+    const dateStr = formatDateKey(selectedDate);
     const earnings = calculateEarnings(startTime, endTime, hourlyRate);
     const newShift: ShiftData = {
       dateStr,
@@ -164,7 +171,7 @@ export default function Horario() {
       endTime,
       earnings,
       isExtra,
-      registerTotal: registerTotal ? parseInt(registerTotal) : undefined
+      registerTotal: (registerTotal && !isNaN(parseInt(registerTotal))) ? parseInt(registerTotal) : undefined
     };
     addShift(dateStr, newShift);
     setIsModalOpen(false);
@@ -172,7 +179,7 @@ export default function Horario() {
 
   const handleDeleteShift = () => {
     if (!selectedDate) return;
-    const dateStr = selectedDate.toISOString().split('T')[0];
+    const dateStr = formatDateKey(selectedDate);
     deleteShift(dateStr);
     setShowDeleteConfirm(false);
     setIsNavHidden(false);
@@ -180,7 +187,7 @@ export default function Horario() {
   };
 
   const toggleColumn = (colIdx: number) => {
-    const targetDates = monthDays.filter((_, i) => i % 7 === colIdx && _.getMonth() === currentDate.getMonth()).map(d => d.toISOString().split('T')[0]);
+    const targetDates = monthDays.filter((_, i) => i % 7 === colIdx && _.getMonth() === currentDate.getMonth()).map(d => formatDateKey(d));
     const allSelected = targetDates.every(d => batchSelectedDates.includes(d));
     setBatchSelectedDates(prev => allSelected ? prev.filter(d => !targetDates.includes(d)) : Array.from(new Set([...prev, ...targetDates])));
   };
@@ -222,13 +229,16 @@ export default function Horario() {
 
   const getVisibleShiftsList = () => {
     const list = Object.values(shiftsData);
+    const targetMonth = currentDate.getMonth();
+    const targetYear = currentDate.getFullYear();
+
     if (viewMode === "semana") {
-      const weekDateStrings = weekDays.map(d => d.toISOString().split('T')[0]);
+      const weekDateStrings = weekDays.map(d => formatDateKey(d));
       return list.filter(s => weekDateStrings.includes(s.dateStr));
     } else {
       return list.filter(s => {
-        const d = new Date(s.dateStr + 'T00:00:00');
-        return d.getMonth() === currentDate.getMonth() && d.getFullYear() === currentDate.getFullYear();
+        const [y, m] = s.dateStr.split('-').map(Number);
+        return m - 1 === targetMonth && y === targetYear;
       });
     }
   };
@@ -321,7 +331,7 @@ export default function Horario() {
               {/* VISTA SEMANA MÓVIL */}
               <div className="flex flex-col gap-3 lg:hidden" ref={mobileWeekRef}>
                 {weekDays.map((date, i) => {
-                  const dateStr = date.toISOString().split('T')[0];
+                  const dateStr = formatDateKey(date);
                   const shift = shiftsData[dateStr];
                   const isToday = date.toDateString() === new Date().toDateString();
                   return (
@@ -358,7 +368,7 @@ export default function Horario() {
               {/* VISTA SEMANA ESCRITORIO */}
               <div className="hidden lg:grid grid-cols-7 gap-4">
                 {weekDays.map((date, i) => {
-                  const dateStr = date.toISOString().split('T')[0];
+                  const dateStr = formatDateKey(date);
                   const shift = shiftsData[dateStr];
                   const isToday = date.toDateString() === new Date().toDateString();
 
@@ -416,7 +426,7 @@ export default function Horario() {
               </div>
               <div className="grid grid-cols-7 gap-px bg-border/10">
                 {monthDays.map((date, i) => {
-                  const dateStr = date.toISOString().split('T')[0];
+                  const dateStr = formatDateKey(date);
                   const shift = shiftsData[dateStr];
                   const isToday = date.toDateString() === new Date().toDateString();
                   const isOtherMonth = date.getMonth() !== currentDate.getMonth();
@@ -701,7 +711,7 @@ export default function Horario() {
                           </div>
                           <div className="grid grid-cols-7 gap-2">
                             {monthDays.map((date, i) => {
-                              const dateStr = date.toISOString().split('T')[0];
+                              const dateStr = formatDateKey(date);
                               const isOtherMonth = date.getMonth() !== currentDate.getMonth();
                               if (isOtherMonth) return <div key={i} className="aspect-square" />;
                               const isSelected = batchSelectedDates.includes(dateStr);
