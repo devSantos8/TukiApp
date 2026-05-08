@@ -1,5 +1,5 @@
-import { getToken, onMessage, isSupported } from "firebase/messaging";
-import { messaging } from "@/lib/firebase";
+import { getToken, onMessage, isSupported, getMessaging } from "firebase/messaging";
+import app from "@/lib/firebase";
 import { saveNotificationToken } from "@/lib/firestore";
 import { getCurrentUser } from "@/lib/auth";
 
@@ -47,6 +47,7 @@ export const registerNotificationToken = async () => {
   }
 
   const registration = await navigator.serviceWorker.register("/firebase-messaging-sw.js");
+  const messaging = getMessaging(app);
   const token = await getToken(messaging, {
     vapidKey: FIREBASE_VAPID_KEY,
     serviceWorkerRegistration: registration,
@@ -61,6 +62,11 @@ export const registerNotificationToken = async () => {
 };
 
 export const listenForForegroundMessages = (callback: (title: string, body: string) => void) => {
+  if (typeof window === "undefined" || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+    return () => {};
+  }
+
+  const messaging = getMessaging(app);
   return onMessage(messaging, (payload) => {
     callback(
       payload.notification?.title || "Tuki",
