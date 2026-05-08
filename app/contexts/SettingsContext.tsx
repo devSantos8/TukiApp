@@ -5,6 +5,7 @@ import { signOut } from "firebase/auth";
 import {
   createUserProfile,
   updateUserProfile,
+  updateShift,
   subscribeToUserProfile,
   subscribeToAllShifts,
 } from "@/lib/firestore";
@@ -130,11 +131,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
             setThemeState(profile.theme);
 
             document.documentElement.setAttribute("data-theme", profile.theme);
-            if (profile.theme === "negro") {
-              document.documentElement.classList.add("dark");
-            } else {
-              document.documentElement.classList.remove("dark");
-            }
+            document.documentElement.classList.remove("dark");
           } else {
             const fallbackName =
               user.displayName?.trim() ||
@@ -188,20 +185,36 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!isHydrated) return;
     document.documentElement.setAttribute("data-theme", theme);
-    if (theme === "negro") {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
+    document.documentElement.classList.remove("dark");
   }, [theme, isHydrated]);
 
   const setHourlyRate = (rate: number) => {
     setHourlyRateState(rate);
     const user = getCurrentUser();
     if (user) {
+      // Update the profile rate
       updateUserProfile(user.uid, { hourlyRate: rate }).catch((error) =>
         console.error("Error updating hourly rate:", error),
       );
+
+      // Recalculate earnings for all existing shifts with the new rate
+      setShiftsData((prevShifts) => {
+        const updatedShifts = { ...prevShifts };
+        Object.keys(updatedShifts).forEach((dateStr) => {
+          const shift = updatedShifts[dateStr];
+          const [sh, sm] = shift.startTime.split(':').map(Number);
+          const [eh, em] = shift.endTime.split(':').map(Number);
+          let diff = (eh + em / 60) - (sh + sm / 60);
+          if (diff < 0) diff += 24;
+          const newEarnings = Math.round(diff * rate);
+          updatedShifts[dateStr] = { ...shift, earnings: newEarnings };
+          // Persist the recalculated earnings to Firestore
+          updateShift(user.uid, dateStr, { earnings: newEarnings }).catch((error) =>
+            console.error(`Error recalculating earnings for shift ${dateStr}:`, error),
+          );
+        });
+        return updatedShifts;
+      });
     }
   };
 
@@ -229,11 +242,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     const safeTheme = normalizeTheme(newTheme);
     setThemeState(safeTheme);
     document.documentElement.setAttribute("data-theme", safeTheme);
-    if (safeTheme === "negro") {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
+    document.documentElement.classList.remove("dark");
     const user = getCurrentUser();
     if (user) {
       updateUserProfile(user.uid, { theme: safeTheme }).catch((error) =>
@@ -241,6 +250,20 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       );
     }
   };
+
+  // Handle foreground messages globally
+  useEffect(() => {
+    let unsubscribe = () => {};
+    import("@/lib/notifications").then(({ listenForForegroundMessages, showLocalNotification, notificationsSupported }) => {
+      notificationsSupported().then((supported) => {
+        if (!supported) return;
+        unsubscribe = listenForForegroundMessages((title, body) => {
+          showLocalNotification(title, body).catch(err => console.error("Foreground notify error:", err));
+        });
+      });
+    });
+    return () => unsubscribe();
+  }, []);
 
   return (
     <SettingsContext.Provider value={{ 

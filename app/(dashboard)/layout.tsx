@@ -19,7 +19,7 @@ function NavItem({ item, isActive }: { item: { path: string; icon: React.ReactNo
       "relative flex-1 min-w-0 h-12 rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-colors",
       isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
     )}>
-      <motion.div 
+      <motion.div
         style={{ scale }}
         onPointerDown={() => spring.set(0.92)}
         onPointerUp={() => spring.set(1)}
@@ -44,9 +44,9 @@ function NavItem({ item, isActive }: { item: { path: string; icon: React.ReactNo
 
 function FloatingMobileNav() {
   const pathname = usePathname();
-  const { userRole } = useSettings();
+  const { userRole, isNavHidden } = useSettings();
   const isAdmin = userRole?.toLowerCase().includes("admin");
-  
+
   const navItems = [
     { path: "/dashboard", icon: isAdmin ? <Briefcase className="w-5 h-5" /> : <Home className="w-5 h-5" />, label: isAdmin ? "Panel" : "Inicio" },
     { path: isAdmin ? "/usuarios" : "/horario", icon: isAdmin ? <Users className="w-5 h-5" /> : <CalendarDays className="w-5 h-5" />, label: isAdmin ? "Usuarios" : "Horario" },
@@ -54,34 +54,41 @@ function FloatingMobileNav() {
   ];
 
   return (
-    <div className="fixed bottom-8 left-0 right-0 z-[100] flex justify-center lg:hidden px-6">
-      <motion.nav 
-        initial={{ y: 100, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        className="relative flex items-center gap-1 bg-black/80 dark:bg-white/10 backdrop-blur-3xl p-2 rounded-[2.5rem] border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.3)]"
-      >
-        {navItems.map((item) => {
-          const isActive = pathname === item.path;
-          return (
-            <Link key={item.path} href={item.path} className="relative p-4 rounded-full group outline-none">
-              {isActive && (
-                <motion.div
-                  layoutId="active-pill"
-                  transition={{ type: "spring", duration: 0.6, bounce: 0.2 }}
-                  className="absolute inset-0 bg-white dark:bg-white/20 rounded-full"
-                />
-              )}
-              <div className={cn(
-                "relative z-10 transition-transform duration-300 group-active:scale-90",
-                isActive ? "text-black dark:text-white" : "text-white/40 hover:text-white/70"
-              )}>
-                {item.icon}
-              </div>
-            </Link>
-          );
-        })}
-      </motion.nav>
-    </div>
+    <AnimatePresence>
+      {!isNavHidden && (
+        <motion.div
+          key="floating-nav"
+          initial={{ y: 100, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: 100, opacity: 0 }}
+          transition={{ type: "spring", damping: 25, stiffness: 300 }}
+          className="fixed bottom-8 left-0 right-0 z-[100] flex justify-center lg:hidden px-6"
+        >
+          <nav className="relative flex items-center gap-1 bg-black/80 dark:bg-white/10 backdrop-blur-3xl p-2 rounded-[2.5rem] border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.3)]">
+            {navItems.map((item) => {
+              const isActive = pathname === item.path;
+              return (
+                <Link key={item.path} href={item.path} className="relative p-4 rounded-full group outline-none">
+                  {isActive && (
+                    <motion.div
+                      layoutId="active-pill"
+                      transition={{ type: "spring", duration: 0.6, bounce: 0.2 }}
+                      className="absolute inset-0 bg-white dark:bg-white/20 rounded-full"
+                    />
+                  )}
+                  <div className={cn(
+                    "relative z-10 transition-transform duration-300 group-active:scale-90",
+                    isActive ? "text-black dark:text-white" : "text-white/40 hover:text-white/70"
+                  )}>
+                    {item.icon}
+                  </div>
+                </Link>
+              );
+            })}
+          </nav>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -108,10 +115,10 @@ function ProtectedLayout({ children }: { children: React.ReactNode }) {
   if (isLoading) {
     return (
       <div className="h-screen bg-background flex items-center justify-center">
-        <motion.div 
-          animate={{ rotate: 360 }} 
-          transition={{ repeat: Infinity, duration: 1, ease: "linear" }} 
-          className="w-8 h-8 border-[3px] border-foreground/20 border-t-foreground rounded-full" 
+        <motion.div
+          animate={{ rotate: 360 }}
+          transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
+          className="w-8 h-8 border-[3px] border-foreground/20 border-t-foreground rounded-full"
         />
       </div>
     );
@@ -127,34 +134,34 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="h-screen bg-background text-foreground flex overflow-hidden relative">
-      {/* PREMIUM BACKGROUND ELEMENTS */}
+      {/* BACKGROUND ELEMENTS */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        <motion.div 
-          animate={{ 
-            x: [0, 40, 0], 
+        <motion.div
+          animate={{
+            x: [0, 40, 0],
             y: [0, 60, 0],
             scale: [1, 1.1, 1]
           }}
           transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute -top-[10%] -left-[10%] w-[50%] h-[50%] rounded-full bg-blue-500/10 blur-[120px] dark:bg-blue-600/5" 
+          className="absolute -top-[10%] -left-[10%] w-[50%] h-[50%] rounded-full bg-blue-500/10 blur-[120px]"
         />
-        <motion.div 
-          animate={{ 
-            x: [0, -50, 0], 
+        <motion.div
+          animate={{
+            x: [0, -50, 0],
             y: [0, 40, 0],
             scale: [1, 1.2, 1]
           }}
           transition={{ duration: 25, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-          className="absolute top-[20%] -right-[10%] w-[45%] h-[45%] rounded-full bg-cyan-400/10 blur-[120px] dark:bg-cyan-500/5" 
+          className="absolute top-[20%] -right-[10%] w-[45%] h-[45%] rounded-full bg-cyan-400/10 blur-[120px]"
         />
-        <motion.div 
-          animate={{ 
-            x: [0, 30, 0], 
+        <motion.div
+          animate={{
+            x: [0, 30, 0],
             y: [0, -50, 0],
             scale: [1, 1.1, 1]
           }}
           transition={{ duration: 18, repeat: Infinity, ease: "easeInOut", delay: 5 }}
-          className="absolute -bottom-[10%] left-[20%] w-[40%] h-[40%] rounded-full bg-indigo-600/10 blur-[120px] dark:bg-indigo-700/5" 
+          className="absolute -bottom-[10%] left-[20%] w-[40%] h-[40%] rounded-full bg-indigo-600/10 blur-[120px]"
         />
       </div>
 
@@ -178,7 +185,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
           }}
         />
 
-        <main 
+        <main
           ref={mainRef}
           className="flex-1 overflow-y-auto h-full scroll-smooth mr-[-12px] pr-[12px] lg:mr-[-16px] lg:pr-[16px] pb-36 lg:pb-0"
         >

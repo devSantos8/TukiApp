@@ -12,8 +12,16 @@ export function NotificationControls() {
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("Activa alertas para recibir avisos en navegador y teléfono.");
 
+  const [isStandalone, setIsStandalone] = useState(true);
+  const [isIOS, setIsIOS] = useState(false);
+
   useEffect(() => {
     let unsubscribe = () => {};
+
+    // Check PWA status
+    const standalone = window.matchMedia("(display-mode: standalone)").matches || (window.navigator as any).standalone === true;
+    setIsStandalone(standalone);
+    setIsIOS(/iPad|iPhone|iPod/.test(navigator.userAgent));
 
     notificationsSupported().then((supported) => {
       if (!supported) return;
@@ -71,6 +79,16 @@ export function NotificationControls() {
           {status === "enabled" ? "Activadas" : "Activar alertas"}
         </button>
       </div>
+
+      {isIOS && !isStandalone && (
+        <div className="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-4 flex gap-3 text-amber-600 dark:text-amber-400">
+          <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+          <div className="text-xs">
+            <p className="font-black uppercase tracking-widest mb-1">Paso Requerido en iOS</p>
+            <p className="font-medium opacity-80">Para recibir alertas en iPhone, debes añadir esta app a tu <b>Inicio</b> (botón Compartir → Añadir a pantalla de inicio).</p>
+          </div>
+        </div>
+      )}
 
       {status === "error" && (
         <div className="flex items-center gap-2 text-sm text-red-500">

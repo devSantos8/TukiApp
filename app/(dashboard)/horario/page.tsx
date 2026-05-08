@@ -81,7 +81,7 @@ function useSwipeGesture(ref: React.RefObject<HTMLElement | null>, onLeft: () =>
 }
 
 export default function Horario() {
-  const { shiftsData, setShiftsData, hourlyRate, userName, userRole } = useSettings();
+  const { shiftsData, setShiftsData, hourlyRate, userName, userRole, setIsNavHidden } = useSettings();
   const isAdmin = userRole?.toLowerCase().includes("admin");
   const [currentDate, setCurrentDate] = useState(new Date());
   const [viewMode, setViewMode] = useState<"semana" | "mes">("semana");
@@ -105,6 +105,7 @@ export default function Horario() {
   const [batchColor, setBatchColor] = useState("indigo");
   const [stagedShifts, setStagedShifts] = useState<{ id: string; dates: string[]; role: string; startTime: string; endTime: string; color: string }[]>([]);
   const [showBatchSuccess, setShowBatchSuccess] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const weekDays = useMemo(() => {
     const start = new Date(currentDate);
@@ -145,6 +146,8 @@ export default function Horario() {
       setRegisterTotal("");
       setIsExtra(false);
     }
+    setShowDeleteConfirm(false);
+    setIsNavHidden(true);
     setIsModalOpen(true);
   };
 
@@ -175,6 +178,8 @@ export default function Horario() {
       delete copy[dateStr];
       return copy;
     });
+    setShowDeleteConfirm(false);
+    setIsNavHidden(false);
     setIsModalOpen(false);
   };
 
@@ -536,7 +541,7 @@ export default function Horario() {
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[200] flex items-end lg:items-center lg:justify-center bg-black/60 backdrop-blur-sm p-0 lg:p-6">
             <motion.div initial={{ y: "100%", scale: 1 }} animate={{ y: 0, scale: 1 }} exit={{ y: "100%", scale: 1 }} transition={{ type: "spring", damping: 25, stiffness: 200 }} className="w-full h-[92dvh] lg:h-auto lg:max-w-xl bg-[#f8f9fa] rounded-t-[3rem] lg:rounded-[3rem] flex flex-col shadow-2xl">
               <div className="p-6 flex items-center justify-between">
-                <button onClick={() => setIsModalOpen(false)} className="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow-sm active:scale-90 transition-transform"><ChevronLeft className="w-6 h-6" /></button>
+                <button onClick={() => { setIsNavHidden(false); setIsModalOpen(false); }} className="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow-sm active:scale-90 transition-transform"><ChevronLeft className="w-6 h-6" /></button>
                 <div className="text-center">
                   <h2 className="text-lg font-black tracking-tight" style={premiumFontStyle}>Configurar Turno</h2>
                   <p className="text-[10px] font-bold text-muted-foreground uppercase">{DIES_ES[selectedDate.getDay()]}, {selectedDate.getDate()} {MESES_ES[selectedDate.getMonth()]}</p>
@@ -544,7 +549,7 @@ export default function Horario() {
                 <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow-sm"><Briefcase className="w-5 h-5 text-indigo-500" /></div>
               </div>
 
-              <form onSubmit={handleSaveShift} className="flex-1 overflow-y-auto px-6 space-y-6 pb-12">
+              <form onSubmit={(e) => { e.preventDefault(); handleSaveShift(e); setIsNavHidden(false); }} className="flex-1 overflow-y-auto px-6 space-y-6 pb-12">
                 <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-border/40 space-y-4">
                   <div className="space-y-1.5">
                     <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Etiqueta</label>
@@ -609,10 +614,50 @@ export default function Horario() {
                   <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center"><DollarSign className="w-6 h-6" /></div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4 pt-2">
-                  <button type="button" onClick={handleDeleteShift} className="h-16 rounded-2xl bg-red-50 text-red-500 font-black text-sm active:scale-95 transition-all flex items-center justify-center gap-2"><Trash2 className="w-5 h-5" /> Borrar</button>
-                  <button type="submit" className="h-16 rounded-2xl bg-indigo-600 text-white font-black text-sm active:scale-95 transition-all shadow-xl shadow-indigo-200">Guardar</button>
-                </div>
+                {/* DELETE CONFIRMATION INLINE */}
+                <AnimatePresence mode="wait">
+                  {showDeleteConfirm ? (
+                    <motion.div
+                      key="confirm"
+                      initial={{ opacity: 0, scale: 0.95, y: 8 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.95, y: 8 }}
+                      className="bg-red-50 border border-red-200 rounded-[2rem] p-5 space-y-4"
+                    >
+                      <div className="text-center space-y-1">
+                        <p className="text-sm font-black text-red-600">¿Eliminar este turno?</p>
+                        <p className="text-[10px] font-bold text-red-400">Esta acción no se puede deshacer.</p>
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setShowDeleteConfirm(false)}
+                          className="h-12 rounded-2xl bg-white border border-border/40 text-sm font-black text-foreground active:scale-95 transition-all"
+                        >
+                          Cancelar
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleDeleteShift}
+                          className="h-12 rounded-2xl bg-red-500 text-white text-sm font-black active:scale-95 transition-all shadow-lg shadow-red-200"
+                        >
+                          Sí, borrar
+                        </button>
+                      </div>
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="actions"
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 8 }}
+                      className="grid grid-cols-2 gap-4 pt-2"
+                    >
+                      <button type="button" onClick={() => setShowDeleteConfirm(true)} className="h-16 rounded-2xl bg-red-50 text-red-500 font-black text-sm active:scale-95 transition-all flex items-center justify-center gap-2"><Trash2 className="w-5 h-5" /> Borrar</button>
+                      <button type="submit" className="h-16 rounded-2xl bg-indigo-600 text-white font-black text-sm active:scale-95 transition-all shadow-xl shadow-indigo-200">Guardar</button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </form>
             </motion.div>
           </motion.div>
@@ -647,8 +692,8 @@ export default function Horario() {
                     {batchStep === 1 && (
                       <motion.div key="step1" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="flex-1 px-6 overflow-y-auto space-y-6">
                         <div className="pt-2">
-                          <h3 className="text-3xl font-black tracking-tight" style={premiumFontStyle}>Selecciona los <br /><span className="text-indigo-600">Días Libres</span></h3>
-                          <p className="text-xs font-bold text-muted-foreground mt-2">Marca los días que quieres asignar a un turno.</p>
+                          <h3 className="text-3xl font-black tracking-tight" style={premiumFontStyle}>Elige los <br /><span className="text-indigo-600">Días de Turno</span></h3>
+                          <p className="text-xs font-bold text-muted-foreground mt-2">Marca los días que quieres planificar este mes.</p>
                         </div>
                         <div className="bg-white rounded-[2.5rem] p-6 shadow-sm border border-border/40">
                           <div className="grid grid-cols-7 mb-4 text-center">

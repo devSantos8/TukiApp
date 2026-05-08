@@ -24,6 +24,7 @@ import { useSettings } from "@/app/contexts/SettingsContext";
 import { subscribeToAllUserProfiles, type UserProfile } from "@/lib/firestore";
 import { cn } from "@/lib/utils";
 import { Switch } from "@heroui/react";
+import { NotificationControls } from "@/app/components/NotificationControls";
 
 const premiumFontStyle = {
   fontFamily: "var(--font-inter), sans-serif",
@@ -251,6 +252,7 @@ export function AdminProfileView() {
             </div>
           </div>
 
+          <NotificationControls />
         </div>
       </div>
     </motion.div>
