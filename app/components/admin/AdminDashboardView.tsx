@@ -15,6 +15,21 @@ import {
   subscribeToAllUserProfiles,
   type UserProfile,
 } from "@/lib/firestore";
+import {
+  Avatar,
+  Button,
+  Chip,
+  Table,
+  TableHeader,
+  TableColumn,
+  TableBody,
+  TableRow,
+  TableCell,
+  TableContent,
+  TableScrollContainer,
+  SortDescriptor,
+} from "@heroui/react";
+import { Icon } from "@iconify/react";
 import { cn } from "@/lib/utils";
 
 const premiumFontStyle = {
@@ -23,6 +38,10 @@ const premiumFontStyle = {
 
 export function AdminDashboardView({ userName, userRole }: { userName: string; userRole: string }) {
   const [users, setUsers] = useState<UserProfile[]>([]);
+  const [sortDescriptor, setSortDescriptor] = useState<SortDescriptor>({
+    column: "name",
+    direction: "ascending",
+  });
 
   useEffect(() => {
     const unsubUsers = subscribeToAllUserProfiles(setUsers, (error) => {
@@ -33,6 +52,21 @@ export function AdminDashboardView({ userName, userRole }: { userName: string; u
       unsubUsers();
     };
   }, []);
+
+  const sortedUsers = useMemo(() => {
+    return [...users].sort((a, b) => {
+      const col = sortDescriptor.column as keyof UserProfile;
+      const first = String(a[col] || "");
+      const second = String(b[col] || "");
+      let cmp = first.localeCompare(second);
+
+      if (sortDescriptor.direction === "descending") {
+        cmp *= -1;
+      }
+
+      return cmp;
+    });
+  }, [users, sortDescriptor]);
 
   const metrics = useMemo(() => {
     const totalUsers = users.length;
@@ -111,48 +145,66 @@ export function AdminDashboardView({ userName, userRole }: { userName: string; u
               </span>
             </div>
 
-            <div className="overflow-x-auto overflow-hidden rounded-[1.5rem] border border-border/40 bg-background/50">
-              <table className="w-full border-collapse">
-                <thead className="bg-background/70">
-                  <tr className="text-left text-[10px] font-black uppercase tracking-[0.25em] text-muted-foreground/60">
-                    <th className="px-4 py-3 w-14">#</th>
-                    <th className="px-4 py-3">Nombre</th>
-                    <th className="px-4 py-3">Rol</th>
-                    <th className="px-4 py-3 text-right">Estado</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {users
-                    .slice()
-                    .sort((a, b) => a.name.localeCompare(b.name))
-                    .map((user, index) => (
-                      <tr key={user.uid} className="border-t border-border/30 hover:bg-background/70 transition-colors">
-                        <td className="px-4 py-4 text-sm font-black text-muted-foreground">{String(index + 1).padStart(2, "0")}</td>
-                        <td className="px-4 py-4">
-                          <div>
-                            <p className="font-black leading-tight" style={premiumFontStyle}>{user.name}</p>
-                            <p className="text-xs text-muted-foreground truncate">{user.email}</p>
-                          </div>
-                        </td>
-                        <td className="px-4 py-4">
-                          <span className="inline-flex items-center rounded-full border border-border/40 bg-card px-3 py-1 text-[10px] font-black uppercase tracking-widest text-primary">
-                            {user.role}
-                          </span>
-                        </td>
-                        <td className="px-4 py-4 text-right">
-                          <span className={cn(
-                            "inline-flex items-center rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-widest",
-                            user.isSuspended ? "bg-red-500/10 text-red-600" : "bg-emerald-500/10 text-emerald-600",
-                          )}>
-                            {user.isSuspended ? "Suspendido" : "Activo"}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                </tbody>
-              </table>
-              {users.length === 0 && (
-                <div className="border-t border-border/30 p-6 text-center text-sm text-muted-foreground">
+            <div className="overflow-hidden rounded-[1.5rem] border border-border/60 bg-background/80 shadow-sm">
+              <Table
+                aria-label="Tabla de acceso"
+                className="overflow-hidden rounded-[1.5rem] -m-[1px]"
+              >
+                <TableScrollContainer className="rounded-[1.5rem]">
+                  <TableContent
+                    sortDescriptor={sortDescriptor}
+                    onSortChange={setSortDescriptor}
+                  >
+                    <TableHeader className="[&_th]:bg-transparent border-b border-border/40">
+                      <TableColumn id="uid"><span className="text-[10px] font-black uppercase tracking-[0.2em] text-foreground/70 py-2">ID</span></TableColumn>
+                      <TableColumn id="name" isRowHeader><span className="text-[10px] font-black uppercase tracking-[0.2em] text-foreground/70 py-2">Nombre</span></TableColumn>
+                      <TableColumn id="role"><span className="text-[10px] font-black uppercase tracking-[0.2em] text-foreground/70 py-2">Rol</span></TableColumn>
+                      <TableColumn id="status">
+                        <div className="text-right w-full text-[10px] font-black uppercase tracking-[0.2em] text-foreground/70 py-2">Estado</div>
+                      </TableColumn>
+                    </TableHeader>
+                    <TableBody
+                      items={sortedUsers}
+                    >
+                      {(user) => (
+                        <TableRow id={user.uid}>
+                          <TableCell className="text-xs font-black text-muted-foreground">
+                            #{user.uid.slice(0, 6)}
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-2">
+                              <Avatar size="sm">
+                                <Avatar.Fallback>{user.name.charAt(0)}</Avatar.Fallback>
+                              </Avatar>
+                              <div>
+                                <p className="font-black leading-tight text-sm" style={premiumFontStyle}>{user.name}</p>
+                                <p className="text-[10px] text-muted-foreground truncate">{user.email}</p>
+                              </div>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <span className="inline-flex items-center rounded-full border border-border/40 bg-card px-3 py-1 text-[10px] font-black uppercase tracking-widest text-primary">
+                              {user.role}
+                            </span>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Chip
+                              color={user.isSuspended ? "danger" : "success"}
+                              size="sm"
+                              variant="soft"
+                              className="font-black uppercase tracking-widest text-[9px]"
+                            >
+                              {user.isSuspended ? "Suspendido" : "Activo"}
+                            </Chip>
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </TableBody>
+                  </TableContent>
+                </TableScrollContainer>
+              </Table>
+              {sortedUsers.length === 0 && (
+                <div className="p-12 text-center text-sm text-muted-foreground">
                   No hay usuarios cargados aún.
                 </div>
               )}

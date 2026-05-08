@@ -39,7 +39,7 @@ export const fetchAdminUsers = async (): Promise<UserProfile[]> => {
 
   const snapshot = await getDocs(collection(db, "users"));
   return snapshot.docs
-    .map((doc) => ({ uid: doc.id, ...(doc.data() as UserProfile) }))
+    .map((doc) => ({ ...(doc.data() as UserProfile), uid: doc.id }))
     .sort((a, b) => a.name.localeCompare(b.name));
 };
 

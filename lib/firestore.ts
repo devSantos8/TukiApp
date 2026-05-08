@@ -27,6 +27,7 @@ export interface UserProfile {
   hourlyRate: number;
   theme: "blanco" | "negro";
   isSuspended?: boolean;
+  photoURL?: string;
   notificationTokens?: string[];
   createdAt: Timestamp;
   updatedAt: Timestamp;
@@ -61,7 +62,7 @@ export const getUserProfile = async (uid: string): Promise<UserProfile | null> =
   try {
     const userRef = doc(db, USERS_COLLECTION, uid);
     const userSnap = await getDoc(userRef);
-    return userSnap.exists() ? ({ uid: userSnap.id, ...(userSnap.data() as UserProfile) }) : null;
+    return userSnap.exists() ? ({ ...(userSnap.data() as UserProfile), uid: userSnap.id }) : null;
   } catch (error) {
     console.error("Error getting user profile:", error);
     throw error;
@@ -72,7 +73,7 @@ export const getAllUserProfiles = async (): Promise<UserProfile[]> => {
   try {
     const usersRef = collection(db, USERS_COLLECTION);
     const querySnap = await getDocs(usersRef);
-    return querySnap.docs.map((userDoc) => ({ uid: userDoc.id, ...(userDoc.data() as UserProfile) }));
+    return querySnap.docs.map((userDoc) => ({ ...(userDoc.data() as UserProfile), uid: userDoc.id }));
   } catch (error) {
     console.error("Error getting all user profiles:", error);
     throw error;
@@ -253,7 +254,7 @@ export const subscribeToUserProfile = (
   return onSnapshot(
     userRef,
     (snap) => {
-      onData(snap.exists() ? ({ uid: snap.id, ...(snap.data() as UserProfile) }) : null);
+      onData(snap.exists() ? ({ ...(snap.data() as UserProfile), uid: snap.id }) : null);
     },
     onError,
   );
@@ -267,7 +268,7 @@ export const subscribeToAllUserProfiles = (
   return onSnapshot(
     usersRef,
     (querySnap) => {
-      onData(querySnap.docs.map((userDoc) => ({ uid: userDoc.id, ...(userDoc.data() as UserProfile) })));
+      onData(querySnap.docs.map((userDoc) => ({ ...(userDoc.data() as UserProfile), uid: userDoc.id })));
     },
     onError,
   );

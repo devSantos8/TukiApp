@@ -29,7 +29,7 @@ export function Sidebar() {
       ? { path: "/dashboard", icon: <LayoutDashboard className="w-5 h-5" />, label: "Panel" }
       : { path: "/dashboard", icon: <Home className="w-5 h-5" />, label: "Resumen" },
     isAdmin
-      ? { path: "/horario", icon: <Users className="w-5 h-5" />, label: "Usuarios" }
+      ? { path: "/usuarios", icon: <Users className="w-5 h-5" />, label: "Usuarios" }
       : { path: "/horario", icon: <Users className="w-5 h-5" />, label: "Horario" },
     { path: "/perfil", icon: <User className="w-5 h-5" />, label: isAdmin ? "Admin" : "Perfil" },
   ];

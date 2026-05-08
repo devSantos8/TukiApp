@@ -49,7 +49,7 @@ function FloatingMobileNav() {
   
   const navItems = [
     { path: "/dashboard", icon: isAdmin ? <Briefcase className="w-5 h-5" /> : <Home className="w-5 h-5" />, label: isAdmin ? "Panel" : "Inicio" },
-    { path: "/horario", icon: <User className="w-5 h-5" />, label: isAdmin ? "Usuarios" : "Horario" },
+    { path: isAdmin ? "/usuarios" : "/horario", icon: <User className="w-5 h-5" />, label: isAdmin ? "Usuarios" : "Horario" },
     { path: "/perfil", icon: <User className="w-5 h-5" />, label: isAdmin ? "Admin" : "Perfil" },
   ];
 

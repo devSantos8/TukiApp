@@ -21,7 +21,6 @@ import { cn } from "@/lib/utils";
 import { useSettings, type ShiftData } from "@/app/contexts/SettingsContext";
 import { ThemeSwitcher } from "@/app/components/ThemeSwitcher";
 import Link from "next/link";
-import { AdminUsersView } from "@/app/components/admin/AdminUsersView";
 
 const MESES_ES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 const DIES_ES = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
@@ -238,10 +237,6 @@ export default function Horario() {
     () => { const d = new Date(currentDate); d.setDate(d.getDate() + 7); setCurrentDate(d); },
     () => { const d = new Date(currentDate); d.setDate(d.getDate() - 7); setCurrentDate(d); }
   );
-
-  if (isAdmin) {
-    return <AdminUsersView userName={userName} />;
-  }
 
   return (
     <motion.div 
