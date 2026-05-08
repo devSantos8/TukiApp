@@ -21,7 +21,7 @@ export function GET() {
       const title = payload.notification?.title || "Tuki";
       const options = {
         body: payload.notification?.body || "Tienes una nueva alerta",
-        icon: "/tuki.png",
+        icon: "/icon",
       };
       self.registration.showNotification(title, options);
     });

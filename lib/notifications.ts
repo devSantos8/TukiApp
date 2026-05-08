@@ -84,5 +84,5 @@ export const showLocalNotification = async (title: string, body: string) => {
     throw new Error("Debes conceder permiso para mostrar notificaciones");
   }
 
-  new Notification(title, { body, icon: "/tuki.png" });
+  new Notification(title, { body, icon: "/icon" });
 };

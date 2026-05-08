@@ -10,18 +10,7 @@ import {
 import { auth } from "./firebase";
 import { createUserProfile, getUserProfile } from "./firestore";
 
-const AUTH_EMAIL_DOMAIN = "tuki.local";
-
-const toAuthEmail = (username: string) => {
-  const safeUsername = username
-    .trim()
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9._-]/g, ".")
-    .replace(/^\.+|\.+$/g, "") || "usuario";
-  return `${safeUsername}@${AUTH_EMAIL_DOMAIN}`;
-};
+const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
 // Error handling
 export class AuthError extends Error {
@@ -52,7 +41,7 @@ const getAuthErrorMessage = (code: string): string => {
 
 // ===== AUTHENTICATION OPERATIONS =====
 export const registerUser = async (
-  username: string,
+  email: string,
   password: string,
   name: string,
   role: string = "Cajera",
@@ -64,14 +53,14 @@ export const registerUser = async (
     // Create user
     const userCredential = await createUserWithEmailAndPassword(
       auth,
-      toAuthEmail(username),
+      normalizeEmail(email),
       password,
     );
 
     // Create user profile in Firestore
     await createUserProfile(userCredential.user.uid, {
       name,
-      email: toAuthEmail(username),
+      email: normalizeEmail(email),
       role,
       hourlyRate: 5000,
       theme: "blanco",
@@ -98,7 +87,7 @@ export const loginUser = async (username: string, password: string) => {
 
     const userCredential = await signInWithEmailAndPassword(
       auth,
-      toAuthEmail(username),
+      normalizeEmail(username),
       password,
     );
 
