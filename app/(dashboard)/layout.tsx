@@ -3,7 +3,7 @@
 import React, { useEffect } from "react";
 import { Sidebar } from "@/app/components/sidebar";
 import { SettingsProvider, useSettings } from "@/app/contexts/SettingsContext";
-import { Home, Briefcase, LogOut, User } from "lucide-react";
+import { Home, Briefcase, LogOut, User, Users, CalendarDays } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -49,7 +49,7 @@ function FloatingMobileNav() {
   
   const navItems = [
     { path: "/dashboard", icon: isAdmin ? <Briefcase className="w-5 h-5" /> : <Home className="w-5 h-5" />, label: isAdmin ? "Panel" : "Inicio" },
-    { path: isAdmin ? "/usuarios" : "/horario", icon: <User className="w-5 h-5" />, label: isAdmin ? "Usuarios" : "Horario" },
+    { path: isAdmin ? "/usuarios" : "/horario", icon: isAdmin ? <Users className="w-5 h-5" /> : <CalendarDays className="w-5 h-5" />, label: isAdmin ? "Usuarios" : "Horario" },
     { path: "/perfil", icon: <User className="w-5 h-5" />, label: isAdmin ? "Admin" : "Perfil" },
   ];
 
