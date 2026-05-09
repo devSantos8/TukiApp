@@ -116,6 +116,7 @@ export default function Horario() {
   const [stagedShifts, setStagedShifts] = useState<{ id: string; dates: string[]; role: string; startTime: string; endTime: string; color: string }[]>([]);
   const [showBatchSuccess, setShowBatchSuccess] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [isDeleteSuccess, setIsDeleteSuccess] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const exportRef = useRef<HTMLDivElement>(null);
 
@@ -131,7 +132,7 @@ export default function Horario() {
         pixelRatio: 2,
       });
       const link = document.createElement('a');
-      link.download = `Shiftly-${MESES_ES[currentDate.getMonth()]}-${currentDate.getFullYear()}.png`;
+      link.download = `${MESES_ES[currentDate.getMonth()]} - ${currentDate.getFullYear()} desglose.png`;
       link.href = dataUrl;
       link.click();
     } catch (err) {
@@ -204,13 +205,21 @@ export default function Horario() {
     setIsModalOpen(false);
   };
 
-  const handleDeleteShift = () => {
+  const handleDeleteShift = async () => {
     if (!selectedDate) return;
     const dateStr = formatDateKey(selectedDate);
-    deleteShift(dateStr);
-    setShowDeleteConfirm(false);
-    setIsNavHidden(false);
-    setIsModalOpen(false);
+    try {
+      await deleteShift(dateStr);
+      setIsDeleteSuccess(true);
+      setTimeout(() => {
+        setIsDeleteSuccess(false);
+        setShowDeleteConfirm(false);
+        setIsNavHidden(false);
+        setIsModalOpen(false);
+      }, 1500);
+    } catch (error) {
+      console.error("Error deleting shift:", error);
+    }
   };
 
   const toggleColumn = (colIdx: number) => {
@@ -608,117 +617,148 @@ export default function Horario() {
                 </div>
                 <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow-sm"><Briefcase className="w-5 h-5 text-indigo-500" /></div>
               </div>
-
-              <form onSubmit={(e) => { e.preventDefault(); handleSaveShift(e); setIsNavHidden(false); }} className="flex-1 overflow-y-auto px-6 space-y-6 pb-12">
-                <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-border/40 space-y-4">
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Etiqueta</label>
-                    <input type="text" value={shiftLabel} onChange={(e) => setShiftLabel(e.target.value)} className="w-full bg-muted/20 border-none rounded-2xl px-5 py-4 text-sm font-black outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all" />
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Entrada</label>
-                      <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className="w-full bg-muted/20 border-none rounded-2xl px-4 py-4 text-sm font-black outline-none" />
-                    </div>
-                    <div className="space-y-1.5">
-                      <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Salida</label>
-                      <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className="w-full bg-muted/20 border-none rounded-2xl px-4 py-4 text-sm font-black outline-none" />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-border/40 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Cierre de Caja</label>
-                    <button type="button" onClick={() => setShowDetailedRegister(!showDetailedRegister)} className="text-[10px] font-black uppercase text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">{showDetailedRegister ? "Simple" : "Detallar"}</button>
-                  </div>
-                  {!showDetailedRegister ? (
-                    <input type="number" placeholder="Total recaudado..." value={registerTotal} onChange={(e) => setRegisterTotal(e.target.value)} className="w-full bg-muted/20 border-none rounded-2xl px-5 py-4 text-sm font-black outline-none" />
-                  ) : (
-                    <div className="grid grid-cols-2 gap-3">
-                      {Object.keys(cashDetails).map(k => (
-                        <div key={k} className="bg-muted/10 rounded-xl p-3 flex items-center justify-between">
-                          <span className="text-[9px] font-black opacity-30 uppercase">{k.replace('c','').replace('b','$')}</span>
-                          <input type="number" value={(cashDetails as any)[k] || ""} onChange={e => setCashDetails(prev => ({...prev, [k]: parseInt(e.target.value) || 0}))} className="w-14 bg-transparent text-right text-xs font-black outline-none" />
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-border/40 flex items-center justify-between">
-                  <div>
-                    <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Turno Extra</label>
-                    <p className="text-[10px] font-bold text-muted-foreground/60 ml-1">¿Este turno es adicional?</p>
-                  </div>
-                  <button 
-                    type="button" 
-                    onClick={() => setIsExtra(!isExtra)}
-                    className={cn(
-                      "w-14 h-8 rounded-full transition-all relative p-1",
-                      isExtra ? "bg-indigo-600" : "bg-muted"
-                    )}
+              <AnimatePresence mode="wait">
+                {isDeleteSuccess ? (
+                  <motion.div 
+                    key="success"
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="flex-1 flex flex-col items-center justify-center p-12 space-y-4"
                   >
+                    <div className="w-20 h-20 bg-red-500 text-white rounded-full flex items-center justify-center shadow-lg shadow-red-200">
+                      <Trash2 className="w-10 h-10" />
+                    </div>
+                    <h3 className="text-2xl font-black" style={premiumFontStyle}>Turno Borrado</h3>
+                    <p className="text-muted-foreground text-sm font-bold">El registro ha sido eliminado.</p>
+                  </motion.div>
+                ) : (
+                  <form onSubmit={(e) => { e.preventDefault(); handleSaveShift(e); setIsNavHidden(false); }} className="flex-1 overflow-y-auto px-6 space-y-6 pb-12">
                     <motion.div 
-                      animate={{ x: isExtra ? 24 : 0 }}
-                      className="w-6 h-6 rounded-full bg-white shadow-sm"
-                    />
-                  </button>
-                </div>
-
-                <div className="bg-indigo-600 text-white p-6 rounded-[2rem] flex items-center justify-between shadow-lg shadow-indigo-200">
-                  <div>
-                    <p className="text-[10px] font-black uppercase opacity-60 mb-1">Pago por Turno</p>
-                    <p className="text-2xl font-black">${calculateEarnings(startTime, endTime, hourlyRate).toLocaleString('es-CL')}</p>
-                  </div>
-                  <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center"><DollarSign className="w-6 h-6" /></div>
-                </div>
-
-                {/* DELETE CONFIRMATION INLINE */}
-                <AnimatePresence mode="wait">
-                  {showDeleteConfirm ? (
-                    <motion.div
-                      key="confirm"
-                      initial={{ opacity: 0, scale: 0.95, y: 8 }}
-                      animate={{ opacity: 1, scale: 1, y: 0 }}
-                      exit={{ opacity: 0, scale: 0.95, y: 8 }}
-                      className="bg-red-50 border border-red-200 rounded-[2rem] p-5 space-y-4"
+                      animate={{ opacity: showDeleteConfirm ? 0 : 1, y: showDeleteConfirm ? 20 : 0, scale: showDeleteConfirm ? 0.95 : 1 }}
+                      className={cn("space-y-6 transition-all duration-300", showDeleteConfirm && "pointer-events-none")}
                     >
-                      <div className="text-center space-y-1">
-                        <p className="text-sm font-black text-red-600">¿Eliminar este turno?</p>
-                        <p className="text-[10px] font-bold text-red-400">Esta acción no se puede deshacer.</p>
+                      {/* ETIQUETA */}
+                      <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-border/40 space-y-3">
+                        <label className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-1">Tipo de Turno</label>
+                        <div className="flex flex-wrap gap-2">
+                          {["Turno Día", "Turno Tarde", "Turno Noche", "Extra"].map(label => (
+                            <button
+                              key={label}
+                              type="button"
+                              onClick={() => setShiftLabel(label)}
+                              className={cn(
+                                "px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all",
+                                shiftLabel === label ? "bg-indigo-600 text-white shadow-md" : "bg-muted/30 text-muted-foreground hover:bg-muted/50"
+                              )}
+                            >
+                              {label}
+                            </button>
+                          ))}
+                        </div>
+                        <input 
+                          type="text" 
+                          value={shiftLabel} 
+                          onChange={(e) => setShiftLabel(e.target.value)} 
+                          placeholder="Personalizado..."
+                          className="w-full bg-muted/20 border-none rounded-2xl px-5 py-4 text-sm font-black outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all mt-2" 
+                        />
                       </div>
-                      <div className="grid grid-cols-2 gap-3">
-                        <button
-                          type="button"
-                          onClick={() => setShowDeleteConfirm(false)}
-                          className="h-12 rounded-2xl bg-white border border-border/40 text-sm font-black text-foreground active:scale-95 transition-all"
-                        >
-                          Cancelar
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleDeleteShift}
-                          className="h-12 rounded-2xl bg-red-500 text-white text-sm font-black active:scale-95 transition-all shadow-lg shadow-red-200"
-                        >
-                          Sí, borrar
-                        </button>
+
+                      {/* HORARIOS REDISEÑADOS */}
+                      <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-border/40">
+                        <label className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-1 mb-4 block">Rango de Horario</label>
+                        <div className="grid grid-cols-2 gap-px bg-border/20 rounded-2xl overflow-hidden border border-border/10">
+                          <div className="bg-white p-4 flex flex-col items-center gap-1">
+                            <Clock className="w-4 h-4 text-indigo-500 mb-1" />
+                            <span className="text-[8px] font-black uppercase text-muted-foreground">Entrada</span>
+                            <input 
+                              type="time" 
+                              value={startTime} 
+                              onChange={(e) => setStartTime(e.target.value)} 
+                              className="w-full bg-transparent text-center text-xl font-black outline-none" 
+                            />
+                          </div>
+                          <div className="bg-white p-4 flex flex-col items-center gap-1">
+                            <Clock className="w-4 h-4 text-red-400 mb-1" />
+                            <span className="text-[8px] font-black uppercase text-muted-foreground">Salida</span>
+                            <input 
+                              type="time" 
+                              value={endTime} 
+                              onChange={(e) => setEndTime(e.target.value)} 
+                              className="w-full bg-transparent text-center text-xl font-black outline-none" 
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="bg-indigo-600 text-white p-6 rounded-[2rem] flex items-center justify-between shadow-lg shadow-indigo-200">
+                        <div>
+                          <p className="text-[10px] font-black uppercase opacity-60 mb-1">Pago Estimado</p>
+                          <p className="text-3xl font-black tracking-tighter">${calculateEarnings(startTime, endTime, hourlyRate).toLocaleString('es-CL')}</p>
+                        </div>
+                        <div className="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center backdrop-blur-md"><DollarSign className="w-7 h-7" /></div>
                       </div>
                     </motion.div>
-                  ) : (
-                    <motion.div
-                      key="actions"
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 8 }}
-                      className="grid grid-cols-2 gap-4 pt-2"
-                    >
-                      <button type="button" onClick={() => setShowDeleteConfirm(true)} className="h-16 rounded-2xl bg-red-50 text-red-500 font-black text-sm active:scale-95 transition-all flex items-center justify-center gap-2"><Trash2 className="w-5 h-5" /> Borrar</button>
-                      <button type="submit" className="h-16 rounded-2xl bg-indigo-600 text-white font-black text-sm active:scale-95 transition-all shadow-xl shadow-indigo-200">Guardar</button>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </form>
+
+                    {/* BOTONES DE ACCIÓN / CONFIRMACIÓN */}
+                    <div className="relative h-20 mt-4">
+                      <AnimatePresence mode="wait">
+                        {showDeleteConfirm ? (
+                          <motion.div
+                            key="confirm"
+                            initial={{ opacity: 0, scale: 0.95, y: 10 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.95, y: 10 }}
+                            className="absolute inset-0 flex flex-col gap-3"
+                          >
+                            <div className="flex-1 bg-red-50 border border-red-200 rounded-[2rem] px-6 flex items-center justify-between">
+                              <p className="text-xs font-black text-red-600 uppercase tracking-widest">¿Confirmar borrado?</p>
+                              <div className="flex gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => setShowDeleteConfirm(false)}
+                                  className="px-4 py-2 rounded-xl bg-white border border-red-200 text-[10px] font-black text-red-400 uppercase"
+                                >
+                                  No
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={handleDeleteShift}
+                                  className="px-6 py-2 rounded-xl bg-red-500 text-white text-[10px] font-black uppercase shadow-lg shadow-red-200"
+                                >
+                                  Sí, borrar
+                                </button>
+                              </div>
+                            </div>
+                          </motion.div>
+                        ) : (
+                          <motion.div
+                            key="actions"
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: 10 }}
+                            className="absolute inset-0 grid grid-cols-5 gap-3"
+                          >
+                            <button 
+                              type="button" 
+                              onClick={() => setShowDeleteConfirm(true)} 
+                              className="col-span-2 rounded-2xl bg-red-50 text-red-500 font-black text-xs active:scale-95 transition-all flex items-center justify-center gap-2 border border-red-100"
+                            >
+                              <Trash2 className="w-5 h-5" /> Borrar
+                            </button>
+                            <button 
+                              type="submit" 
+                              className="col-span-3 rounded-2xl bg-indigo-600 text-white font-black text-sm active:scale-95 transition-all shadow-xl shadow-indigo-200"
+                            >
+                              Guardar Cambios
+                            </button>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  </form>
+                )}
+              </AnimatePresence>
             </motion.div>
           </motion.div>
         )}
@@ -849,7 +889,7 @@ export default function Horario() {
           <div className="relative z-10 space-y-8">
             <div className="flex justify-between items-start border-b-2 border-black/10 pb-6">
               <div>
-                <h2 className="text-[10px] font-black uppercase tracking-[0.3em] text-red-600 mb-1">Shiftly Summary</h2>
+                <h2 className="text-[10px] font-black uppercase tracking-[0.3em] text-red-600 mb-1">Registro de Turnos</h2>
                 <h1 className="text-4xl font-black tracking-tighter text-black">
                   {MESES_ES[currentDate.getMonth()]}
                 </h1>
@@ -857,7 +897,7 @@ export default function Horario() {
               </div>
               <div className="text-right">
                 <div className="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center text-white font-black text-xs mb-2 mx-auto">Tuki</div>
-                <p className="text-[8px] font-bold uppercase tracking-tighter text-black/30">Verified Record</p>
+                <p className="text-[8px] font-bold uppercase tracking-tighter text-black/30">Premium Record</p>
               </div>
             </div>
 
@@ -869,7 +909,7 @@ export default function Horario() {
             </div>
 
             <div className="space-y-4">
-              <p className="text-[9px] font-black uppercase tracking-[0.2em] text-black/60 border-b border-black/5 pb-2">Desglose de Turnos</p>
+              <p className="text-[9px] font-black uppercase tracking-[0.2em] text-black/60 border-b border-black/5 pb-2">Desglose Mensual</p>
               <div className="space-y-3">
                 {getVisibleShiftsList()
                   .sort((a,b) => a.dateStr.localeCompare(b.dateStr))
@@ -878,7 +918,10 @@ export default function Horario() {
                     return (
                       <div key={idx} className="flex items-center justify-between py-1">
                         <div className="flex items-center gap-3">
-                          <span className="text-xs font-black text-black/80 w-6">{d.getDate()}</span>
+                          <div className="flex flex-col items-center">
+                            <span className="text-[7px] font-black text-black/30 uppercase">{DIES_CORTOS[d.getDay()]}</span>
+                            <span className="text-xs font-black text-black/80">{d.getDate()}</span>
+                          </div>
                           <div>
                             <p className="text-[11px] font-black text-black">{s.role}</p>
                             <p className="text-[8px] font-bold text-black/40 uppercase">{s.startTime} - {s.endTime}</p>
