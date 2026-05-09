@@ -15,8 +15,11 @@ import {
   List,
   CheckCircle2,
   X,
-  CalendarCheck
+  CalendarCheck,
+  Download,
+  Share2
 } from "lucide-react";
+import { toPng } from "html-to-image";
 import { cn } from "@/lib/utils";
 import { useSettings, type ShiftData } from "@/app/contexts/SettingsContext";
 import { ThemeSwitcher } from "@/app/components/ThemeSwitcher";
@@ -113,6 +116,30 @@ export default function Horario() {
   const [stagedShifts, setStagedShifts] = useState<{ id: string; dates: string[]; role: string; startTime: string; endTime: string; color: string }[]>([]);
   const [showBatchSuccess, setShowBatchSuccess] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const exportRef = useRef<HTMLDivElement>(null);
+
+  const handleExportImage = async () => {
+    if (!exportRef.current) return;
+    setIsExporting(true);
+    try {
+      // Small delay to ensure styles are ready if needed
+      await new Promise(r => setTimeout(r, 100));
+      const dataUrl = await toPng(exportRef.current, {
+        cacheBust: true,
+        backgroundColor: '#fff',
+        pixelRatio: 2,
+      });
+      const link = document.createElement('a');
+      link.download = `Shiftly-${MESES_ES[currentDate.getMonth()]}-${currentDate.getFullYear()}.png`;
+      link.href = dataUrl;
+      link.click();
+    } catch (err) {
+      console.error("Error exporting image:", err);
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   const weekDays = useMemo(() => {
     const start = new Date(currentDate);
@@ -279,6 +306,20 @@ export default function Horario() {
             <div className="flex items-center gap-2">
               <ThemeSwitcher />
               <button
+                onClick={handleExportImage}
+                disabled={isExporting}
+                className="w-10 h-10 flex items-center justify-center bg-card border border-border/40 rounded-2xl shadow-sm active:scale-95 transition-all disabled:opacity-50"
+                title="Exportar Imagen"
+              >
+                {isExporting ? (
+                  <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1, ease: "linear" }}>
+                    <Share2 className="w-4 h-4 text-muted-foreground" />
+                  </motion.div>
+                ) : (
+                  <Download className="w-4 h-4 text-foreground" />
+                )}
+              </button>
+              <button
                 onClick={() => { setBatchStep(1); setIsBatchModalOpen(true); }}
                 className="h-10 px-4 flex items-center justify-center gap-2 bg-foreground text-background rounded-2xl shadow-lg active:scale-95 transition-all"
               >
@@ -430,15 +471,24 @@ export default function Horario() {
                   const shift = shiftsData[dateStr];
                   const isToday = date.toDateString() === new Date().toDateString();
                   const isOtherMonth = date.getMonth() !== currentDate.getMonth();
+                  
+                  // Color for the circle if there's a shift
+                  const shiftColorClass = shift ? PRESET_COLORS.find(c => c.var === (shift.color || 'indigo'))?.class : '';
+
                   return (
                     <button key={i} onClick={() => openModal(date)} className={cn("aspect-square p-1 lg:p-3 flex flex-col items-center lg:items-start bg-card hover:bg-muted/10 transition-colors min-h-[60px] lg:min-h-[120px]", isOtherMonth && "opacity-20 pointer-events-none")}>
-                      <span className={cn("text-[10px] lg:text-sm font-black w-6 h-6 lg:w-8 lg:h-8 flex items-center justify-center rounded-full", isToday ? "bg-indigo-600 text-white" : "text-foreground")}>{date.getDate()}</span>
+                      <span className={cn(
+                        "text-[10px] lg:text-sm font-black w-7 h-7 lg:w-8 lg:h-8 flex items-center justify-center rounded-full transition-all", 
+                        isToday ? "ring-2 ring-indigo-500 ring-offset-2" : "",
+                        shift ? shiftColorClass : "text-foreground"
+                      )}>
+                        {date.getDate()}
+                      </span>
                       {shift && (
                         <div className="mt-auto w-full">
                           <div className={cn("hidden lg:block p-1.5 rounded-lg border text-[9px] font-black truncate", getColorClass(shift.color || 'indigo'))}>
                             {shift.startTime} - {shift.role}
                           </div>
-                          <div className={cn("lg:hidden mt-1 w-1.5 h-1.5 rounded-full mx-auto", PRESET_COLORS.find(c => c.var === (shift.color || 'indigo'))?.class)} />
                         </div>
                       )}
                     </button>
@@ -781,6 +831,82 @@ export default function Horario() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* HIDDEN EXPORT CANVAS - JAPANESE MINIMALIST STYLE */}
+      <div className="fixed left-[-9999px] top-0 pointer-events-none">
+        <div 
+          ref={exportRef}
+          className="w-[400px] bg-[#faf9f6] p-10 font-serif relative overflow-hidden"
+          style={{ 
+            backgroundImage: 'radial-gradient(#d1d1d1 0.5px, transparent 0.5px)', 
+            backgroundSize: '20px 20px',
+            fontFamily: 'var(--font-noto-serif), serif'
+          }}
+        >
+          {/* Decorative Corner */}
+          <div className="absolute top-0 right-0 w-24 h-24 border-t-4 border-r-4 border-red-600/20 m-4" />
+          
+          <div className="relative z-10 space-y-8">
+            <div className="flex justify-between items-start border-b-2 border-black/10 pb-6">
+              <div>
+                <h2 className="text-[10px] font-black uppercase tracking-[0.3em] text-red-600 mb-1">Shiftly Summary</h2>
+                <h1 className="text-4xl font-black tracking-tighter text-black">
+                  {MESES_ES[currentDate.getMonth()]}
+                </h1>
+                <p className="text-xs text-black/40 mt-1 uppercase tracking-widest">{currentDate.getFullYear()}</p>
+              </div>
+              <div className="text-right">
+                <div className="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center text-white font-black text-xs mb-2 mx-auto">Tuki</div>
+                <p className="text-[8px] font-bold uppercase tracking-tighter text-black/30">Verified Record</p>
+              </div>
+            </div>
+
+            <div className="bg-white/50 backdrop-blur-sm border border-black/5 p-6 rounded-2xl">
+              <p className="text-[9px] font-black uppercase tracking-widest text-black/40 mb-2">Monto Total Acumulado</p>
+              <p className="text-5xl font-black text-black tracking-tighter">
+                ${getVisibleShiftsList().reduce((acc, s) => acc + s.earnings, 0).toLocaleString('es-CL')}
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              <p className="text-[9px] font-black uppercase tracking-[0.2em] text-black/60 border-b border-black/5 pb-2">Desglose de Turnos</p>
+              <div className="space-y-3">
+                {getVisibleShiftsList()
+                  .sort((a,b) => a.dateStr.localeCompare(b.dateStr))
+                  .map((s, idx) => {
+                    const d = new Date(s.dateStr + 'T00:00:00');
+                    return (
+                      <div key={idx} className="flex items-center justify-between py-1">
+                        <div className="flex items-center gap-3">
+                          <span className="text-xs font-black text-black/80 w-6">{d.getDate()}</span>
+                          <div>
+                            <p className="text-[11px] font-black text-black">{s.role}</p>
+                            <p className="text-[8px] font-bold text-black/40 uppercase">{s.startTime} - {s.endTime}</p>
+                          </div>
+                        </div>
+                        <p className="text-xs font-black text-black">${s.earnings.toLocaleString('es-CL')}</p>
+                      </div>
+                    );
+                  })
+                }
+              </div>
+            </div>
+
+            <div className="pt-10 border-t border-black/10 flex justify-between items-center">
+              <div>
+                <p className="text-[9px] font-bold text-black/40 uppercase">Usuario</p>
+                <p className="text-xs font-black text-black">{userName}</p>
+              </div>
+              <div className="w-16 h-16 border-2 border-red-600/30 rounded-full flex items-center justify-center relative opacity-40">
+                <span className="text-[8px] font-black text-red-600 uppercase -rotate-12">Original</span>
+              </div>
+            </div>
+          </div>
+          
+          {/* Subtle sumi-e style circles */}
+          <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-black/5 rounded-full blur-3xl pointer-events-none" />
+        </div>
+      </div>
     </motion.div>
   );
 }
