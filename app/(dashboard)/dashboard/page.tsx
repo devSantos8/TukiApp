@@ -20,7 +20,7 @@ import {
   AlertCircle
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ThemeSwitcher } from "@/app/components/ThemeSwitcher";
+
 import { useSettings, type ShiftData } from "@/app/contexts/SettingsContext";
 import { AdminDashboardView } from "@/app/components/admin/AdminDashboardView";
 
@@ -188,11 +188,17 @@ const ShiftCard = ({ shift, index }: { shift: UpcomingShift; index: number }) =>
 );
 
 export default function Dashboard() {
-  const { shiftsData, userName, userRole } = useSettings();
+  const { shiftsData, userName, userRole, setIsNavHidden, hourlyRate } = useSettings();
   const isAdmin = userRole?.toLowerCase().includes("admin");
   const [activeStat, setActiveStat] = useState<StatType | null>(null);
 
-  const { stats, upcomingShifts, recentActivity, greeting, monthHours, monthEarnings, lastMonthEarnings } = React.useMemo(() => {
+  // Hide mobile nav when any stat modal is open
+  React.useEffect(() => {
+    setIsNavHidden(activeStat !== null);
+    return () => setIsNavHidden(false); // Cleanup on unmount just in case
+  }, [activeStat, setIsNavHidden]);
+
+  const { stats, upcomingShifts, recentActivity, greeting, monthHours, monthEarnings, lastMonthEarnings, topShifts, longestShift, averageHours } = React.useMemo(() => {
     const today = new Date();
     const todayStr = today.toISOString().split('T')[0];
     const currentMonthPrefix = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
@@ -207,6 +213,7 @@ export default function Dashboard() {
     const allShifts: ShiftData[] = Object.values(shiftsData).sort((a, b) => a.dateStr.localeCompare(b.dateStr));
     let monthEarnings = 0, lastMonthEarnings = 0, monthHours = 0;
     const upcoming: UpcomingShift[] = [];
+    const currentMonthShifts: (ShiftData & { durationHours: number })[] = [];
 
     const pastShifts = allShifts.filter(s => s.dateStr < todayStr).reverse().slice(0, 3);
     const recentActivityList: RecentActivityItem[] = pastShifts.map((s, i) => {
@@ -222,6 +229,7 @@ export default function Dashboard() {
         let diff = (eh + em / 60) - (sh + sm / 60);
         if (diff < 0) diff += 24;
         monthHours += diff;
+        currentMonthShifts.push({ ...shift, durationHours: diff });
       }
       if (shift.dateStr.startsWith(lastMonthPrefix)) lastMonthEarnings += shift.earnings;
       if (shift.dateStr >= todayStr && upcoming.length < 10) {
@@ -248,7 +256,22 @@ export default function Dashboard() {
       recentActivityList.push({ id: 99, text: "Bienvenido a Tuki, comienza a registrar tus turnos.", time: "Ahora" });
     }
 
-    return { stats: statsData, upcomingShifts: upcoming, recentActivity: recentActivityList, greeting, monthHours, monthEarnings, lastMonthEarnings };
+    const topShifts = [...currentMonthShifts].sort((a, b) => b.earnings - a.earnings).slice(0, 3);
+    const longestShift = currentMonthShifts.length > 0 ? [...currentMonthShifts].sort((a, b) => b.durationHours - a.durationHours)[0] : null;
+    const averageHours = currentMonthShifts.length > 0 ? monthHours / currentMonthShifts.length : 0;
+
+    return { 
+      stats: statsData, 
+      upcomingShifts: upcoming, 
+      recentActivity: recentActivityList, 
+      greeting, 
+      monthHours, 
+      monthEarnings, 
+      lastMonthEarnings,
+      topShifts,
+      longestShift,
+      averageHours
+    };
   }, [shiftsData]);
 
   if (isAdmin) {
@@ -297,12 +320,9 @@ export default function Dashboard() {
 
             <div className="flex-1 relative z-10">
               <h2 className="text-xs sm:text-sm font-medium text-muted-foreground mb-2.5">{greeting},</h2>
-              <h1 className="text-4xl min-[390px]:text-5xl sm:text-6xl lg:text-7xl tracking-tight text-foreground mb-3 leading-[1.1]" style={premiumFontStyle}>{userName}!</h1>
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tighter text-foreground mb-3 leading-none" style={premiumFontStyle}>{userName}!</h1>
               <div className="flex items-center gap-3 flex-wrap">
                 <p className="text-[11px] sm:text-xs font-bold text-primary bg-primary/15 w-fit px-3.5 py-1.5 rounded-full uppercase tracking-wider">{userRole}</p>
-                <div className="md:hidden">
-                  <ThemeSwitcher />
-                </div>
               </div>
             </div>
 
@@ -322,9 +342,6 @@ export default function Dashboard() {
             </Link>
 
             <div className="hidden md:flex items-center gap-3 sm:gap-4 relative z-10">
-              <div className="hidden md:block">
-                <ThemeSwitcher />
-              </div>
               <Link href="/perfil" className="h-11 w-11 sm:h-12 sm:w-12 lg:h-14 lg:w-14 rounded-full bg-gradient-to-tr from-primary to-secondary p-0.5 cursor-pointer hover:scale-105 transition-transform block shrink-0">
                 <div className="w-full h-full rounded-full bg-card flex items-center justify-center overflow-hidden">
                   <span className="text-lg sm:text-xl lg:text-2xl font-bold text-foreground" style={premiumFontStyle}>{userName.charAt(0).toUpperCase()}</span>
@@ -401,21 +418,84 @@ export default function Dashboard() {
       </ImmersiveModal>
 
       <ImmersiveModal isOpen={activeStat === 'progress'} onClose={() => setActiveStat(null)} title="Meta Mensual" subtitle="Progreso de Horas" icon={<Target className="w-5 h-5 text-purple-500" />}>
-        <div className="space-y-10 py-4">
+        <div className="space-y-6 py-2">
           <div className="flex flex-col items-center">
             <ProgressRing progress={Math.min((monthHours / 160) * 100, 100)} color="text-purple-500" size={32} />
-            <div className="text-center mt-8"><h3 className="text-5xl font-black tracking-tighter" style={premiumFontStyle}>{Math.round(monthHours)} <span className="text-xl text-muted-foreground font-medium">/ 160h</span></h3><p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mt-2">Acumuladas en {MESES_ES[new Date().getMonth()]}</p></div>
+            <div className="text-center mt-6">
+              <h3 className="text-5xl font-black tracking-tighter" style={premiumFontStyle}>
+                {Math.round(monthHours)} <span className="text-xl text-muted-foreground font-medium">/ 160h</span>
+              </h3>
+              <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mt-2">Acumuladas en {MESES_ES[new Date().getMonth()]}</p>
+            </div>
+            {monthHours < 160 && (
+              <div className="mt-4 text-xs font-bold text-purple-500 bg-purple-500/10 px-4 py-2 rounded-full uppercase tracking-wide">
+                Faltan {Math.round(160 - monthHours)}h para la meta
+              </div>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 gap-4 mt-8">
+            <div className="bg-card border border-border/40 rounded-[2rem] p-6 text-center">
+              <p className="text-[9px] font-black uppercase text-muted-foreground/60 mb-1">Promedio Diario</p>
+              <p className="text-2xl font-black">{averageHours.toFixed(1)}h</p>
+            </div>
+            <div className="bg-card border border-border/40 rounded-[2rem] p-6 text-center">
+              <p className="text-[9px] font-black uppercase text-muted-foreground/60 mb-1">Turno más largo</p>
+              <p className="text-2xl font-black">{longestShift ? `${Math.round(longestShift.durationHours)}h` : "0h"}</p>
+            </div>
           </div>
         </div>
       </ImmersiveModal>
 
       <ImmersiveModal isOpen={activeStat === 'earnings'} onClose={() => setActiveStat(null)} title="Ganancias" subtitle="Reporte Mensual" icon={<DollarSign className="w-5 h-5 text-green-500" />}>
-        <div className="space-y-8">
-          <div className="bg-gradient-to-br from-green-500 to-emerald-600 p-10 rounded-[3rem] text-white shadow-2xl shadow-green-500/20 relative overflow-hidden">
+        <div className="space-y-6">
+          <div className="bg-gradient-to-br from-green-500 to-emerald-600 p-8 sm:p-10 rounded-[3rem] text-white shadow-2xl shadow-green-500/20 relative overflow-hidden">
             <p className="text-[10px] font-black uppercase tracking-[0.2em] opacity-60 mb-2">Total Recaudado</p>
-            <h3 className="text-6xl font-black tracking-tighter" style={premiumFontStyle}>${monthEarnings.toLocaleString('es-CL')}</h3>
-            <div className="flex items-center gap-2 mt-6 bg-white/20 w-fit px-4 py-2 rounded-2xl backdrop-blur-md border border-white/10"><TrendingUp className="w-4 h-4" /><span className="text-xs font-black">{(monthEarnings > lastMonthEarnings ? "+" : "")}{lastMonthEarnings > 0 ? Math.round(((monthEarnings - lastMonthEarnings) / lastMonthEarnings) * 100) : 0}% vs mes anterior</span></div>
+            <h3 className="text-5xl sm:text-6xl font-black tracking-tighter" style={premiumFontStyle}>${monthEarnings.toLocaleString('es-CL')}</h3>
+            <div className="flex flex-wrap items-center gap-2 mt-4 sm:mt-6 bg-white/20 w-fit px-4 py-2 rounded-2xl backdrop-blur-md border border-white/10">
+              <TrendingUp className="w-4 h-4" />
+              <span className="text-[10px] sm:text-xs font-black">
+                {(monthEarnings > lastMonthEarnings ? "+" : "")}{lastMonthEarnings > 0 ? Math.round(((monthEarnings - lastMonthEarnings) / lastMonthEarnings) * 100) : 0}% vs mes anterior
+              </span>
+            </div>
           </div>
+
+          <div className="bg-card border border-border/40 rounded-[2rem] p-5 sm:p-6 flex items-center justify-between shadow-sm">
+            <div>
+              <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest mb-1">Desglose (Aprox.)</p>
+              <p className="text-sm font-bold">{Math.round(monthHours)} hrs <span className="text-muted-foreground font-medium">×</span> ${hourlyRate.toLocaleString('es-CL')}</p>
+            </div>
+            <div className="w-10 h-10 rounded-full bg-green-500/10 text-green-500 flex items-center justify-center">
+              <DollarSign className="w-5 h-5" />
+            </div>
+          </div>
+
+          {topShifts.length > 0 && (
+            <div className="space-y-3 pt-2">
+              <h4 className="text-xs font-black uppercase tracking-widest text-muted-foreground/60 px-2" style={premiumFontStyle}>Mejores Turnos</h4>
+              <div className="bg-card border border-border/40 rounded-[2rem] divide-y divide-border/40 shadow-sm overflow-hidden">
+                {topShifts.map((shift, idx) => {
+                  const d = new Date(shift.dateStr + "T00:00:00");
+                  return (
+                    <div key={idx} className="flex items-center justify-between p-4 sm:p-5">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center font-black text-xs sm:text-sm">
+                          #{idx + 1}
+                        </div>
+                        <div className="flex flex-col">
+                          <span className="text-sm sm:text-base font-bold text-foreground">{shift.role}</span>
+                          <span className="text-[10px] sm:text-xs font-medium text-muted-foreground uppercase">{DIES_CORTOS[d.getDay()]} {d.getDate()}</span>
+                        </div>
+                      </div>
+                      <span className="text-sm sm:text-base font-black text-green-600 dark:text-green-400">
+                        ${shift.earnings.toLocaleString('es-CL')}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       </ImmersiveModal>
     </>

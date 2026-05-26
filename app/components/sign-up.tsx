@@ -10,6 +10,7 @@ import { ArrowRight, User, Lock, Eye, EyeOff, ArrowLeft, AlertCircle } from "luc
 import { AnimatePresence, motion, useInView, Variants, Transition } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { loginUser } from "@/lib/auth";
+import { useToast } from "@/app/contexts/ToastContext";
 
 // --- CONFETTI LOGIC REMOVED ---
 
@@ -144,6 +145,7 @@ export const AuthComponent = ({ logo, brandName }: AuthComponentProps) => {
   const [modalStatus, setModalStatus] = useState<'closed' | 'loading' | 'error' | 'success'>('closed');
   const [modalErrorMessage, setModalErrorMessage] = useState('');
   const router = useRouter();
+  const { showToast } = useToast();
 
   const isUsernameValid = username.includes("@") && username.length >= 5;
   const isPasswordValid = password.length >= 6;
@@ -159,6 +161,7 @@ export const AuthComponent = ({ logo, brandName }: AuthComponentProps) => {
     try {
       await loginUser(username, password);
       setModalStatus('success');
+      showToast("¡Bienvenido a Tuki!");
     } catch (loginError: unknown) {
       const error = loginError as { message?: string };
       setModalErrorMessage(error?.message || "¡Correo o contraseña inválidos!");

@@ -7,7 +7,8 @@ import {
   Home,
   Users,
   LayoutDashboard,
-  User
+  User,
+  Wallet
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
@@ -31,6 +32,7 @@ export function Sidebar() {
     isAdmin
       ? { path: "/usuarios", icon: <Users className="w-5 h-5" />, label: "Usuarios" }
       : { path: "/horario", icon: <Users className="w-5 h-5" />, label: "Horario" },
+    { path: "/gastos", icon: <Wallet className="w-5 h-5" />, label: "Gastos" },
     { path: "/perfil", icon: <User className="w-5 h-5" />, label: isAdmin ? "Admin" : "Perfil" },
   ];
 

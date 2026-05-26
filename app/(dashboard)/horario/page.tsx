@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useRef } from "react";
+import React, { useState, useMemo, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   ChevronLeft, 
@@ -19,7 +19,8 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSettings, type ShiftData } from "@/app/contexts/SettingsContext";
-import { ThemeSwitcher } from "@/app/components/ThemeSwitcher";
+import { useToast } from "@/app/contexts/ToastContext";
+
 import Link from "next/link";
 
 const MESES_ES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
@@ -81,13 +82,16 @@ function useSwipeGesture(ref: React.RefObject<HTMLElement | null>, onLeft: () =>
 }
 
 export default function Horario() {
-  const { shiftsData, setShiftsData, hourlyRate, userName, userRole } = useSettings();
+  const { shiftsData, setShiftsData, hourlyRate, userName, userRole, setIsNavHidden } = useSettings();
+  const { showToast } = useToast();
+
   const isAdmin = userRole?.toLowerCase().includes("admin");
   const [currentDate, setCurrentDate] = useState(new Date());
-  const [viewMode, setViewMode] = useState<"semana" | "mes">("semana");
+  const [viewMode, setViewMode] = useState<"semana" | "mes">("mes");
   
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+
   const [shiftLabel, setShiftLabel] = useState("Turno Día");
   const [startTime, setStartTime] = useState("09:00");
   const [endTime, setEndTime] = useState("18:00");
@@ -97,6 +101,13 @@ export default function Horario() {
   const [cashDetails, setCashDetails] = useState({ b20: 0, b10: 0, b5: 0, b2: 0, b1: 0, c500: 0, c100: 0, c50: 0, c10: 0 });
 
   const [isBatchModalOpen, setIsBatchModalOpen] = useState(false);
+  
+  // Hide mobile nav when any modal is open
+  useEffect(() => {
+    setIsNavHidden(isModalOpen || isBatchModalOpen);
+    return () => setIsNavHidden(false); // Cleanup on unmount just in case
+  }, [isModalOpen, isBatchModalOpen, setIsNavHidden]);
+
   const [batchStep, setBatchStep] = useState<1 | 2 | 3>(1);
   const [batchSelectedDates, setBatchSelectedDates] = useState<string[]>([]);
   const [batchRole, setBatchRole] = useState("Turno Tarde");
@@ -164,6 +175,7 @@ export default function Horario() {
       registerTotal: registerTotal ? parseInt(registerTotal) : undefined
     };
     setShiftsData(prev => ({ ...prev, [dateStr]: newShift }));
+    showToast("Turno guardado");
     setIsModalOpen(false);
   };
 
@@ -175,6 +187,7 @@ export default function Horario() {
       delete copy[dateStr];
       return copy;
     });
+    showToast("Turno eliminado");
     setIsModalOpen(false);
   };
 
@@ -210,6 +223,7 @@ export default function Horario() {
       });
     });
     setShiftsData(newData);
+    showToast(`${stagedShifts.length} turnos añadidos al mes`);
     setShowBatchSuccess(true);
     setTimeout(() => {
       setShowBatchSuccess(false);
@@ -254,40 +268,25 @@ export default function Horario() {
           animate={{ y: 0, opacity: 1 }}
           className="flex flex-col gap-6"
         >
-          {/* Top Bar: Back Button & Actions */}
-          <div className="flex items-center justify-between lg:mb-2">
-            <div className="flex items-center gap-2">
-              <Link 
-                href="/dashboard"
-                className="w-10 h-10 rounded-full bg-card/80 border border-border/40 flex items-center justify-center shadow-sm active:scale-90 transition-transform lg:hidden"
-              >
-                <ChevronLeft className="w-6 h-6 text-foreground" />
-              </Link>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <ThemeSwitcher />
-              <button
-                onClick={() => { setBatchStep(1); setIsBatchModalOpen(true); }}
-                className="h-10 px-4 flex items-center justify-center gap-2 bg-foreground text-background rounded-2xl shadow-lg active:scale-95 transition-all"
-              >
-                <CalendarCheck className="w-4 h-4" />
-                <span className="text-[10px] font-black uppercase tracking-wider">Planificar</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Hero Section: Month Display */}
-          <div className="text-center lg:text-left">
+          {/* iOS Large Title Header */}
+          <div className="flex flex-row items-center justify-between pt-2 sm:pt-4 pb-2 px-1 gap-2">
             <motion.h1 
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              className="text-4xl sm:text-6xl font-black tracking-tighter text-foreground leading-none" 
+              className="text-3xl min-[390px]:text-4xl sm:text-5xl lg:text-6xl font-black tracking-tighter text-foreground leading-none truncate" 
               style={premiumFontStyle}
             >
               {MESES_ES[currentDate.getMonth()]} 
-              <span className="block sm:inline sm:ml-4 text-indigo-500/20 font-light tracking-normal">{currentDate.getFullYear()}</span>
+              <span className="text-muted-foreground ml-1.5 font-bold tracking-tight text-2xl min-[390px]:text-3xl sm:text-4xl">{currentDate.getFullYear()}</span>
             </motion.h1>
+
+            <button
+              onClick={() => { setBatchStep(1); setIsBatchModalOpen(true); }}
+              className="h-8 sm:h-9 px-3 sm:px-3.5 flex items-center justify-center gap-1.5 bg-foreground text-background rounded-full shadow-sm active:scale-95 transition-all shrink-0"
+            >
+              <CalendarCheck className="w-4 h-4" />
+              <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider hidden min-[390px]:inline">Planificar</span>
+            </button>
           </div>
 
           {/* Toolbar: Navigation & View Toggle */}
@@ -409,7 +408,7 @@ export default function Horario() {
               </div>
             </motion.div>
           ) : (
-            <motion.div key="mes" initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98 }} className="bg-card border border-border/40 rounded-[2.5rem] lg:rounded-3xl overflow-hidden shadow-sm">
+            <motion.div key="mes" initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98 }} className="bg-card border border-border/40 rounded-[2.5rem] lg:rounded-3xl overflow-hidden shadow-sm lg:max-w-5xl lg:mx-auto">
               <div className="grid grid-cols-7 bg-muted/10 border-b border-border/40">
                 {DIES_MES_GRID.map(d => <div key={d} className="py-3 lg:py-5 text-[10px] lg:text-xs font-black text-muted-foreground uppercase text-center">{d}</div>)}
               </div>
@@ -420,12 +419,12 @@ export default function Horario() {
                   const isToday = date.toDateString() === new Date().toDateString();
                   const isOtherMonth = date.getMonth() !== currentDate.getMonth();
                   return (
-                    <button key={i} onClick={() => openModal(date)} className={cn("aspect-square p-1 lg:p-3 flex flex-col items-center lg:items-start bg-card hover:bg-muted/10 transition-colors min-h-[60px] lg:min-h-[120px]", isOtherMonth && "opacity-20 pointer-events-none")}>
-                      <span className={cn("text-[10px] lg:text-sm font-black w-6 h-6 lg:w-8 lg:h-8 flex items-center justify-center rounded-full", isToday ? "bg-indigo-600 text-white" : "text-foreground")}>{date.getDate()}</span>
+                    <button key={i} onClick={() => openModal(date)} className={cn("aspect-square lg:aspect-auto p-1 lg:p-2 flex flex-col items-center lg:items-start bg-card hover:bg-muted/10 transition-colors min-h-[60px] lg:h-24 lg:min-h-0", isOtherMonth && "opacity-20 pointer-events-none")}>
+                      <span className={cn("text-[10px] lg:text-sm font-black w-6 h-6 lg:w-7 lg:h-7 flex items-center justify-center rounded-full lg:mb-1", isToday ? "bg-indigo-600 text-white" : "text-foreground")}>{date.getDate()}</span>
                       {shift && (
                         <div className="mt-auto w-full">
-                          <div className={cn("hidden lg:block p-1.5 rounded-lg border text-[9px] font-black truncate", getColorClass(shift.color || 'indigo'))}>
-                            {shift.startTime} - {shift.role}
+                          <div className={cn("hidden lg:block px-1.5 py-1 rounded-md border text-[9px] font-black truncate leading-tight", getColorClass(shift.color || 'indigo'))}>
+                            {shift.startTime} {shift.role}
                           </div>
                           <div className={cn("lg:hidden mt-1 w-1.5 h-1.5 rounded-full mx-auto", PRESET_COLORS.find(c => c.var === (shift.color || 'indigo'))?.class)} />
                         </div>
@@ -445,12 +444,12 @@ export default function Horario() {
             <div>
               <p className="text-[10px] lg:text-xs font-black uppercase tracking-widest opacity-40 mb-1">Ganancia Estimada</p>
               <h2 className="text-4xl lg:text-5xl font-black tracking-tighter" style={premiumFontStyle}>
-                ${Object.values(shiftsData).reduce((acc, s) => acc + s.earnings, 0).toLocaleString('es-CL')}
+                ${getVisibleShiftsList().reduce((acc, s) => acc + s.earnings, 0).toLocaleString('es-CL')}
               </h2>
             </div>
             <div className="text-right">
               <p className="text-[10px] lg:text-xs font-black uppercase tracking-widest opacity-40 mb-1">Turnos Totales</p>
-              <p className="text-2xl lg:text-3xl font-black">{Object.keys(shiftsData).length}</p>
+              <p className="text-2xl lg:text-3xl font-black">{getVisibleShiftsList().length}</p>
             </div>
           </div>
         </motion.div>
@@ -534,54 +533,35 @@ export default function Horario() {
       <AnimatePresence>
         {isModalOpen && selectedDate && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[200] flex items-end lg:items-center lg:justify-center bg-black/60 backdrop-blur-sm p-0 lg:p-6">
-            <motion.div initial={{ y: "100%", scale: 1 }} animate={{ y: 0, scale: 1 }} exit={{ y: "100%", scale: 1 }} transition={{ type: "spring", damping: 25, stiffness: 200 }} className="w-full h-[92dvh] lg:h-auto lg:max-w-xl bg-[#f8f9fa] rounded-t-[3rem] lg:rounded-[3rem] flex flex-col shadow-2xl">
-              <div className="p-6 flex items-center justify-between">
-                <button onClick={() => setIsModalOpen(false)} className="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow-sm active:scale-90 transition-transform"><ChevronLeft className="w-6 h-6" /></button>
+            <motion.div initial={{ y: "100%", scale: 1 }} animate={{ y: 0, scale: 1 }} exit={{ y: "100%", scale: 1 }} transition={{ type: "spring", damping: 25, stiffness: 200 }} className="w-full max-h-[92dvh] lg:h-auto lg:max-w-xl bg-card rounded-t-[3rem] lg:rounded-[3rem] flex flex-col shadow-2xl border border-border/10">
+              <div className="p-6 flex items-center justify-between border-b border-border/10 bg-muted/20">
+                <button onClick={() => setIsModalOpen(false)} className="w-12 h-12 rounded-full bg-background flex items-center justify-center shadow-sm active:scale-90 transition-transform"><ChevronLeft className="w-6 h-6" /></button>
                 <div className="text-center">
                   <h2 className="text-lg font-black tracking-tight" style={premiumFontStyle}>Configurar Turno</h2>
                   <p className="text-[10px] font-bold text-muted-foreground uppercase">{DIES_ES[selectedDate.getDay()]}, {selectedDate.getDate()} {MESES_ES[selectedDate.getMonth()]}</p>
                 </div>
-                <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow-sm"><Briefcase className="w-5 h-5 text-indigo-500" /></div>
+                <div className="w-12 h-12 rounded-full bg-background flex items-center justify-center shadow-sm"><Briefcase className="w-5 h-5 text-indigo-500" /></div>
               </div>
 
-              <form onSubmit={handleSaveShift} className="flex-1 overflow-y-auto px-6 space-y-6 pb-12">
-                <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-border/40 space-y-4">
+              <form onSubmit={handleSaveShift} className="px-6 space-y-6 pt-6 pb-32 lg:pb-12 bg-card">
+                <div className="bg-background rounded-[2rem] p-6 shadow-sm border border-border/40 space-y-4">
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Etiqueta</label>
-                    <input type="text" value={shiftLabel} onChange={(e) => setShiftLabel(e.target.value)} className="w-full bg-muted/20 border-none rounded-2xl px-5 py-4 text-sm font-black outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all" />
+                    <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Etiqueta (Editable)</label>
+                    <input type="text" value={shiftLabel} onChange={(e) => setShiftLabel(e.target.value)} className="w-full bg-card border border-border/80 shadow-inner rounded-2xl px-5 py-4 text-sm font-black outline-none focus:ring-2 focus:ring-indigo-500 transition-all placeholder:text-muted-foreground/30" placeholder="Ej. Turno Tarde" />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-1.5">
                       <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Entrada</label>
-                      <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className="w-full bg-muted/20 border-none rounded-2xl px-4 py-4 text-sm font-black outline-none" />
+                      <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className="w-full bg-card border border-border/80 shadow-inner rounded-2xl px-4 py-4 text-sm font-black outline-none focus:ring-2 focus:ring-indigo-500 transition-all" />
                     </div>
                     <div className="space-y-1.5">
                       <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Salida</label>
-                      <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className="w-full bg-muted/20 border-none rounded-2xl px-4 py-4 text-sm font-black outline-none" />
+                      <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className="w-full bg-card border border-border/80 shadow-inner rounded-2xl px-4 py-4 text-sm font-black outline-none focus:ring-2 focus:ring-indigo-500 transition-all" />
                     </div>
                   </div>
                 </div>
 
-                <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-border/40 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Cierre de Caja</label>
-                    <button type="button" onClick={() => setShowDetailedRegister(!showDetailedRegister)} className="text-[10px] font-black uppercase text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">{showDetailedRegister ? "Simple" : "Detallar"}</button>
-                  </div>
-                  {!showDetailedRegister ? (
-                    <input type="number" placeholder="Total recaudado..." value={registerTotal} onChange={(e) => setRegisterTotal(e.target.value)} className="w-full bg-muted/20 border-none rounded-2xl px-5 py-4 text-sm font-black outline-none" />
-                  ) : (
-                    <div className="grid grid-cols-2 gap-3">
-                      {Object.keys(cashDetails).map(k => (
-                        <div key={k} className="bg-muted/10 rounded-xl p-3 flex items-center justify-between">
-                          <span className="text-[9px] font-black opacity-30 uppercase">{k.replace('c','').replace('b','$')}</span>
-                          <input type="number" value={(cashDetails as any)[k] || ""} onChange={e => setCashDetails(prev => ({...prev, [k]: parseInt(e.target.value) || 0}))} className="w-14 bg-transparent text-right text-xs font-black outline-none" />
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-border/40 flex items-center justify-between">
+                <div className="bg-background rounded-[2rem] p-6 shadow-sm border border-border/40 flex items-center justify-between">
                   <div>
                     <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Turno Extra</label>
                     <p className="text-[10px] font-bold text-muted-foreground/60 ml-1">¿Este turno es adicional?</p>
@@ -601,7 +581,7 @@ export default function Horario() {
                   </button>
                 </div>
 
-                <div className="bg-indigo-600 text-white p-6 rounded-[2rem] flex items-center justify-between shadow-lg shadow-indigo-200">
+                <div className="bg-indigo-600 text-white p-6 rounded-[2rem] flex items-center justify-between shadow-lg shadow-indigo-200 dark:shadow-none">
                   <div>
                     <p className="text-[10px] font-black uppercase opacity-60 mb-1">Pago por Turno</p>
                     <p className="text-2xl font-black">${calculateEarnings(startTime, endTime, hourlyRate).toLocaleString('es-CL')}</p>
@@ -609,9 +589,9 @@ export default function Horario() {
                   <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center"><DollarSign className="w-6 h-6" /></div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4 pt-2">
-                  <button type="button" onClick={handleDeleteShift} className="h-16 rounded-2xl bg-red-50 text-red-500 font-black text-sm active:scale-95 transition-all flex items-center justify-center gap-2"><Trash2 className="w-5 h-5" /> Borrar</button>
-                  <button type="submit" className="h-16 rounded-2xl bg-indigo-600 text-white font-black text-sm active:scale-95 transition-all shadow-xl shadow-indigo-200">Guardar</button>
+                <div className="grid grid-cols-2 gap-4 pt-4">
+                  <button type="button" onClick={handleDeleteShift} className="h-16 rounded-3xl bg-red-50 text-red-500 font-black text-sm active:scale-95 transition-all flex items-center justify-center gap-2 border border-red-100 hover:bg-red-100"><Trash2 className="w-5 h-5" /> Borrar</button>
+                  <button type="submit" className="h-16 rounded-3xl bg-indigo-600 text-white font-black text-sm active:scale-95 transition-all shadow-xl shadow-indigo-200 dark:shadow-none hover:bg-indigo-700">Guardar</button>
                 </div>
               </form>
             </motion.div>
@@ -679,10 +659,19 @@ export default function Horario() {
                           <p className="text-xs font-bold text-muted-foreground mt-2">Configura estos {batchSelectedDates.length} días seleccionados.</p>
                         </div>
                         <div className="bg-white rounded-[2.5rem] p-6 shadow-sm border border-border/40 space-y-6">
-                          <div className="space-y-1.5"><label className="text-[10px] font-black uppercase text-muted-foreground ml-1">Etiqueta</label><input type="text" value={batchRole} onChange={e => setBatchRole(e.target.value)} className="w-full bg-muted/20 border-none rounded-2xl px-5 py-4 text-sm font-black outline-none" /></div>
+                          <div className="space-y-1.5">
+                            <label className="text-[10px] font-black uppercase text-muted-foreground ml-1">Etiqueta</label>
+                            <input type="text" value={batchRole} onChange={e => setBatchRole(e.target.value)} className="w-full bg-muted/50 border border-border/50 rounded-2xl px-5 py-4 text-sm font-black outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all" />
+                          </div>
                           <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-1.5"><label className="text-[10px] font-black uppercase text-muted-foreground ml-1">Entrada</label><input type="time" value={batchStart} onChange={e => setBatchStart(e.target.value)} className="w-full bg-muted/20 border-none rounded-2xl px-4 py-4 text-sm font-black outline-none" /></div>
-                            <div className="space-y-1.5"><label className="text-[10px] font-black uppercase text-muted-foreground ml-1">Salida</label><input type="time" value={batchEnd} onChange={e => setBatchEnd(e.target.value)} className="w-full bg-muted/20 border-none rounded-2xl px-4 py-4 text-sm font-black outline-none" /></div>
+                            <div className="space-y-1.5">
+                              <label className="text-[10px] font-black uppercase text-muted-foreground ml-1">Entrada</label>
+                              <input type="time" value={batchStart} onChange={e => setBatchStart(e.target.value)} className="w-full bg-muted/50 border border-border/50 rounded-2xl px-4 py-4 text-sm font-black outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all" />
+                            </div>
+                            <div className="space-y-1.5">
+                              <label className="text-[10px] font-black uppercase text-muted-foreground ml-1">Salida</label>
+                              <input type="time" value={batchEnd} onChange={e => setBatchEnd(e.target.value)} className="w-full bg-muted/50 border border-border/50 rounded-2xl px-4 py-4 text-sm font-black outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all" />
+                            </div>
                           </div>
                           <div className="space-y-3 pt-2">
                             <label className="text-[10px] font-black uppercase text-muted-foreground ml-1">Color de Identificación</label>

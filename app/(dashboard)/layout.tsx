@@ -3,7 +3,7 @@
 import React, { useEffect } from "react";
 import { Sidebar } from "@/app/components/sidebar";
 import { SettingsProvider, useSettings } from "@/app/contexts/SettingsContext";
-import { Home, Briefcase, LogOut, User, Users, CalendarDays } from "lucide-react";
+import { Home, Briefcase, LogOut, User, Users, CalendarDays, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -44,44 +44,51 @@ function NavItem({ item, isActive }: { item: { path: string; icon: React.ReactNo
 
 function FloatingMobileNav() {
   const pathname = usePathname();
-  const { userRole } = useSettings();
+  const { userRole, isNavHidden } = useSettings();
   const isAdmin = userRole?.toLowerCase().includes("admin");
   
   const navItems = [
     { path: "/dashboard", icon: isAdmin ? <Briefcase className="w-5 h-5" /> : <Home className="w-5 h-5" />, label: isAdmin ? "Panel" : "Inicio" },
     { path: isAdmin ? "/usuarios" : "/horario", icon: isAdmin ? <Users className="w-5 h-5" /> : <CalendarDays className="w-5 h-5" />, label: isAdmin ? "Usuarios" : "Horario" },
+    { path: "/gastos", icon: <Wallet className="w-5 h-5" />, label: "Gastos" },
     { path: "/perfil", icon: <User className="w-5 h-5" />, label: isAdmin ? "Admin" : "Perfil" },
   ];
 
   return (
-    <div className="fixed bottom-8 left-0 right-0 z-[100] flex justify-center lg:hidden px-6">
-      <motion.nav 
-        initial={{ y: 100, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        className="relative flex items-center gap-1 bg-black/80 dark:bg-white/10 backdrop-blur-3xl p-2 rounded-[2.5rem] border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.3)]"
-      >
-        {navItems.map((item) => {
-          const isActive = pathname === item.path;
-          return (
-            <Link key={item.path} href={item.path} className="relative p-4 rounded-full group outline-none">
-              {isActive && (
-                <motion.div
-                  layoutId="active-pill"
-                  transition={{ type: "spring", duration: 0.6, bounce: 0.2 }}
-                  className="absolute inset-0 bg-white dark:bg-white/20 rounded-full"
-                />
-              )}
-              <div className={cn(
-                "relative z-10 transition-transform duration-300 group-active:scale-90",
-                isActive ? "text-black dark:text-white" : "text-white/40 hover:text-white/70"
-              )}>
-                {item.icon}
-              </div>
-            </Link>
-          );
-        })}
-      </motion.nav>
-    </div>
+    <AnimatePresence>
+      {!isNavHidden && (
+        <motion.div 
+          initial={{ y: 100, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: 100, opacity: 0 }}
+          transition={{ type: "spring", stiffness: 300, damping: 30 }}
+          className="fixed bottom-8 left-0 right-0 z-[100] flex justify-center lg:hidden px-6"
+        >
+          <nav className="relative flex items-center gap-1 bg-black/80 dark:bg-white/10 backdrop-blur-3xl p-2 rounded-[2.5rem] border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.3)]">
+            {navItems.map((item) => {
+              const isActive = pathname === item.path;
+              return (
+                <Link key={item.path} href={item.path} className="relative p-4 rounded-full group outline-none">
+                  {isActive && (
+                    <motion.div
+                      layoutId="active-pill"
+                      transition={{ type: "spring", duration: 0.6, bounce: 0.2 }}
+                      className="absolute inset-0 bg-white dark:bg-white/20 rounded-full"
+                    />
+                  )}
+                  <div className={cn(
+                    "relative z-10 transition-transform duration-300 group-active:scale-90",
+                    isActive ? "text-black dark:text-white" : "text-white/40 hover:text-white/70"
+                  )}>
+                    {item.icon}
+                  </div>
+                </Link>
+              );
+            })}
+          </nav>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 

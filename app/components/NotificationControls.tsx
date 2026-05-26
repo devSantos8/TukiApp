@@ -41,50 +41,37 @@ export function NotificationControls() {
   };
 
   return (
-    <motion.div
-      whileHover={{ y: -5 }}
-      className="lg:col-span-12 bg-card/30 backdrop-blur-2xl border border-border/40 rounded-[2.5rem] p-6 lg:p-10 space-y-6"
-    >
-      <div className="flex items-center gap-4">
-        <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary">
-          <Bell className="w-6 h-6" />
+    <div className="flex items-center justify-between p-5 min-h-[4.5rem]">
+      <div className="flex items-center gap-4 mr-2">
+        <div className="w-10 h-10 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shadow-sm shrink-0">
+          <Bell className="w-5 h-5" />
         </div>
-        <div>
-          <h2 className="text-xl font-black tracking-tight">Notificaciones</h2>
-          <p className="text-sm text-muted-foreground">{message}</p>
+        <div className="flex flex-col">
+          <span className="text-base font-semibold tracking-tight text-foreground">Notificaciones</span>
+          <span className="text-[10px] sm:text-xs text-muted-foreground font-medium mt-0.5 line-clamp-2">
+            {message}
+          </span>
         </div>
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-3">
+      <div className="flex items-center shrink-0">
         <button
           type="button"
           onClick={handleEnable}
-          disabled={status === "loading"}
+          disabled={status === "loading" || status === "enabled"}
           className={cn(
-            "inline-flex items-center justify-center gap-2 rounded-3xl px-5 py-4 font-black transition-all",
+            "flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-all",
             status === "enabled"
-              ? "bg-green-500 text-white"
-              : "bg-foreground text-background",
+              ? "bg-green-500/10 text-green-600 dark:text-green-400"
+              : status === "loading"
+              ? "bg-muted text-muted-foreground"
+              : "bg-primary text-primary-foreground active:scale-95 shadow-sm",
           )}
         >
-          {status === "loading" ? <Smartphone className="w-5 h-5 animate-pulse" /> : <BellRing className="w-5 h-5" />}
-          {status === "enabled" ? "Activadas" : "Activar alertas"}
+          {status === "loading" ? <Smartphone className="w-3.5 h-3.5 animate-pulse" /> : status === "enabled" ? <CheckCircle2 className="w-3.5 h-3.5" /> : <BellRing className="w-3.5 h-3.5" />}
+          <span className="hidden sm:inline">{status === "enabled" ? "Activadas" : "Activar"}</span>
         </button>
       </div>
-
-      {status === "error" && (
-        <div className="flex items-center gap-2 text-sm text-red-500">
-          <AlertCircle className="w-4 flex-shrink-0 h-4" />
-          <span>{message}</span>
-        </div>
-      )}
-
-      {status === "enabled" && (
-        <div className="flex items-center gap-2 text-sm text-green-500">
-          <CheckCircle2 className="w-4 h-4" />
-          Este dispositivo quedó registrado para recibir alertas.
-        </div>
-      )}
-    </motion.div>
+    </div>
   );
 }
