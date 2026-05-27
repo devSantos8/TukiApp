@@ -9,8 +9,9 @@ import { ArrowRight, User, Lock, Eye, EyeOff, ArrowLeft, AlertCircle } from "luc
 // Importing animation components from framer-motion
 import { AnimatePresence, motion, useInView, Variants, Transition } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { loginUser } from "@/lib/auth";
+import { loginUser, onAuthStateChange } from "@/lib/auth";
 import { useToast } from "@/app/contexts/ToastContext";
+import Silk from "./Silk";
 
 // --- CONFETTI LOGIC REMOVED ---
 
@@ -96,34 +97,7 @@ GlassButton.displayName = "GlassButton";
 // --- THEME-AWARE SVG GRADIENT BACKGROUND WITH SUBTLE ANIMATION ---
 const GradientBackground = () => (
     <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        <style>
-            {` 
-                @keyframes float-blob-1 { 0% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(-5%, 10%, 0) scale(1.1); } 100% { transform: translate3d(0, 0, 0) scale(1); } } 
-                @keyframes float-blob-2 { 0% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(8%, -5%, 0) scale(1.05); } 100% { transform: translate3d(0, 0, 0) scale(1); } } 
-                .blob { will-change: transform; filter: blur(60px); opacity: 0.4; pointer-events: none; }
-            `}
-        </style>
-        <div 
-            className="blob absolute -top-[10%] -left-[10%] w-[60%] h-[60%] rounded-full bg-primary/40 animate-float-1" 
-            style={{ 
-                animation: 'float-blob-1 15s ease-in-out infinite',
-                background: 'radial-gradient(circle, var(--color-primary) 0%, transparent 70%)'
-            }} 
-        />
-        <div 
-            className="blob absolute top-[20%] -right-[10%] w-[50%] h-[50%] rounded-full animate-float-2" 
-            style={{ 
-                animation: 'float-blob-2 18s ease-in-out infinite',
-                background: 'radial-gradient(circle, var(--color-chart-3) 0%, transparent 70%)'
-            }} 
-        />
-        <div 
-            className="blob absolute -bottom-[10%] left-[20%] w-[45%] h-[45%] rounded-full" 
-            style={{ 
-                animation: 'float-blob-1 20s ease-in-out infinite alternate',
-                background: 'radial-gradient(circle, var(--color-accent) 0%, transparent 70%)'
-            }} 
-        />
+        <Silk color="#5433eb" color2="#a855f7" color3="#ec4899" color4="#10b981" speed={4} scale={0.75} noiseIntensity={1.2} />
     </div>
 );
 
@@ -147,9 +121,25 @@ export const AuthComponent = ({ logo, brandName }: AuthComponentProps) => {
   const router = useRouter();
   const { showToast } = useToast();
 
+  useEffect(() => {
+    const unsubscribe = onAuthStateChange((user) => {
+      if (user) {
+        router.push('/dashboard');
+      }
+    });
+    return () => unsubscribe();
+  }, [router]);
+
   const isUsernameValid = username.includes("@") && username.length >= 5;
   const isPasswordValid = password.length >= 6;
   
+  const getDisplayName = () => {
+    if (!username) return 'Usuario';
+    const namePart = username.split('@')[0].split('.')[0].replace(/[0-9]/g, '');
+    if (!namePart) return 'Usuario';
+    return namePart.charAt(0).toUpperCase() + namePart.slice(1).toLowerCase();
+  };
+
   const passwordInputRef = useRef<HTMLInputElement>(null);
   
   const handleFinalSubmit = async (e?: React.FormEvent) => {
@@ -248,10 +238,10 @@ useEffect(() => {
             <fieldset disabled={modalStatus !== 'closed'} className="relative z-10 flex flex-col items-center gap-8 w-[280px] mx-auto p-4 border-none">
                 <AnimatePresence mode="wait">
                     {authStep === "username" && <motion.div key="username-content" initial={{ y: 6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: "easeOut" }} className="w-full flex flex-col items-center gap-4">
-                        <BlurFade delay={0.25 * 1} className="w-full"><div className="text-center"><p className="font-sans font-semibold text-4xl sm:text-5xl md:text-6xl tracking-tight text-foreground whitespace-nowrap">Bienvenido</p></div></BlurFade>
+                        <BlurFade delay={0.25 * 1} className="w-full"><div className="text-center"><p className="font-sans font-semibold text-4xl sm:text-5xl md:text-6xl tracking-tight text-white whitespace-nowrap drop-shadow-lg">Bienvenido</p></div></BlurFade>
                     </motion.div>}
                     {authStep === "password" && <motion.div key="password-title" initial={{ y: 6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: "easeOut" }} className="w-full flex flex-col items-center text-center gap-4">
-                        <BlurFade delay={0} className="w-full"><div className="text-center"><p className="font-sans font-semibold text-3xl sm:text-4xl tracking-tight text-foreground whitespace-nowrap">Ingresa tu contraseña</p></div></BlurFade>
+                        <BlurFade delay={0} className="w-full"><div className="text-center"><p className="font-sans font-semibold text-2xl sm:text-3xl tracking-tight text-white text-balance px-2 drop-shadow-lg">Hola <span className="animate-text-gradient bg-gradient-to-r from-primary via-purple-500 to-indigo-500 bg-clip-text text-transparent drop-shadow-lg">{getDisplayName()}</span>,<br className="sm:hidden" /> ingresa tu contraseña</p></div></BlurFade>
                     </motion.div>}
                 </AnimatePresence>
                 
@@ -261,13 +251,13 @@ useEffect(() => {
                             <BlurFade delay={authStep === 'username' ? 0.25 * 5 : 0} inView={true} className="w-full">
                                 <div className="relative w-full">
                                     <AnimatePresence>
-                                        {authStep === "password" && <motion.div initial={{ y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.3, delay: 0.4 }} className="absolute -top-6 left-4 z-10"><label className="text-xs text-muted-foreground font-semibold">Correo electrónico</label></motion.div>}
+                                        {authStep === "password" && <motion.div initial={{ y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.3, delay: 0.4 }} className="absolute -top-6 left-4 z-10"><label className="text-xs text-white/90 font-semibold drop-shadow-md">Correo electrónico</label></motion.div>}
                                     </AnimatePresence>
                                     <div className="glass-input-wrap w-full"><div className="glass-input">
                                         <span className="glass-input-text-area"></span>
-                                        <div className={cn( "relative z-10 flex-shrink-0 flex items-center justify-center overflow-hidden transition-all duration-300 ease-in-out", username.length > 20 && authStep === 'username' ? "w-0 px-0" : "w-10 pl-2" )}><User className="h-5 w-5 text-foreground/80 flex-shrink-0" /></div>
-                                        <input type="email" placeholder="correo@gmail.com" value={username} onChange={(e) => setUsername(e.target.value)} onKeyDown={handleKeyDown} className={cn("relative z-10 h-full w-0 flex-grow bg-transparent text-foreground placeholder:text-foreground/60 focus:outline-none transition-[padding-right] duration-300 ease-in-out delay-300 border-none", isUsernameValid && authStep === 'username' ? "pr-2" : "pr-0")} />
-                                        <div className={cn( "relative z-10 flex-shrink-0 overflow-hidden transition-all duration-300 ease-in-out", isUsernameValid && authStep === 'username' ? "w-10 pr-1" : "w-0" )}><GlassButton type="button" onClick={handleProgressStep} size="icon" aria-label="Continuar con correo" contentClassName="text-foreground/80 hover:text-foreground"><ArrowRight className="w-5 h-5" /></GlassButton></div>
+                                        <div className={cn( "relative z-10 flex-shrink-0 flex items-center justify-center overflow-hidden transition-all duration-300 ease-in-out", username.length > 20 && authStep === 'username' ? "w-0 px-0" : "w-10 pl-2" )}><User className="h-5 w-5 text-white/80 flex-shrink-0" /></div>
+                                        <input type="email" placeholder="correo@gmail.com" value={username} onChange={(e) => setUsername(e.target.value)} onKeyDown={handleKeyDown} className={cn("relative z-10 h-full w-0 flex-grow bg-transparent text-white placeholder:text-white/70 focus:outline-none transition-[padding-right] duration-300 ease-in-out delay-300 border-none", isUsernameValid && authStep === 'username' ? "pr-2" : "pr-0")} />
+                                        <div className={cn( "relative z-10 flex-shrink-0 overflow-hidden transition-all duration-300 ease-in-out", isUsernameValid && authStep === 'username' ? "w-10 pr-1" : "w-0" )}><GlassButton type="button" onClick={handleProgressStep} size="icon" aria-label="Continuar con correo" contentClassName="text-white/80 hover:text-white"><ArrowRight className="w-5 h-5" /></GlassButton></div>
                                     </div></div>
                                 </div>
                             </BlurFade>
@@ -275,18 +265,18 @@ useEffect(() => {
                                 {authStep === "password" && <BlurFade key="password-field" className="w-full">
                                     <div className="relative w-full">
                                         <AnimatePresence>
-                                            {password.length > 0 && <motion.div initial={{ y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.3 }} className="absolute -top-6 left-4 z-10"><label className="text-xs text-muted-foreground font-semibold">Contraseña</label></motion.div>}
+                                            {password.length > 0 && <motion.div initial={{ y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.3 }} className="absolute -top-6 left-4 z-10"><label className="text-xs text-white/90 font-semibold drop-shadow-md">Contraseña</label></motion.div>}
                                         </AnimatePresence>
                                         <div className="glass-input-wrap w-full"><div className="glass-input">
                                             <span className="glass-input-text-area"></span>
                                             <div className="relative z-10 flex-shrink-0 flex items-center justify-center w-10 pl-2">
-                                                {isPasswordValid ? <button type="button" aria-label="Alternar visibilidad" onClick={() => setShowPassword(!showPassword)} className="text-foreground/80 hover:text-foreground transition-colors p-2 rounded-full">{showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}</button> : <Lock className="h-5 w-5 text-foreground/80 flex-shrink-0" />}
+                                                {isPasswordValid ? <button type="button" aria-label="Alternar visibilidad" onClick={() => setShowPassword(!showPassword)} className="text-white/80 hover:text-white transition-colors p-2 rounded-full">{showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}</button> : <Lock className="h-5 w-5 text-white/80 flex-shrink-0" />}
                                             </div>
-                                            <input ref={passwordInputRef} type={showPassword ? "text" : "password"} placeholder="Contraseña" value={password} onChange={(e) => setPassword(e.target.value)} onKeyDown={handleKeyDown} className="relative z-10 h-full w-0 flex-grow bg-transparent text-foreground placeholder:text-foreground/60 border-none focus:outline-none" />
-                                            <div className={cn( "relative z-10 flex-shrink-0 overflow-hidden transition-all duration-300 ease-in-out", isPasswordValid ? "w-10 pr-1" : "w-0" )}><GlassButton type="submit" onClick={handleProgressStep} size="icon" aria-label="Enviar contraseña" contentClassName="text-foreground/80 hover:text-foreground"><ArrowRight className="w-5 h-5" /></GlassButton></div>
+                                            <input ref={passwordInputRef} type={showPassword ? "text" : "password"} placeholder="Contraseña" value={password} onChange={(e) => setPassword(e.target.value)} onKeyDown={handleKeyDown} className="relative z-10 h-full w-0 flex-grow bg-transparent text-white placeholder:text-white/70 border-none focus:outline-none" />
+                                            <div className={cn( "relative z-10 flex-shrink-0 overflow-hidden transition-all duration-300 ease-in-out", isPasswordValid ? "w-10 pr-1" : "w-0" )}><GlassButton type="submit" onClick={handleProgressStep} size="icon" aria-label="Enviar contraseña" contentClassName="text-white/80 hover:text-white"><ArrowRight className="w-5 h-5" /></GlassButton></div>
                                         </div></div>
                                     </div>
-                                    <BlurFade inView delay={0.2}><button type="button" onClick={handleGoBack} className="mt-4 flex items-center gap-2 text-sm text-foreground/70 hover:text-foreground transition-colors"><ArrowLeft className="w-4 h-4" /> Volver</button></BlurFade>
+                                    <BlurFade inView delay={0.2}><button type="button" onClick={handleGoBack} className="mt-4 flex items-center gap-2 text-sm text-white/80 hover:text-white drop-shadow-md transition-colors"><ArrowLeft className="w-4 h-4" /> Volver</button></BlurFade>
                                 </BlurFade>}
                             </AnimatePresence>
                         </motion.div>

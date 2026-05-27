@@ -25,6 +25,7 @@ import { useRouter } from "next/navigation";
 import { NotificationControls } from "@/app/components/NotificationControls";
 import { AdminProfileView } from "@/app/components/admin/AdminProfileView";
 import { ThemeSwitcher } from "@/app/components/ThemeSwitcher";
+import { logoutUser } from "@/lib/auth";
 
 const premiumFontStyle = {
   fontFamily: "var(--font-inter), sans-serif",
@@ -103,6 +104,15 @@ export default function PerfilPage() {
     if (!isNaN(parsed) && parsed > 0 && parsed !== hourlyRate) {
       setHourlyRate(parsed);
       showToast("Valor por hora actualizado");
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await logoutUser();
+      router.push('/');
+    } catch (error) {
+      showToast("Error al cerrar sesión");
     }
   };
 
@@ -262,7 +272,7 @@ export default function PerfilPage() {
                 iconColorClass="bg-red-500/10 text-red-500" 
                 title="Cerrar Sesión" 
                 isDestructive
-                onClick={() => router.push('/')} 
+                onClick={handleLogout} 
               />
             </div>
           </div>

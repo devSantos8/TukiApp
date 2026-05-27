@@ -22,6 +22,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSettings } from "@/app/contexts/SettingsContext";
 import { subscribeToAllUserProfiles, type UserProfile } from "@/lib/firestore";
+import { logoutUser } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { Switch } from "@heroui/react";
 
@@ -65,6 +66,15 @@ export function AdminProfileView() {
     setTimeout(() => setSaved(false), 2000);
   };
 
+  const handleLogout = async () => {
+    try {
+      await logoutUser();
+      router.push("/");
+    } catch (error) {
+      console.error("Error signing out:", error);
+    }
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.98 }}
@@ -80,7 +90,7 @@ export function AdminProfileView() {
           >
             <ChevronLeft className="w-6 h-6" />
           </Link>
-          <button className="w-12 h-12 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-500 hover:bg-red-500/20 transition-colors" onClick={() => router.push("/")}>
+          <button className="w-12 h-12 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-500 hover:bg-red-500/20 transition-colors" onClick={handleLogout}>
             <LogOut className="w-5 h-5" />
           </button>
         </div>
