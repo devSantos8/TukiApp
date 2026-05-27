@@ -89,10 +89,12 @@ void main() {
   float mixTop = smoothstep(0.0, 1.0, vUv.x + sin(uTime * 0.2) * 0.2);
   vec3 topColor = mix(uColor, uColor2, mixTop);
 
-  float mixBottom = smoothstep(0.0, 1.0, vUv.x + cos(uTime * 0.25) * 0.2);
+  // Bias mixBottom towards 0.0 to give uColor3 (pink) more horizontal presence
+  float mixBottom = smoothstep(0.2, 1.2, vUv.x + cos(uTime * 0.25) * 0.2);
   vec3 bottomColor = mix(uColor3, uColor4, mixBottom);
 
-  float mixY = smoothstep(0.0, 1.0, vUv.y + sin(uTime * 0.3) * 0.2);
+  // Bias mixY slightly towards bottomColor (pink/green) to give it more vertical presence
+  float mixY = smoothstep(-0.1, 0.9, vUv.y + sin(uTime * 0.3) * 0.2);
   vec3 gradient = mix(topColor, bottomColor, mixY);
 
   vec4 col = vec4(gradient, 1.0) * vec4(pattern) - rnd / 15.0 * uNoiseIntensity;

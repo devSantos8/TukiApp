@@ -25,23 +25,29 @@ import { subscribeToAllUserProfiles, type UserProfile } from "@/lib/firestore";
 import { logoutUser } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { Switch } from "@heroui/react";
+import { ConfirmationModal } from "@/app/components/ConfirmationModal";
 
 const premiumFontStyle = {
   fontFamily: "var(--font-inter), sans-serif",
 } as const;
 
 export function AdminProfileView() {
-  const { userName, setUserName, userRole, setUserRole } = useSettings();
+  const { userName, setUserName, userRole, setUserRole, setIsNavHidden } = useSettings();
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [localName, setLocalName] = useState(() => userName);
   const [localRole, setLocalRole] = useState(() => userRole);
   const [saved, setSaved] = useState(false);
-  
   // Fake state for UI demonstration
   const [strictMode, setStrictMode] = useState(true);
   const [emailAlerts, setEmailAlerts] = useState(true);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
   
   const router = useRouter();
+
+  useEffect(() => {
+    setIsNavHidden(showLogoutModal);
+    return () => setIsNavHidden(false);
+  }, [showLogoutModal, setIsNavHidden]);
 
   useEffect(() => {
     const unsubscribe = subscribeToAllUserProfiles(setUsers, (error) => {
@@ -90,7 +96,7 @@ export function AdminProfileView() {
           >
             <ChevronLeft className="w-6 h-6" />
           </Link>
-          <button className="w-12 h-12 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-500 hover:bg-red-500/20 transition-colors" onClick={handleLogout}>
+          <button className="w-12 h-12 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-500 hover:bg-red-500/20 transition-colors" onClick={() => setShowLogoutModal(true)}>
             <LogOut className="w-5 h-5" />
           </button>
         </div>
@@ -263,6 +269,17 @@ export function AdminProfileView() {
 
         </div>
       </div>
+
+      <ConfirmationModal 
+        isOpen={showLogoutModal} 
+        onClose={() => setShowLogoutModal(false)} 
+        onConfirm={handleLogout}
+        title="¿Cerrar sesión?"
+        description="Tendrás que volver a ingresar tu correo y contraseña la próxima vez."
+        confirmText="Sí, cerrar sesión"
+        icon={LogOut}
+        danger={true}
+      />
     </motion.div>
   );
 }

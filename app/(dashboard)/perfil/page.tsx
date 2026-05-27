@@ -26,6 +26,7 @@ import { NotificationControls } from "@/app/components/NotificationControls";
 import { AdminProfileView } from "@/app/components/admin/AdminProfileView";
 import { ThemeSwitcher } from "@/app/components/ThemeSwitcher";
 import { logoutUser } from "@/lib/auth";
+import { ConfirmationModal } from "@/app/components/ConfirmationModal";
 
 const premiumFontStyle = {
   fontFamily: "var(--font-inter), sans-serif",
@@ -78,13 +79,20 @@ function SettingsRow({
 }
 
 export default function PerfilPage() {
-  const { hourlyRate, setHourlyRate, userName, setUserName, userRole, setUserRole, shiftsData } = useSettings();
+  const { hourlyRate, setHourlyRate, userName, setUserName, userRole, setUserRole, shiftsData, setIsNavHidden } = useSettings();
   const { showToast } = useToast();
   const isAdmin = userRole?.toLowerCase().includes("admin");
   const [localRate, setLocalRate] = useState(() => hourlyRate.toString());
   const [localName, setLocalName] = useState(() => userName);
   const [localRole, setLocalRole] = useState(() => userRole);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
   const router = useRouter();
+
+  // Hide nav when modal is open
+  useEffect(() => {
+    setIsNavHidden(showLogoutModal);
+    return () => setIsNavHidden(false);
+  }, [showLogoutModal, setIsNavHidden]);
 
   // Handle auto-save on blur
   const handleSaveName = () => {
@@ -135,7 +143,7 @@ export default function PerfilPage() {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -15 }}
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      className="relative z-10 px-4 sm:px-6 lg:px-12 pt-[max(2.5rem,env(safe-area-inset-top))] pb-32"
+      className="relative z-10 px-4 sm:px-6 lg:px-12 pt-[max(2.5rem,env(safe-area-inset-top))] pb-6"
     >
       <div className="max-w-2xl lg:max-w-5xl mx-auto space-y-8 lg:space-y-10">
         
@@ -272,7 +280,7 @@ export default function PerfilPage() {
                 iconColorClass="bg-red-500/10 text-red-500" 
                 title="Cerrar Sesión" 
                 isDestructive
-                onClick={handleLogout} 
+                onClick={() => setShowLogoutModal(true)} 
               />
             </div>
           </div>
@@ -280,6 +288,17 @@ export default function PerfilPage() {
         
         <p className="text-xs text-center text-muted-foreground/40 mt-10 font-medium">Tuki App v1.0.0</p>
       </div>
+
+      <ConfirmationModal 
+        isOpen={showLogoutModal} 
+        onClose={() => setShowLogoutModal(false)} 
+        onConfirm={handleLogout}
+        title="¿Cerrar sesión?"
+        description="Tendrás que volver a ingresar tu correo y contraseña la próxima vez."
+        confirmText="Sí, cerrar sesión"
+        icon={LogOut}
+        danger={true}
+      />
     </motion.div>
   );
 }

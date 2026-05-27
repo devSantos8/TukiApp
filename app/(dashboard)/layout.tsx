@@ -9,6 +9,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence, useSpring, useTransform, useScroll, useMotionValueEvent } from "framer-motion";
 import { onAuthStateChange } from "@/lib/auth";
+import SoftAurora from "@/app/components/SoftAurora";
 
 function NavItem({ item, isActive }: { item: { path: string; icon: React.ReactNode; label: string }; isActive: boolean }) {
   const spring = useSpring(1, { stiffness: 400, damping: 30 });
@@ -135,35 +136,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
   return (
     <div className="h-screen bg-background text-foreground flex overflow-hidden relative">
       {/* PREMIUM BACKGROUND ELEMENTS */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        <motion.div 
-          animate={{ 
-            x: [0, 40, 0], 
-            y: [0, 60, 0],
-            scale: [1, 1.1, 1]
-          }}
-          transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute -top-[10%] -left-[10%] w-[50%] h-[50%] rounded-full bg-blue-500/10 blur-[120px] dark:bg-blue-600/5" 
-        />
-        <motion.div 
-          animate={{ 
-            x: [0, -50, 0], 
-            y: [0, 40, 0],
-            scale: [1, 1.2, 1]
-          }}
-          transition={{ duration: 25, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-          className="absolute top-[20%] -right-[10%] w-[45%] h-[45%] rounded-full bg-cyan-400/10 blur-[120px] dark:bg-cyan-500/5" 
-        />
-        <motion.div 
-          animate={{ 
-            x: [0, 30, 0], 
-            y: [0, -50, 0],
-            scale: [1, 1.1, 1]
-          }}
-          transition={{ duration: 18, repeat: Infinity, ease: "easeInOut", delay: 5 }}
-          className="absolute -bottom-[10%] left-[20%] w-[40%] h-[40%] rounded-full bg-indigo-600/10 blur-[120px] dark:bg-indigo-700/5" 
-        />
-      </div>
+      <SoftAurora />
 
       <style>{`
         ::-webkit-scrollbar { width: 4px; background: transparent; }

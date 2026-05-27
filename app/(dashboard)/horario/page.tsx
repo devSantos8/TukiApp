@@ -20,6 +20,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useSettings, type ShiftData } from "@/app/contexts/SettingsContext";
 import { useToast } from "@/app/contexts/ToastContext";
+import { ConfirmationModal } from "@/app/components/ConfirmationModal";
 
 import Link from "next/link";
 
@@ -90,6 +91,7 @@ export default function Horario() {
   const [viewMode, setViewMode] = useState<"semana" | "mes">("mes");
   
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
 
   const [shiftLabel, setShiftLabel] = useState("Turno Día");
@@ -104,9 +106,9 @@ export default function Horario() {
   
   // Hide mobile nav when any modal is open
   useEffect(() => {
-    setIsNavHidden(isModalOpen || isBatchModalOpen);
+    setIsNavHidden(isModalOpen || isBatchModalOpen || showDeleteModal);
     return () => setIsNavHidden(false); // Cleanup on unmount just in case
-  }, [isModalOpen, isBatchModalOpen, setIsNavHidden]);
+  }, [isModalOpen, isBatchModalOpen, showDeleteModal, setIsNavHidden]);
 
   const [batchStep, setBatchStep] = useState<1 | 2 | 3>(1);
   const [batchSelectedDates, setBatchSelectedDates] = useState<string[]>([]);
@@ -596,7 +598,7 @@ export default function Horario() {
                 </div>
 
                 <div className="grid grid-cols-2 gap-4 pt-4">
-                  <button type="button" onClick={handleDeleteShift} className="h-16 rounded-3xl bg-red-50 text-red-500 font-black text-sm active:scale-95 transition-all flex items-center justify-center gap-2 border border-red-100 hover:bg-red-100"><Trash2 className="w-5 h-5" /> Borrar</button>
+                  <button type="button" onClick={() => setShowDeleteModal(true)} className="h-16 rounded-3xl bg-red-50 text-red-500 font-black text-sm active:scale-95 transition-all flex items-center justify-center gap-2 border border-red-100 hover:bg-red-100"><Trash2 className="w-5 h-5" /> Borrar</button>
                   <button type="submit" className="h-16 rounded-3xl bg-indigo-600 text-white font-black text-sm active:scale-95 transition-all shadow-xl shadow-indigo-200 dark:shadow-none hover:bg-indigo-700">Guardar</button>
                 </div>
               </form>
@@ -721,6 +723,20 @@ export default function Horario() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <ConfirmationModal 
+        isOpen={showDeleteModal} 
+        onClose={() => setShowDeleteModal(false)} 
+        onConfirm={() => {
+          handleDeleteShift();
+          setShowDeleteModal(false);
+        }}
+        title="¿Borrar turno?"
+        description="Esta acción eliminará este turno y no se podrá recuperar."
+        confirmText="Sí, borrar turno"
+        icon={Trash2}
+        danger={true}
+      />
     </motion.div>
   );
 }
