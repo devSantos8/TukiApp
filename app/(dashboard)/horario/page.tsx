@@ -420,13 +420,19 @@ export default function Horario() {
                   const isOtherMonth = date.getMonth() !== currentDate.getMonth();
                   return (
                     <button key={i} onClick={() => openModal(date)} className={cn("aspect-square lg:aspect-auto p-1 lg:p-2 flex flex-col items-center lg:items-start bg-card hover:bg-muted/10 transition-colors min-h-[60px] lg:h-24 lg:min-h-0", isOtherMonth && "opacity-20 pointer-events-none")}>
-                      <span className={cn("text-[10px] lg:text-sm font-black w-6 h-6 lg:w-7 lg:h-7 flex items-center justify-center rounded-full lg:mb-1", isToday ? "bg-indigo-600 text-white" : "text-foreground")}>{date.getDate()}</span>
+                      <span className={cn(
+                        "text-[10px] lg:text-sm font-black w-6 h-6 lg:w-7 lg:h-7 flex items-center justify-center rounded-full lg:mb-1", 
+                        shift ? PRESET_COLORS.find(c => c.var === (shift.color || 'indigo'))?.class 
+                              : isToday ? "bg-foreground text-background" : "text-foreground",
+                        isToday && shift && "ring-2 ring-offset-2 ring-foreground dark:ring-offset-background"
+                      )}>
+                        {date.getDate()}
+                      </span>
                       {shift && (
                         <div className="mt-auto w-full">
                           <div className={cn("hidden lg:block px-1.5 py-1 rounded-md border text-[9px] font-black truncate leading-tight", getColorClass(shift.color || 'indigo'))}>
-                            {shift.startTime} {shift.role}
+                            {shift.role}
                           </div>
-                          <div className={cn("lg:hidden mt-1 w-1.5 h-1.5 rounded-full mx-auto", PRESET_COLORS.find(c => c.var === (shift.color || 'indigo'))?.class)} />
                         </div>
                       )}
                     </button>
@@ -602,17 +608,17 @@ export default function Horario() {
       <AnimatePresence>
         {isBatchModalOpen && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[200] flex items-end lg:items-center lg:justify-center bg-black/60 backdrop-blur-sm p-0 lg:p-6">
-            <motion.div initial={{ y: "100%", scale: 1 }} animate={{ y: 0, scale: 1 }} exit={{ y: "100%", scale: 1 }} transition={{ type: "spring", damping: 25, stiffness: 180 }} className="w-full h-[92dvh] lg:h-auto lg:max-w-2xl bg-[#f8f9fa] rounded-t-[3rem] lg:rounded-[3rem] flex flex-col shadow-2xl">
+            <motion.div initial={{ y: "100%", scale: 1 }} animate={{ y: 0, scale: 1 }} exit={{ y: "100%", scale: 1 }} transition={{ type: "spring", damping: 25, stiffness: 180 }} className="w-full h-[92dvh] lg:h-auto lg:max-w-2xl bg-card border border-border/10 rounded-t-[3rem] lg:rounded-[3rem] flex flex-col shadow-2xl">
               
               <div className="p-6 flex items-center justify-between">
-                <button onClick={() => { if (batchStep > 1) setBatchStep(prev => (prev - 1) as any); else setIsBatchModalOpen(false); }} className="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm"><ChevronLeft className="w-5 h-5" /></button>
+                <button onClick={() => { if (batchStep > 1) setBatchStep(prev => (prev - 1) as any); else setIsBatchModalOpen(false); }} className="w-10 h-10 rounded-full bg-background border border-border/40 flex items-center justify-center shadow-sm"><ChevronLeft className="w-5 h-5" /></button>
                 <div className="flex flex-col items-center">
                   <span className="text-[10px] font-black uppercase opacity-30">Paso {batchStep} de 3</span>
                   <div className="flex gap-1 mt-1">
                     {[1, 2, 3].map(s => <div key={s} className={cn("h-1 rounded-full transition-all duration-500", s <= batchStep ? "w-4 bg-indigo-600" : "w-2 bg-muted")} />)}
                   </div>
                 </div>
-                <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm"><LayoutGrid className="w-5 h-5 text-indigo-500" /></div>
+                <div className="w-10 h-10 rounded-full bg-background border border-border/40 flex items-center justify-center shadow-sm"><LayoutGrid className="w-5 h-5 text-indigo-500" /></div>
               </div>
 
               {showBatchSuccess ? (
@@ -627,10 +633,10 @@ export default function Horario() {
                     {batchStep === 1 && (
                       <motion.div key="step1" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="flex-1 px-6 overflow-y-auto space-y-6">
                         <div className="pt-2">
-                          <h3 className="text-3xl font-black tracking-tight" style={premiumFontStyle}>Selecciona los <br /><span className="text-indigo-600">Días Libres</span></h3>
+                          <h3 className="text-3xl font-black tracking-tight" style={premiumFontStyle}>Selecciona tus <br /><span className="text-indigo-600">Turnos</span></h3>
                           <p className="text-xs font-bold text-muted-foreground mt-2">Marca los días que quieres asignar a un turno.</p>
                         </div>
-                        <div className="bg-white rounded-[2.5rem] p-6 shadow-sm border border-border/40">
+                        <div className="bg-background rounded-[2.5rem] p-6 shadow-sm border border-border/40">
                           <div className="grid grid-cols-7 mb-4 text-center">
                             {DIES_MES_GRID.map((d, idx) => <button key={d} onClick={() => toggleColumn(idx)} className="text-[9px] font-black text-muted-foreground/30 uppercase">{d}</button>)}
                           </div>
@@ -658,7 +664,7 @@ export default function Horario() {
                           <h3 className="text-3xl font-black tracking-tight" style={premiumFontStyle}>Define el <br /><span className="text-indigo-600">Horario</span></h3>
                           <p className="text-xs font-bold text-muted-foreground mt-2">Configura estos {batchSelectedDates.length} días seleccionados.</p>
                         </div>
-                        <div className="bg-white rounded-[2.5rem] p-6 shadow-sm border border-border/40 space-y-6">
+                        <div className="bg-background rounded-[2.5rem] p-6 shadow-sm border border-border/40 space-y-6">
                           <div className="space-y-1.5">
                             <label className="text-[10px] font-black uppercase text-muted-foreground ml-1">Etiqueta</label>
                             <input type="text" value={batchRole} onChange={e => setBatchRole(e.target.value)} className="w-full bg-muted/50 border border-border/50 rounded-2xl px-5 py-4 text-sm font-black outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all" />
@@ -692,7 +698,7 @@ export default function Horario() {
                         </div>
                         <div className="space-y-3">
                           {stagedShifts.map(s => (
-                            <div key={s.id} className="bg-white rounded-[1.5rem] p-4 border border-border/40 flex items-center justify-between group">
+                            <div key={s.id} className="bg-background rounded-[1.5rem] p-4 border border-border/40 flex items-center justify-between group">
                               <div className="flex items-center gap-3">
                                 <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center text-white", PRESET_COLORS.find(x => x.var === s.color)?.class)}><Briefcase className="w-5 h-5" /></div>
                                 <div><h4 className="text-sm font-black">{s.role}</h4><p className="text-[9px] font-bold text-muted-foreground uppercase">{s.startTime} - {s.endTime} · {s.dates.length} días</p></div>
