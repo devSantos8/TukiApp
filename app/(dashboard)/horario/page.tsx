@@ -15,12 +15,14 @@ import {
   List,
   CheckCircle2,
   X,
-  CalendarCheck
+  CalendarCheck,
+  Download
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSettings, type ShiftData } from "@/app/contexts/SettingsContext";
 import { useToast } from "@/app/contexts/ToastContext";
 import { ConfirmationModal } from "@/app/components/ConfirmationModal";
+import * as htmlToImage from "html-to-image";
 
 import Link from "next/link";
 
@@ -89,6 +91,31 @@ export default function Horario() {
   const isAdmin = userRole?.toLowerCase().includes("admin");
   const [currentDate, setCurrentDate] = useState(new Date());
   const [viewMode, setViewMode] = useState<"semana" | "mes">("mes");
+  const exportRef = useRef<HTMLDivElement>(null);
+
+  const handleDownloadReport = async () => {
+    if (!exportRef.current) return;
+    try {
+      showToast("Generando reporte...");
+      const dataUrl = await htmlToImage.toPng(exportRef.current, {
+        quality: 1,
+        pixelRatio: 2,
+        backgroundColor: document.documentElement.classList.contains('dark') ? '#09090b' : '#ffffff',
+        style: {
+          padding: '24px',
+          borderRadius: '32px'
+        }
+      });
+      const link = document.createElement('a');
+      link.download = `Desglose_${MESES_ES[currentDate.getMonth()]}_${currentDate.getFullYear()}.png`;
+      link.href = dataUrl;
+      link.click();
+      showToast("Reporte descargado exitosamente");
+    } catch (err) {
+      console.error(err);
+      showToast("Error al generar el reporte");
+    }
+  };
   
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -282,13 +309,23 @@ export default function Horario() {
               <span className="text-muted-foreground ml-1.5 font-bold tracking-tight text-2xl min-[390px]:text-3xl sm:text-4xl">{currentDate.getFullYear()}</span>
             </motion.h1>
 
-            <button
-              onClick={() => { setBatchStep(1); setIsBatchModalOpen(true); }}
-              className="h-8 sm:h-9 px-3 sm:px-3.5 flex items-center justify-center gap-1.5 bg-foreground text-background rounded-full shadow-sm active:scale-95 transition-all shrink-0"
-            >
-              <CalendarCheck className="w-4 h-4" />
-              <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider hidden min-[390px]:inline">Planificar</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handleDownloadReport}
+                className="h-8 sm:h-9 px-3 sm:px-3.5 flex items-center justify-center gap-1.5 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 rounded-full shadow-sm active:scale-95 transition-all shrink-0"
+              >
+                <Download className="w-4 h-4" />
+                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider hidden min-[390px]:inline">Desglose</span>
+              </button>
+
+              <button
+                onClick={() => { setBatchStep(1); setIsBatchModalOpen(true); }}
+                className="h-8 sm:h-9 px-3 sm:px-3.5 flex items-center justify-center gap-1.5 bg-foreground text-background rounded-full shadow-sm active:scale-95 transition-all shrink-0"
+              >
+                <CalendarCheck className="w-4 h-4" />
+                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider hidden min-[390px]:inline">Planificar</span>
+              </button>
+            </div>
           </div>
 
           {/* Toolbar: Navigation & View Toggle */}
@@ -445,7 +482,9 @@ export default function Horario() {
           )}
         </AnimatePresence>
 
-        {/* SUMMARY STRIP */}
+        {/* EXPORTABLE SECTION */}
+        <div ref={exportRef} className="space-y-6">
+          {/* SUMMARY STRIP */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-foreground text-background p-6 lg:p-8 rounded-[2.5rem] lg:rounded-3xl shadow-xl relative overflow-hidden">
           <DollarSign className="absolute -right-4 -top-4 w-32 h-32 lg:w-48 lg:h-48 opacity-5 rotate-12" />
           <div className="flex items-center justify-between">
@@ -535,6 +574,7 @@ export default function Horario() {
             )}
           </div>
         </motion.div>
+        </div>
 
       </div>
 
