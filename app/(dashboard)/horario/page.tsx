@@ -99,15 +99,10 @@ export default function Horario() {
       showToast("Generando reporte...");
       const dataUrl = await htmlToImage.toPng(exportRef.current, {
         quality: 1,
-        pixelRatio: 2,
-        backgroundColor: document.documentElement.classList.contains('dark') ? '#09090b' : '#ffffff',
-        style: {
-          padding: '24px',
-          borderRadius: '32px'
-        }
+        pixelRatio: 2
       });
       const link = document.createElement('a');
-      link.download = `Desglose_${MESES_ES[currentDate.getMonth()]}_${currentDate.getFullYear()}.png`;
+      link.download = `Reporte_${viewMode}_${MESES_ES[currentDate.getMonth()]}_${currentDate.getFullYear()}.png`;
       link.href = dataUrl;
       link.click();
       showToast("Reporte descargado exitosamente");
@@ -309,23 +304,13 @@ export default function Horario() {
               <span className="text-muted-foreground ml-1.5 font-bold tracking-tight text-2xl min-[390px]:text-3xl sm:text-4xl">{currentDate.getFullYear()}</span>
             </motion.h1>
 
-            <div className="flex items-center gap-2">
-              <button
-                onClick={handleDownloadReport}
-                className="h-8 sm:h-9 px-3 sm:px-3.5 flex items-center justify-center gap-1.5 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 rounded-full shadow-sm active:scale-95 transition-all shrink-0"
-              >
-                <Download className="w-4 h-4" />
-                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider hidden min-[390px]:inline">Desglose</span>
-              </button>
-
-              <button
-                onClick={() => { setBatchStep(1); setIsBatchModalOpen(true); }}
-                className="h-8 sm:h-9 px-3 sm:px-3.5 flex items-center justify-center gap-1.5 bg-foreground text-background rounded-full shadow-sm active:scale-95 transition-all shrink-0"
-              >
-                <CalendarCheck className="w-4 h-4" />
-                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider hidden min-[390px]:inline">Planificar</span>
-              </button>
-            </div>
+            <button
+              onClick={() => { setBatchStep(1); setIsBatchModalOpen(true); }}
+              className="h-8 sm:h-9 px-3 sm:px-3.5 flex items-center justify-center gap-1.5 bg-foreground text-background rounded-full shadow-sm active:scale-95 transition-all shrink-0"
+            >
+              <CalendarCheck className="w-4 h-4" />
+              <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider hidden min-[390px]:inline">Planificar</span>
+            </button>
           </div>
 
           {/* Toolbar: Navigation & View Toggle */}
@@ -482,9 +467,7 @@ export default function Horario() {
           )}
         </AnimatePresence>
 
-        {/* EXPORTABLE SECTION */}
-        <div ref={exportRef} className="space-y-6">
-          {/* SUMMARY STRIP */}
+        {/* SUMMARY STRIP */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-foreground text-background p-6 lg:p-8 rounded-[2.5rem] lg:rounded-3xl shadow-xl relative overflow-hidden">
           <DollarSign className="absolute -right-4 -top-4 w-32 h-32 lg:w-48 lg:h-48 opacity-5 rotate-12" />
           <div className="flex items-center justify-between">
@@ -510,11 +493,20 @@ export default function Horario() {
         >
           <div className="flex items-center justify-between px-2">
             <h3 className="text-xl font-black tracking-tight" style={premiumFontStyle}>Desglose de Turnos</h3>
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-indigo-500" />
-              <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">
-                {viewMode === 'mes' ? MESES_ES[currentDate.getMonth()] : 'Esta Semana'}
-              </span>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={handleDownloadReport}
+                className="hide-on-export flex items-center gap-1.5 px-3 py-1.5 bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-indigo-200 dark:hover:bg-indigo-500/30 transition-colors shadow-sm active:scale-95"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Descargar</span>
+              </button>
+              <div className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-indigo-500" />
+                <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest hidden sm:inline">
+                  {viewMode === 'mes' ? MESES_ES[currentDate.getMonth()] : 'Esta Semana'}
+                </span>
+              </div>
             </div>
           </div>
           
@@ -574,7 +566,6 @@ export default function Horario() {
             )}
           </div>
         </motion.div>
-        </div>
 
       </div>
 
@@ -777,6 +768,102 @@ export default function Horario() {
         icon={Trash2}
         danger={true}
       />
+
+      {/* HIDDEN REPORT FOR EXPORT */}
+      <div className="fixed top-0 left-0 -z-50 opacity-0 pointer-events-none">
+        <div ref={exportRef} className="w-[800px] bg-[#09090b] text-white p-16 flex flex-col gap-10" style={premiumFontStyle}>
+          
+          <div className="flex items-center justify-between border-b border-white/10 pb-8">
+            <div>
+              <p className="text-white/50 font-black uppercase tracking-[0.2em] mb-2">
+                Reporte {viewMode === 'mes' ? 'Mensual' : 'Semanal'}
+              </p>
+              <h2 className="text-6xl font-black tracking-tighter">
+                {viewMode === 'mes' ? (
+                  <>{MESES_ES[currentDate.getMonth()]} <span className="text-indigo-400">{currentDate.getFullYear()}</span></>
+                ) : (
+                  <>Semana <span className="text-indigo-400">Actual</span></>
+                )}
+              </h2>
+            </div>
+            <div className="text-right flex flex-col items-end">
+              <div className="w-16 h-16 bg-white text-black rounded-2xl flex items-center justify-center font-black text-3xl mb-3 shadow-lg shadow-white/10">
+                T
+              </div>
+              <p className="font-black uppercase tracking-widest text-white/50 text-xs">Tuki App</p>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between bg-white/5 rounded-[2rem] p-8 border border-white/10">
+            <div>
+              <p className="text-white/40 font-bold uppercase tracking-widest text-xs mb-1">Trabajador</p>
+              <p className="text-2xl font-black">{userName || 'Usuario'}</p>
+            </div>
+            <div className="text-right">
+              <p className="text-white/40 font-bold uppercase tracking-widest text-xs mb-1">Cargo</p>
+              <p className="text-xl font-bold text-indigo-400">{userRole || 'Staff'}</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-6">
+            <div className="bg-gradient-to-br from-indigo-500/20 to-purple-500/10 border border-indigo-500/20 p-8 rounded-[2rem]">
+              <p className="text-indigo-300 font-bold uppercase tracking-widest text-xs mb-3">Ganancia Estimada</p>
+              <h3 className="text-6xl font-black tracking-tighter text-indigo-400">
+                ${getVisibleShiftsList().reduce((acc, s) => acc + s.earnings, 0).toLocaleString('es-CL')}
+              </h3>
+            </div>
+            <div className="bg-white/5 border border-white/10 p-8 rounded-[2rem]">
+              <p className="text-white/50 font-bold uppercase tracking-widest text-xs mb-3">Turnos Completados</p>
+              <h3 className="text-6xl font-black tracking-tighter text-white">
+                {getVisibleShiftsList().length}
+              </h3>
+            </div>
+          </div>
+
+          <div className="bg-white/5 border border-white/10 rounded-[2.5rem] p-8 mt-4">
+            <h4 className="text-sm font-black uppercase tracking-widest text-white/40 border-b border-white/10 pb-6 mb-6">Detalle de Turnos</h4>
+            <div className="space-y-6">
+              {getVisibleShiftsList().length === 0 ? (
+                <p className="text-center text-white/30 font-bold uppercase tracking-widest py-10">Sin turnos registrados</p>
+              ) : (
+                getVisibleShiftsList()
+                  .sort((a,b) => b.dateStr.localeCompare(a.dateStr))
+                  .map((shift, idx) => {
+                    const date = new Date(shift.dateStr + 'T00:00:00');
+                    return (
+                      <div key={idx} className="flex items-center justify-between pb-6 border-b border-white/5 last:border-0 last:pb-0">
+                        <div className="flex items-center gap-6">
+                          <div className={cn("w-14 h-14 rounded-2xl flex items-center justify-center text-white", PRESET_COLORS.find(c => c.var === (shift.color || 'indigo'))?.class || 'bg-indigo-500')}>
+                            <Briefcase className="w-6 h-6" />
+                          </div>
+                          <div>
+                            <h5 className="text-xl font-black">{shift.role}</h5>
+                            <p className="text-white/50 font-bold text-sm uppercase tracking-wider mt-1">
+                              {DIES_CORTOS[date.getDay()]} {date.getDate()} • {shift.startTime} - {shift.endTime}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-2xl font-black text-white">${shift.earnings.toLocaleString('es-CL')}</p>
+                          {shift.registerTotal !== undefined && (
+                            <p className="text-green-400 font-bold text-xs uppercase tracking-widest mt-1">Caja: ${shift.registerTotal.toLocaleString('es-CL')}</p>
+                          )}
+                        </div>
+                      </div>
+                    )
+                  })
+              )}
+            </div>
+          </div>
+
+          <div className="text-center mt-6">
+            <p className="text-white/20 font-bold uppercase tracking-widest text-xs">
+              Generado automáticamente por Tuki • {new Date().toLocaleDateString('es-CL')}
+            </p>
+          </div>
+
+        </div>
+      </div>
     </motion.div>
   );
 }
