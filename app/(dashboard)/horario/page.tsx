@@ -492,7 +492,18 @@ export default function Horario() {
           className="space-y-5"
         >
           <div className="flex items-center justify-between px-2">
-            <h3 className="text-xl font-black tracking-tight" style={premiumFontStyle}>Desglose de Turnos</h3>
+            <div>
+              <h3 className="text-xl font-black tracking-tight" style={premiumFontStyle}>Desglose de Turnos</h3>
+              <p className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest mt-0.5">
+                {getVisibleShiftsList().reduce((acc, s) => {
+                  const [sh, sm] = s.startTime.split(':').map(Number);
+                  const [eh, em] = s.endTime.split(':').map(Number);
+                  let diff = (eh + em / 60) - (sh + sm / 60);
+                  if (diff < 0) diff += 24;
+                  return acc + diff;
+                }, 0).toFixed(1)} hrs totales
+              </p>
+            </div>
             <div className="flex items-center gap-3">
               <button
                 onClick={handleDownloadReport}
