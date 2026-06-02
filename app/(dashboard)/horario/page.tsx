@@ -816,16 +816,28 @@ export default function Horario() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-6">
-            <div className="bg-gradient-to-br from-indigo-500/20 to-purple-500/10 border border-indigo-500/20 p-8 rounded-[2rem]">
-              <p className="text-indigo-300 font-bold uppercase tracking-widest text-xs mb-3">Ganancia Estimada</p>
-              <h3 className="text-6xl font-black tracking-tighter text-indigo-400">
+          <div className="grid grid-cols-3 gap-6">
+            <div className="bg-gradient-to-br from-indigo-500/20 to-purple-500/10 border border-indigo-500/20 p-6 rounded-[2rem]">
+              <p className="text-indigo-300 font-bold uppercase tracking-widest text-xs mb-3">Estimado</p>
+              <h3 className="text-4xl font-black tracking-tighter text-indigo-400">
                 ${getVisibleShiftsList().reduce((acc, s) => acc + s.earnings, 0).toLocaleString('es-CL')}
               </h3>
             </div>
-            <div className="bg-white/5 border border-white/10 p-8 rounded-[2rem]">
-              <p className="text-white/50 font-bold uppercase tracking-widest text-xs mb-3">Turnos Completados</p>
-              <h3 className="text-6xl font-black tracking-tighter text-white">
+            <div className="bg-white/5 border border-white/10 p-6 rounded-[2rem]">
+              <p className="text-white/50 font-bold uppercase tracking-widest text-xs mb-3">Horas</p>
+              <h3 className="text-4xl font-black tracking-tighter text-white">
+                {getVisibleShiftsList().reduce((acc, s) => {
+                  const [sh, sm] = s.startTime.split(':').map(Number);
+                  const [eh, em] = s.endTime.split(':').map(Number);
+                  let diff = (eh + em / 60) - (sh + sm / 60);
+                  if (diff < 0) diff += 24;
+                  return acc + diff;
+                }, 0).toFixed(1)}h
+              </h3>
+            </div>
+            <div className="bg-white/5 border border-white/10 p-6 rounded-[2rem]">
+              <p className="text-white/50 font-bold uppercase tracking-widest text-xs mb-3">Turnos</p>
+              <h3 className="text-4xl font-black tracking-tighter text-white">
                 {getVisibleShiftsList().length}
               </h3>
             </div>
