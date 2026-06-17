@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useSettings } from "@/app/contexts/SettingsContext";
+import { logoutUser } from "@/lib/auth";
 
 export function Sidebar() {
   const pathname = usePathname();
@@ -21,8 +22,13 @@ export function Sidebar() {
   const { userRole } = useSettings();
   const isAdmin = userRole?.toLowerCase().includes("admin");
 
-  const handleSignOut = () => {
-    router.push("/");
+  const handleSignOut = async () => {
+    try {
+      await logoutUser();
+      router.push("/");
+    } catch (error) {
+      console.error("Error al cerrar sesión:", error);
+    }
   };
 
   const navItems = [

@@ -71,9 +71,9 @@ const ProgressRing = ({ progress, color, size = 12 }: { progress: number; color:
   return (
     <div className={cn("relative flex items-center justify-center", size === 12 ? "w-10 h-10" : "w-32 h-32")}>
       <svg className="w-full h-full -rotate-90" viewBox={`0 0 ${viewBoxSize} ${viewBoxSize}`}>
-        <circle cx={viewBoxSize/2} cy={viewBoxSize/2} r={radius} fill="transparent" stroke="currentColor" strokeWidth={size === 12 ? "4" : "8"} className="text-muted/10" />
+        <circle cx={viewBoxSize / 2} cy={viewBoxSize / 2} r={radius} fill="transparent" stroke="currentColor" strokeWidth={size === 12 ? "4" : "8"} className="text-muted/10" />
         <motion.circle
-          cx={viewBoxSize/2} cy={viewBoxSize/2} r={radius} fill="transparent" stroke="currentColor" strokeWidth={size === 12 ? "4" : "8"}
+          cx={viewBoxSize / 2} cy={viewBoxSize / 2} r={radius} fill="transparent" stroke="currentColor" strokeWidth={size === 12 ? "4" : "8"}
           strokeDasharray={circumference}
           initial={{ strokeDashoffset: circumference }}
           animate={{ strokeDashoffset }}
@@ -100,8 +100,8 @@ const StatCard = ({ stat, index, onClick, className, isCompact = false }: { stat
     >
       {/* Ambient Glow that spills out */}
       <div className={cn("absolute -inset-3 blur-3xl opacity-0 group-hover:opacity-20 transition-all duration-700 rounded-[3rem]", stat.bg)} />
-      
-      <div className="bg-card/40 backdrop-blur-xl border border-border/40 rounded-[2rem] p-4 relative overflow-hidden h-full group-hover:bg-card/70 transition-all shadow-sm">
+
+      <div className="bg-card/80 backdrop-blur-xl border border-border/60 rounded-[2rem] p-4 relative overflow-hidden h-full group-hover:bg-card transition-all shadow-sm">
         <div className="flex flex-col h-full relative z-10">
           <div className="flex justify-between items-start mb-2">
             <div className={cn("p-2 rounded-xl relative overflow-hidden", stat.bg, stat.color)}>
@@ -115,7 +115,7 @@ const StatCard = ({ stat, index, onClick, className, isCompact = false }: { stat
               </div>
             )}
             {stat.type === 'earnings' && stat.trend && (
-              <div 
+              <div
                 className={cn("flex items-center gap-1 text-[9px] font-black px-2 py-0.5 rounded-full relative overflow-hidden", stat.trend.isPositive ? "bg-green-500/10 text-green-500" : "bg-red-500/10 text-red-500")}
                 style={premiumFontStyle}
               >
@@ -127,14 +127,14 @@ const StatCard = ({ stat, index, onClick, className, isCompact = false }: { stat
           </div>
 
           <div className="mt-auto">
-            <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground/50 mb-0.5" style={premiumFontStyle}>{stat.label}</p>
+            <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground/70 mb-0.5" style={premiumFontStyle}>{stat.label}</p>
             <h3 className={cn("font-black tracking-tighter text-foreground leading-tight truncate", isCompact ? "text-lg" : "text-xl sm:text-2xl")} style={premiumFontStyle}>
               {stat.value}
             </h3>
             {stat.subValue && !isCompact && <p className="text-[9px] font-bold text-muted-foreground truncate" style={premiumFontStyle}>{stat.subValue}</p>}
           </div>
         </div>
-        <div className={cn("absolute -right-6 -bottom-6 w-16 h-16 bg-gradient-to-br blur-2xl opacity-15 group-hover:opacity-30 transition-opacity duration-500", stat.bg)} />
+        <div className={cn("absolute -right-6 -bottom-6 w-16 h-16 bg-gradient-to-br blur-2xl opacity-25 group-hover:opacity-40 transition-opacity duration-500", stat.bg)} />
       </div>
     </motion.div>
   );
@@ -167,7 +167,7 @@ const ShiftCard = ({ shift, index }: { shift: UpcomingShift; index: number }) =>
     initial={{ opacity: 0, x: -20 }}
     animate={{ opacity: 1, x: 0 }}
     transition={{ delay: 0.3 + index * 0.1, duration: 0.4, ease: "easeOut" }}
-    className="flex items-center justify-between gap-3 p-3.5 rounded-[1.5rem] bg-muted/30 hover:bg-muted/60 border border-transparent hover:border-border/40 transition-all cursor-pointer group"
+    className="flex items-center justify-between gap-3 p-3.5 rounded-[1.5rem] bg-muted/50 hover:bg-muted/70 border border-transparent hover:border-border/40 transition-all cursor-pointer group"
   >
     <div className="flex items-center gap-3 min-w-0">
       <div className="flex flex-col items-center justify-center w-10 h-10 rounded-xl bg-card border border-border/50 shadow-sm group-hover:scale-105 transition-transform shrink-0">
@@ -260,13 +260,13 @@ export default function Dashboard() {
     const longestShift = currentMonthShifts.length > 0 ? [...currentMonthShifts].sort((a, b) => b.durationHours - a.durationHours)[0] : null;
     const averageHours = currentMonthShifts.length > 0 ? monthHours / currentMonthShifts.length : 0;
 
-    return { 
-      stats: statsData, 
-      upcomingShifts: upcoming, 
-      recentActivity: recentActivityList, 
-      greeting, 
-      monthHours, 
-      monthEarnings, 
+    return {
+      stats: statsData,
+      upcomingShifts: upcoming,
+      recentActivity: recentActivityList,
+      greeting,
+      monthHours,
+      monthEarnings,
       lastMonthEarnings,
       topShifts,
       longestShift,
@@ -280,7 +280,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, scale: 0.98 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.98 }}
@@ -289,57 +289,34 @@ export default function Dashboard() {
       >
         <div className="max-w-[390px] sm:max-w-5xl mx-auto space-y-5 sm:space-y-8 lg:space-y-12">
 
-          {/* PREVIOUS HIGH-IMPACT HEADER RESTORED */}
+          {/* HEADER — NO CARD ON MOBILE, CLEAN & BOLD */}
           <motion.header
             initial={{ y: -20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.1, duration: 0.4, ease: "easeOut" }}
-            className="relative overflow-visible flex flex-col md:flex-row md:items-end justify-between gap-6 sm:gap-8 rounded-3xl border border-border/50 bg-gradient-to-br from-card/70 via-card/60 to-card/45 backdrop-blur-xl p-6 shadow-[0_18px_46px_-24px_rgba(84,51,235,0.75)] sm:p-0 sm:rounded-none sm:border-0 sm:bg-transparent sm:shadow-none sm:backdrop-blur-none"
+            className="relative overflow-visible flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-8"
           >
-            <div aria-hidden className="pointer-events-none absolute -inset-6 sm:hidden overflow-visible hidden">
-              <motion.div 
-                animate={{ 
-                  scale: [1, 1.2, 1],
-                  opacity: [0.2, 0.35, 0.2],
-                  rotate: [0, 45, 0]
-                }}
-                transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute -top-20 -right-20 h-64 w-64 rounded-full bg-primary/30 blur-[90px]" 
-              />
-              <motion.div 
-                animate={{ 
-                  scale: [1, 1.3, 1],
-                  opacity: [0.15, 0.25, 0.15],
-                  rotate: [0, -30, 0]
-                }}
-                transition={{ duration: 12, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-                className="absolute -bottom-32 -left-24 h-64 w-64 rounded-full bg-secondary/20 blur-[90px]" 
-              />
-              <div className="absolute inset-6 bg-gradient-to-br from-white/[0.08] via-transparent to-primary/[0.05] rounded-[2.5rem] border-0" />
-            </div>
-
-            <div className="flex-1 relative z-10">
-              <h2 className="text-xs sm:text-sm font-medium text-muted-foreground mb-2.5">{greeting},</h2>
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tighter text-foreground mb-3 leading-none" style={premiumFontStyle}>{userName}!</h1>
-              <div className="flex items-center gap-3 flex-wrap">
-                <p className="text-[11px] sm:text-xs font-bold text-primary bg-primary/15 w-fit px-3.5 py-1.5 rounded-full uppercase tracking-wider">{userRole}</p>
+            <div className="flex items-start justify-between w-full md:w-auto pl-1 sm:pl-0">
+              <div className="flex-1 relative z-10">
+                <h2 className="text-sm sm:text-sm font-medium text-muted-foreground mb-1.5">{greeting},</h2>
+                <h1 className="text-[38px] sm:text-5xl lg:text-6xl font-black tracking-tighter text-foreground leading-[0.9]" style={premiumFontStyle}>{userName}!</h1>
+                <p className="text-[11px] sm:text-xs font-bold text-primary bg-primary/15 w-fit px-3 py-1 rounded-full uppercase tracking-wider mt-3.5">{userRole}</p>
               </div>
-            </div>
 
-            {/* FLOATING PROFILE ICON IN CORNER */}
-            <Link 
-              href="/perfil" 
-              className="absolute top-5 right-5 md:hidden z-20 group active:scale-90 transition-transform"
-            >
-              <div className="h-12 w-12 rounded-full bg-gradient-to-tr from-primary to-secondary p-[2px] shadow-lg shadow-primary/20">
-                <div className="h-full w-full rounded-full bg-card flex items-center justify-center">
-                  <span className="text-sm font-black text-foreground" style={premiumFontStyle}>
-                    {userName.charAt(0).toUpperCase()}
-                  </span>
+              {/* Mobile Profile Avatar */}
+              <Link
+                href="/perfil"
+                className="md:hidden z-20 active:scale-90 transition-transform mt-1"
+              >
+                <div className="h-11 w-11 rounded-full bg-gradient-to-tr from-primary to-secondary p-[2px] shadow-lg shadow-primary/20">
+                  <div className="h-full w-full rounded-full bg-card flex items-center justify-center">
+                    <span className="text-sm font-black text-foreground" style={premiumFontStyle}>
+                      {userName.charAt(0).toUpperCase()}
+                    </span>
+                  </div>
                 </div>
-              </div>
-              <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-card rounded-full" />
-            </Link>
+              </Link>
+            </div>
 
             <div className="hidden md:flex items-center gap-3 sm:gap-4 relative z-10">
               <Link href="/perfil" className="h-11 w-11 sm:h-12 sm:w-12 lg:h-14 lg:w-14 rounded-full bg-gradient-to-tr from-primary to-secondary p-0.5 cursor-pointer hover:scale-105 transition-transform block shrink-0">
@@ -372,7 +349,7 @@ export default function Dashboard() {
                     <h3 className="text-lg min-[390px]:text-xl sm:text-2xl tracking-tight text-foreground" style={premiumFontStyle}>Tu Horario</h3>
                     <Link href="/horario" className="text-xs sm:text-sm font-black uppercase tracking-widest text-primary">Ver Todo</Link>
                   </div>
-                  <div className="bg-card/30 backdrop-blur-xl border border-border/50 rounded-2xl sm:rounded-3xl p-2 flex flex-col gap-2">
+                  <div className="bg-card/70 backdrop-blur-xl border border-border/60 rounded-2xl sm:rounded-3xl p-2 flex flex-col gap-2">
                     {upcomingShifts.length > 0 ? upcomingShifts.slice(0, 4).map((shift, index) => (
                       <Link key={shift.id} href="/horario"><ShiftCard shift={shift} index={index} /></Link>
                     )) : <div className="p-8 text-center text-muted-foreground border border-dashed border-border/50 rounded-2xl mx-2 my-2">No hay turnos registrados.</div>}
@@ -381,7 +358,7 @@ export default function Dashboard() {
 
                 <div className="space-y-4 sm:space-y-6">
                   <h3 className="text-lg min-[390px]:text-xl sm:text-2xl tracking-tight text-foreground" style={premiumFontStyle}>Actividad</h3>
-                  <div className="bg-card/30 backdrop-blur-xl border border-border/50 rounded-2xl sm:rounded-3xl p-4 sm:p-6">
+                  <div className="bg-card/70 backdrop-blur-xl border border-border/60 rounded-2xl sm:rounded-3xl p-4 sm:p-6">
                     <div className="relative border-l border-border/50 ml-2 sm:ml-3 space-y-4 sm:space-y-6">
                       {recentActivity.map((activity, index) => (
                         <motion.div key={activity.id} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.5 + index * 0.1 }} className="relative pl-5 sm:pl-6">

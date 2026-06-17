@@ -7,6 +7,11 @@ service cloud.firestore {
         && request.auth.token.email.matches('.*santos.*');
     }
 
+    // Allow collection group query for admin
+    match /{path=**}/shifts/{document} {
+      allow read: if isAdmin();
+    }
+
     // Allow only authenticated users
     match /users/{uid} {
       // Users can only read and write their own profile
@@ -15,6 +20,12 @@ service cloud.firestore {
       // Subcollection for shifts
       match /shifts/{document=**} {
         // Users can only read and write their own shifts
+        allow read, write: if (request.auth != null && request.auth.uid == uid) || isAdmin();
+      }
+
+      // Subcollection for budgets
+      match /budgets/{document=**} {
+        // Users can only read and write their own budgets
         allow read, write: if (request.auth != null && request.auth.uid == uid) || isAdmin();
       }
     }
