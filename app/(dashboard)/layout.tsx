@@ -111,7 +111,7 @@ function FloatingMobileNav() {
   );
 }
 
-function SidebarMobile({ scrollY }: { scrollY: any }) {
+function SidebarMobile({ scrollY }: { scrollY: unknown }) {
   // Legacy component kept for reference or secondary uses if needed
   return null;
 }
@@ -164,41 +164,8 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="h-screen bg-background text-foreground flex overflow-hidden relative">
-<<<<<<< HEAD
-      {/* BACKGROUND ELEMENTS */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        <motion.div
-          animate={{
-            x: [0, 40, 0],
-            y: [0, 60, 0],
-            scale: [1, 1.1, 1]
-          }}
-          transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute -top-[10%] -left-[10%] w-[50%] h-[50%] rounded-full bg-blue-500/10 blur-[120px]"
-        />
-        <motion.div
-          animate={{
-            x: [0, -50, 0],
-            y: [0, 40, 0],
-            scale: [1, 1.2, 1]
-          }}
-          transition={{ duration: 25, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-          className="absolute top-[20%] -right-[10%] w-[45%] h-[45%] rounded-full bg-cyan-400/10 blur-[120px]"
-        />
-        <motion.div
-          animate={{
-            x: [0, 30, 0],
-            y: [0, -50, 0],
-            scale: [1, 1.1, 1]
-          }}
-          transition={{ duration: 18, repeat: Infinity, ease: "easeInOut", delay: 5 }}
-          className="absolute -bottom-[10%] left-[20%] w-[40%] h-[40%] rounded-full bg-indigo-600/10 blur-[120px]"
-        />
-      </div>
-=======
       {/* PREMIUM BACKGROUND ELEMENTS */}
       <SoftAurora />
->>>>>>> origin/main
 
       <style>{`
         ::-webkit-scrollbar { width: 4px; background: transparent; }

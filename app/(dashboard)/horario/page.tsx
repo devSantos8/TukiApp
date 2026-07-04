@@ -655,7 +655,7 @@ export default function Horario() {
             <motion.div initial={{ y: "100%", scale: 1 }} animate={{ y: 0, scale: 1 }} exit={{ y: "100%", scale: 1 }} transition={{ type: "spring", damping: 25, stiffness: 180 }} className="w-full h-[92dvh] lg:h-auto lg:max-w-2xl bg-card border border-border/10 rounded-t-[3rem] lg:rounded-[3rem] flex flex-col shadow-2xl">
               
               <div className="p-6 flex items-center justify-between">
-                <button onClick={() => { if (batchStep > 1) setBatchStep(prev => (prev - 1) as any); else setIsBatchModalOpen(false); }} className="w-10 h-10 rounded-full bg-background border border-border/40 flex items-center justify-center shadow-sm"><ChevronLeft className="w-5 h-5" /></button>
+                <button onClick={() => { if (batchStep > 1) setBatchStep(prev => (prev - 1) as 1 | 2 | 3); else setIsBatchModalOpen(false); }} className="w-10 h-10 rounded-full bg-background border border-border/40 flex items-center justify-center shadow-sm"><ChevronLeft className="w-5 h-5" /></button>
                 <div className="flex flex-col items-center">
                   <span className="text-[10px] font-black uppercase opacity-30">Paso {batchStep} de 3</span>
                   <div className="flex gap-1 mt-1">

@@ -42,7 +42,7 @@ function SettingsRow({
   isDestructive,
   subtitle
 }: { 
-  icon: any, 
+  icon: React.ComponentType<{ className?: string }>, 
   iconColorClass: string, 
   title: string, 
   children?: React.ReactNode, 

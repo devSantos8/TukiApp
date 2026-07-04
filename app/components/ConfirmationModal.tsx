@@ -10,7 +10,7 @@ interface ConfirmationModalProps {
   title: string;
   description: string;
   confirmText: string;
-  icon: any;
+  icon: React.ComponentType<{ className?: string }>;
   danger?: boolean;
 }
 
