@@ -100,7 +100,9 @@ export function AdminUsersView({ userName }: { userName: string }) {
   };
 
   useEffect(() => {
-    void loadUsers();
+    setTimeout(() => {
+      void loadUsers();
+    }, 0);
   }, []);
 
   const selectedUser = useMemo(

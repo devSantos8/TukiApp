@@ -7,8 +7,6 @@ import {
   Plus,
   Trash2,
   Settings,
-  ChevronLeft,
-  ChevronRight,
   X,
   Check,
   Search,
@@ -16,13 +14,8 @@ import {
   List,
   Edit3,
   Package,
-  Layers,
-  Truck,
-  ArrowRight,
-  TrendingUp,
   Info
 } from "lucide-react";
-import { useSettings } from "@/app/contexts/SettingsContext";
 import { getCurrentUser } from "@/lib/auth";
 import {
   ProductDefinition,
@@ -39,7 +32,6 @@ const premiumFontStyle = {
 } as const;
 
 export default function CalculadoraPage() {
-  const { theme } = useSettings();
   const [products, setProducts] = useState<ProductDefinition[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -83,8 +75,6 @@ export default function CalculadoraPage() {
   useEffect(() => {
     if (!uid) return;
 
-    setIsLoading(true);
-
     const unsubscribeProducts = subscribeToProducts(
       uid,
       (fetchedProducts) => {
@@ -98,6 +88,12 @@ export default function CalculadoraPage() {
       uid,
       (fetchedCategories) => {
         setCategories(fetchedCategories);
+        setCategory(prev => {
+          if (fetchedCategories.length > 0 && !prev) {
+            return fetchedCategories[0];
+          }
+          return prev;
+        });
       },
       (err) => console.error("Error loading categories:", err)
     );
@@ -107,13 +103,6 @@ export default function CalculadoraPage() {
       unsubscribeCategories();
     };
   }, [uid]);
-
-  // Set default category
-  useEffect(() => {
-    if (categories.length > 0 && !category) {
-      setCategory(categories[0]);
-    }
-  }, [categories, category]);
 
   // Handle opening modal for editing
   const handleOpenEdit = (product: ProductDefinition) => {
@@ -455,7 +444,7 @@ export default function CalculadoraPage() {
               <Package className="w-8 h-8 text-muted-foreground/60" />
             </div>
             <h3 className="text-lg font-black text-foreground" style={premiumFontStyle}>No hay productos</h3>
-            <p className="text-xs text-muted-foreground mt-2 max-w-sm">No encontramos productos en tu catálogo para los filtros seleccionados. Presiona "Nuevo Producto" para empezar.</p>
+            <p className="text-xs text-muted-foreground mt-2 max-w-sm">No encontramos productos en tu catálogo para los filtros seleccionados. Presiona &quot;Nuevo Producto&quot; para empezar.</p>
           </div>
         ) : viewMode === "grid" ? (
           /* Grid View Layout */
@@ -899,7 +888,7 @@ export default function CalculadoraPage() {
                     <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60 ml-1">Unidad</label>
                     <select
                       value={calcLevel}
-                      onChange={(e) => setCalcLevel(e.target.value as any)}
+                      onChange={(e) => setCalcLevel(e.target.value as "unit" | "box" | "pallet" | "truck")}
                       className="w-full bg-muted/20 border-none rounded-2xl px-3 py-4 text-xs font-black outline-none focus:ring-2 focus:ring-primary/20 transition-all text-foreground"
                       style={premiumFontStyle}
                     >

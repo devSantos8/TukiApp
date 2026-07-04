@@ -18,10 +18,13 @@ export function NotificationControls() {
   useEffect(() => {
     let unsubscribe = () => {};
 
-    // Check PWA status
-    const standalone = window.matchMedia("(display-mode: standalone)").matches || (window.navigator as any).standalone === true;
-    setIsStandalone(standalone);
-    setIsIOS(/iPad|iPhone|iPod/.test(navigator.userAgent));
+    // Check PWA status in the next tick to avoid cascading render warn
+    setTimeout(() => {
+      const nav = window.navigator as Navigator & { standalone?: boolean };
+      const standalone = window.matchMedia("(display-mode: standalone)").matches || nav.standalone === true;
+      setIsStandalone(standalone);
+      setIsIOS(/iPad|iPhone|iPod/.test(navigator.userAgent));
+    }, 0);
 
     notificationsSupported().then((supported) => {
       if (!supported) return;

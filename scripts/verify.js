@@ -1,16 +1,19 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
+
 const { spawnSync } = require("child_process");
 
 const isDev = process.argv.includes("--dev");
+const cmd = process.platform === "win32" ? "npx.cmd" : "npx";
 
 console.log("\x1b[35m%s\x1b[0m", "\n🔍 Verificando estado del código (TypeScript & ESLint)...");
 
 // 1. Run TypeScript Compiler
 console.log("\x1b[36m%s\x1b[0m", "💡 Ejecutando verificación de tipos TypeScript...");
-const tscResult = spawnSync("npx", ["tsc", "--noEmit"], { shell: true, stdio: "inherit" });
+const tscResult = spawnSync(cmd, ["tsc", "--noEmit"], { stdio: "inherit" });
 
 // 2. Run ESLint
 console.log("\x1b[36m%s\x1b[0m", "💅 Ejecutando linter ESLint...");
-const eslintResult = spawnSync("npx", ["eslint", "."], { shell: true, stdio: "inherit" });
+const eslintResult = spawnSync(cmd, ["eslint", "."], { stdio: "inherit" });
 
 const tscFailed = tscResult.status !== 0;
 const eslintFailed = eslintResult.status !== 0;

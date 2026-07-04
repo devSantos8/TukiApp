@@ -17,7 +17,6 @@ import {
   TrendingDown,
   Info
 } from "lucide-react";
-import { useSettings } from "@/app/contexts/SettingsContext";
 import { getCurrentUser } from "@/lib/auth";
 import {
   Expense,
@@ -33,7 +32,6 @@ const premiumFontStyle = {
 } as const;
 
 export default function GastosPage() {
-  const { theme } = useSettings();
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -74,8 +72,6 @@ export default function GastosPage() {
   useEffect(() => {
     if (!uid) return;
     
-    setIsLoading(true);
-    
     const unsubscribeExpenses = subscribeToExpenses(
       uid,
       (fetchedExpenses) => {
@@ -89,6 +85,12 @@ export default function GastosPage() {
       uid,
       (fetchedCategories) => {
         setCategories(fetchedCategories);
+        setCategory(prev => {
+          if (fetchedCategories.length > 0 && !prev) {
+            return fetchedCategories[0];
+          }
+          return prev;
+        });
       },
       (err) => console.error("Error loading categories:", err)
     );
@@ -98,13 +100,6 @@ export default function GastosPage() {
       unsubscribeCategories();
     };
   }, [uid]);
-
-  // 2. Automatically select default category when modal opens or categories change
-  useEffect(() => {
-    if (categories.length > 0 && !category) {
-      setCategory(categories[0]);
-    }
-  }, [categories, category]);
 
   // 3. Auto-apply recurring expenses logic
   // Automatically runs when expenses or date changes. Checks if any recurring expense from previous months 
@@ -540,7 +535,7 @@ export default function GastosPage() {
                     <Receipt className="w-8 h-8 text-muted-foreground/60" />
                   </div>
                   <h3 className="text-lg font-black text-foreground" style={premiumFontStyle}>Sin gastos registrados</h3>
-                  <p className="text-xs text-muted-foreground mt-2 max-w-sm">No has ingresado ningún gasto para {monthLabel}. Presiona "Añadir Gasto" para empezar a registrar.</p>
+                  <p className="text-xs text-muted-foreground mt-2 max-w-sm">No has ingresado ningún gasto para {monthLabel}. Presiona &quot;Añadir Gasto&quot; para empezar a registrar.</p>
                 </div>
               ) : (
                 <div className="space-y-6">

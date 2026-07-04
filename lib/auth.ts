@@ -72,10 +72,11 @@ export const registerUser = async (
       name,
       role,
     };
-  } catch (error: any) {
+  } catch (error) {
+    const err = error as { code: string };
     throw new AuthError(
-      error.code,
-      getAuthErrorMessage(error.code),
+      err.code,
+      getAuthErrorMessage(err.code),
     );
   }
 };
@@ -105,10 +106,11 @@ export const loginUser = async (username: string, password: string) => {
       hourlyRate: profile?.hourlyRate || 5000,
       theme: profile?.theme || "blanco",
     };
-  } catch (error: any) {
+  } catch (error) {
+    const err = error as { code: string };
     throw new AuthError(
-      error.code,
-      getAuthErrorMessage(error.code),
+      err.code,
+      getAuthErrorMessage(err.code),
     );
   }
 };
@@ -116,9 +118,10 @@ export const loginUser = async (username: string, password: string) => {
 export const logoutUser = async () => {
   try {
     await signOut(auth);
-  } catch (error: any) {
+  } catch (error) {
+    const err = error as { code: string };
     throw new AuthError(
-      error.code,
+      err.code,
       "Error al cerrar sesión",
     );
   }

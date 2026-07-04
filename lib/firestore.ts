@@ -6,8 +6,6 @@ import {
   setDoc,
   updateDoc,
   deleteDoc,
-  query,
-  where,
   getDocs,
   Timestamp,
   onSnapshot,
