@@ -10,13 +10,15 @@ import {
   User,
   CalendarDays,
   Receipt,
-  Calculator
+  Calculator,
+  Wallet
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useSettings } from "@/app/contexts/SettingsContext";
 import { useModules } from "@/app/contexts/ModulesContext";
+import { logoutUser } from "@/lib/auth";
 
 export function Sidebar() {
   const pathname = usePathname();
@@ -25,8 +27,13 @@ export function Sidebar() {
   const isAdmin = userRole?.toLowerCase().includes("admin");
   const { enabledModules } = useModules();
 
-  const handleSignOut = () => {
-    router.push("/");
+  const handleSignOut = async () => {
+    try {
+      await logoutUser();
+      router.push("/");
+    } catch (error) {
+      console.error("Error al cerrar sesión:", error);
+    }
   };
 
   const getModuleIcon = (iconName: string) => {
@@ -34,6 +41,7 @@ export function Sidebar() {
       CalendarDays: <CalendarDays className="w-5 h-5" />,
       Receipt: <Receipt className="w-5 h-5" />,
       Calculator: <Calculator className="w-5 h-5" />,
+      Wallet: <Wallet className="w-5 h-5" />,
     };
     return icons[iconName] || <Home className="w-5 h-5" />;
   };

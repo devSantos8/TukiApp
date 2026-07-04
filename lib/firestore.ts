@@ -14,7 +14,7 @@ import {
   arrayRemove,
 } from "firebase/firestore";
 import { db } from "./firebase";
-import { ShiftData } from "@/app/contexts/SettingsContext";
+import { ShiftData, BudgetData } from "@/app/contexts/SettingsContext";
 
 // Types
 export interface UserProfile {
@@ -34,6 +34,7 @@ export interface UserProfile {
 // Collections
 const USERS_COLLECTION = "users";
 const SHIFTS_COLLECTION = "shifts";
+const BUDGETS_COLLECTION = "budgets";
 
 // ===== USER OPERATIONS =====
 export const createUserProfile = async (
@@ -242,6 +243,30 @@ export const deleteShift = async (uid: string, dateStr: string) => {
   }
 };
 
+// ===== BUDGETS OPERATIONS =====
+export const updateBudget = async (
+  uid: string,
+  monthStr: string,
+  budgetData: BudgetData,
+) => {
+  try {
+    const budgetRef = doc(
+      db,
+      USERS_COLLECTION,
+      uid,
+      BUDGETS_COLLECTION,
+      monthStr,
+    );
+    await setDoc(budgetRef, {
+      ...budgetData,
+      updatedAt: Timestamp.now(),
+    }, { merge: true });
+  } catch (error) {
+    console.error("Error updating budget:", error);
+    throw error;
+  }
+};
+
 // ===== REAL-TIME LISTENERS =====
 export const subscribeToUserProfile = (
   uid: string,
@@ -345,6 +370,25 @@ export const subscribeToModulesConfig = (
     modulesRef,
     (snap) => {
       onData(snap.exists() ? snap.data() as Record<string, unknown> : null);
+    },
+    onError,
+  );
+};
+
+export const subscribeToAllBudgets = (
+  uid: string,
+  onData: (budgets: Record<string, BudgetData>) => void,
+  onError: (error: Error) => void,
+): Unsubscribe => {
+  const budgetsRef = collection(db, USERS_COLLECTION, uid, BUDGETS_COLLECTION);
+  return onSnapshot(
+    budgetsRef,
+    (querySnap) => {
+      const budgets: Record<string, BudgetData> = {};
+      querySnap.forEach((doc) => {
+        budgets[doc.id] = doc.data() as BudgetData;
+      });
+      onData(budgets);
     },
     onError,
   );

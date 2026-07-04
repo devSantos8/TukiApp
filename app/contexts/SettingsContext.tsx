@@ -8,6 +8,7 @@ import {
   updateShift,
   subscribeToUserProfile,
   subscribeToAllShifts,
+  subscribeToAllBudgets,
 } from "@/lib/firestore";
 import { getCurrentUser, onAuthStateChange } from "@/lib/auth";
 import { auth } from "@/lib/firebase";
@@ -22,6 +23,22 @@ export interface CashBreakdown {
   c50: number; c100: number; c500: number;
   b1000: number; b2000: number; b5000: number; b10000: number; b20000: number;
   debit: number;
+}
+
+export type ExpenseCategory = "normal" | "capricho" | "obligatorio";
+
+export interface Expense {
+  id: string;
+  name: string;
+  amount: number;
+  category?: ExpenseCategory;
+  note?: string;
+  createdAt: string;
+}
+
+export interface BudgetData {
+  monthStr: string;
+  expenses: Expense[];
 }
 
 export interface ShiftData {
@@ -45,9 +62,12 @@ interface SettingsContextType {
   userRole: string;
   setUserRole: (role: string) => void;
   shiftsData: Record<string, ShiftData>;
+  setShiftsData: React.Dispatch<React.SetStateAction<Record<string, ShiftData>>>;
   addShift: (dateStr: string, shift: ShiftData) => Promise<void>;
   deleteShift: (dateStr: string) => Promise<void>;
   bulkAddShifts: (shifts: Record<string, ShiftData>) => Promise<void>;
+  budgetsData: Record<string, BudgetData>;
+  setBudgetsData: React.Dispatch<React.SetStateAction<Record<string, BudgetData>>>;
   theme: ThemeMode;
   setTheme: (t: ThemeMode) => void;
   isNavHidden: boolean;
@@ -81,6 +101,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [userName, setUserNameState] = useState(() => "Usuario");
   const [userRole, setUserRoleState] = useState(() => "Cajera");
   const [shiftsData, setShiftsData] = useState<Record<string, ShiftData>>({});
+  const [budgetsData, setBudgetsData] = useState<Record<string, BudgetData>>({});
   const [theme, setThemeState] = useState<ThemeMode>("blanco");
   const [isNavHidden, setIsNavHidden] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
@@ -89,19 +110,23 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let unsubscribeProfile: (() => void) | null = null;
     let unsubscribeShifts: (() => void) | null = null;
+    let unsubscribeBudgets: (() => void) | null = null;
 
     // Use Firebase's auth state listener to wait for user
     const unsubscribeAuth = onAuthStateChange((user) => {
       unsubscribeProfile?.();
       unsubscribeShifts?.();
+      unsubscribeBudgets?.();
       unsubscribeProfile = null;
       unsubscribeShifts = null;
+      unsubscribeBudgets = null;
 
       if (!user) {
         setHourlyRateState(5000);
         setUserNameState("Usuario");
         setUserRoleState("Cajera");
         setShiftsData({});
+        setBudgetsData({});
         setThemeState("blanco");
         document.documentElement.setAttribute("data-theme", "blanco");
         document.documentElement.classList.remove("dark");
@@ -119,6 +144,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
               setUserNameState("Usuario");
               setUserRoleState("Cajera");
               setShiftsData({});
+              setBudgetsData({});
               setThemeState("blanco");
               document.documentElement.setAttribute("data-theme", "blanco");
               document.documentElement.classList.remove("dark");
@@ -174,6 +200,15 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         (error) => console.error("Error loading shifts:", error),
       );
 
+      // Subscribe to budgets
+      unsubscribeBudgets = subscribeToAllBudgets(
+        user.uid,
+        (budgets) => {
+          setBudgetsData(budgets);
+        },
+        (error) => console.error("Error loading budgets:", error),
+      );
+
       setIsHydrated(true);
     });
 
@@ -181,6 +216,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       unsubscribeAuth();
       unsubscribeProfile?.();
       unsubscribeShifts?.();
+      unsubscribeBudgets?.();
     };
   }, []);
 
@@ -322,10 +358,11 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       hourlyRate, setHourlyRate, 
       userName, setUserName, 
       userRole, setUserRole, 
-      shiftsData, 
+      shiftsData, setShiftsData,
       addShift,
       deleteShift: deleteShiftLocal,
       bulkAddShifts,
+      budgetsData, setBudgetsData,
       theme, setTheme,
       isNavHidden, setIsNavHidden
     }}>

@@ -1,41 +1,129 @@
 "use client";
 
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 import { 
   DollarSign, 
-  Save, 
   User, 
   Briefcase, 
   ChevronLeft, 
   Camera, 
   Settings, 
-  Check,
   TrendingUp,
   Clock,
   LogOut,
-  Bell
+  Bell,
+  SunMoon,
+  ChevronRight,
+  ShieldCheck
 } from "lucide-react";
 import { useSettings } from "@/app/contexts/SettingsContext";
+import { useToast } from "@/app/contexts/ToastContext";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { NotificationControls } from "@/app/components/NotificationControls";
 import { AdminProfileView } from "@/app/components/admin/AdminProfileView";
 import { UserProfileModules } from "@/app/components/UserProfileModules";
+import { ThemeSwitcher } from "@/app/components/ThemeSwitcher";
+import { logoutUser } from "@/lib/auth";
+import { ConfirmationModal } from "@/app/components/ConfirmationModal";
 
 const premiumFontStyle = {
   fontFamily: "var(--font-inter), sans-serif",
 } as const;
 
+function SettingsRow({ 
+  icon: Icon, 
+  iconColorClass, 
+  title, 
+  children, 
+  onClick, 
+  isDestructive,
+  subtitle
+}: { 
+  icon: any, 
+  iconColorClass: string, 
+  title: string, 
+  children?: React.ReactNode, 
+  onClick?: () => void,
+  isDestructive?: boolean,
+  subtitle?: string
+}) {
+  return (
+    <div 
+      onClick={onClick}
+      className={cn(
+        "flex items-center justify-between p-5 min-h-[4.5rem] transition-colors group",
+        onClick && "cursor-pointer hover:bg-muted/30 active:bg-muted/50"
+      )}
+    >
+      <div className="flex items-center gap-4">
+        <div className={cn("w-10 h-10 rounded-full flex items-center justify-center shadow-sm", iconColorClass)}>
+          <Icon className="w-5 h-5" />
+        </div>
+        <div className="flex flex-col">
+          <span className={cn("text-base font-semibold tracking-tight", isDestructive ? "text-red-500" : "text-foreground")}>
+            {title}
+          </span>
+          {subtitle && (
+            <span className="text-xs text-muted-foreground font-medium mt-0.5">{subtitle}</span>
+          )}
+        </div>
+      </div>
+      <div className="flex items-center gap-3 text-muted-foreground">
+        {children}
+        {onClick && !isDestructive && <ChevronRight className="w-5 h-5 opacity-30 group-hover:opacity-100 transition-opacity" />}
+      </div>
+    </div>
+  );
+}
+
 export default function PerfilPage() {
-  const { hourlyRate, setHourlyRate, userName, setUserName, userRole, setUserRole, shiftsData } = useSettings();
+  const { hourlyRate, setHourlyRate, userName, setUserName, userRole, setUserRole, shiftsData, setIsNavHidden } = useSettings();
+  const { showToast } = useToast();
   const isAdmin = userRole?.toLowerCase().includes("admin");
   const [localRate, setLocalRate] = useState(() => hourlyRate.toString());
   const [localName, setLocalName] = useState(() => userName);
   const [localRole, setLocalRole] = useState(() => userRole);
-  const [saved, setSaved] = useState(false);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
   const router = useRouter();
+
+  // Hide nav when modal is open
+  useEffect(() => {
+    setIsNavHidden(showLogoutModal);
+    return () => setIsNavHidden(false);
+  }, [showLogoutModal, setIsNavHidden]);
+
+  // Handle auto-save on blur
+  const handleSaveName = () => {
+    if (localName.trim() && localName !== userName) {
+      setUserName(localName.trim());
+      showToast("Nombre actualizado");
+    }
+  };
+  const handleSaveRole = () => {
+    if (localRole.trim() && localRole !== userRole) {
+      setUserRole(localRole.trim());
+      showToast("Cargo actualizado");
+    }
+  };
+  const handleSaveRate = () => {
+    const parsed = parseInt(localRate, 10);
+    if (!isNaN(parsed) && parsed > 0 && parsed !== hourlyRate) {
+      setHourlyRate(parsed);
+      showToast("Valor por hora actualizado");
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await logoutUser();
+      router.push('/');
+    } catch (error) {
+      showToast("Error al cerrar sesión");
+    }
+  };
 
   const totalEarnings = Object.values(shiftsData).reduce((acc, s) => acc + s.earnings, 0);
   const totalHours = Object.values(shiftsData).reduce((acc, s) => {
@@ -50,177 +138,170 @@ export default function PerfilPage() {
     return <AdminProfileView />;
   }
 
-  const handleSave = () => {
-    const parsed = parseInt(localRate, 10);
-    if (!isNaN(parsed) && parsed > 0) setHourlyRate(parsed);
-    if (localName.trim()) setUserName(localName.trim());
-    if (localRole.trim()) setUserRole(localRole.trim());
-    
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
-  };
-
   return (
     <motion.div 
-      initial={{ opacity: 0, scale: 0.98 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.98 }}
-      className="relative z-10 w-full min-h-screen pb-10"
-      style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}
+      initial={{ opacity: 0, y: 15 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -15 }}
+      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+      className="relative z-10 px-4 sm:px-6 lg:px-12 pt-[max(2.5rem,env(safe-area-inset-top))] pb-6"
     >
-      <div className="max-w-[1200px] mx-auto px-4 lg:px-8 space-y-8">
+      <div className="max-w-2xl lg:max-w-5xl mx-auto space-y-8 lg:space-y-10">
         
-        {/* HEADER & NAV */}
-        <div className="flex items-center justify-between">
-          <Link 
-            href="/dashboard"
-            className="w-12 h-12 rounded-full bg-card/40 backdrop-blur-xl border border-border/40 flex items-center justify-center shadow-sm active:scale-90 transition-transform"
-          >
-            <ChevronLeft className="w-6 h-6" />
-          </Link>
-          <div className="flex items-center gap-3">
-            <button className="w-12 h-12 rounded-full bg-card/40 backdrop-blur-xl border border-border/40 flex items-center justify-center text-muted-foreground"><Bell className="w-5 h-5" /></button>
-            <button className="w-12 h-12 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-500" onClick={() => router.push('/')}><LogOut className="w-5 h-5" /></button>
-          </div>
-        </div>
+        {/* iOS Large Title Header */}
+        <header className="flex items-center justify-between pb-2">
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tighter text-foreground" style={premiumFontStyle}>
+            Perfil
+          </h1>
+        </header>
 
-        {/* HERO SECTION - PROFILE AVATAR */}
-        <section className="flex flex-col items-center text-center space-y-4">
-          <div className="relative group">
-            <div className="w-32 h-32 lg:w-40 lg:h-40 rounded-[3.5rem] bg-gradient-to-tr from-primary to-secondary p-1 shadow-2xl shadow-primary/20 transition-transform group-hover:scale-105 duration-500">
-              <div className="w-full h-full rounded-[3.3rem] bg-card flex items-center justify-center overflow-hidden">
-                <span className="text-4xl lg:text-5xl font-black text-foreground" style={premiumFontStyle}>{localName.charAt(0).toUpperCase()}</span>
-              </div>
-            </div>
-            <button className="absolute bottom-1 right-1 w-10 h-10 rounded-2xl bg-foreground text-background flex items-center justify-center shadow-xl border-4 border-[#fafafa] dark:border-[#080808] active:scale-90 transition-transform">
-              <Camera className="w-4 h-4" />
-            </button>
+        {/* HERO SECTION - PROFILE AVATAR (AIRBNB STYLE) */}
+        <section className="flex items-center justify-between bg-card p-6 rounded-[2rem] shadow-sm border border-border/40">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-2xl lg:text-3xl font-black tracking-tight text-foreground" style={premiumFontStyle}>
+              {localName || "Usuario"}
+            </h2>
+            <p className="text-sm font-medium text-muted-foreground">
+              {localRole || "Configura tu puesto"}
+            </p>
           </div>
-          <div className="space-y-1">
-            <h1 className="text-4xl lg:text-5xl font-black tracking-tighter text-foreground" style={premiumFontStyle}>{localName || "Tu Nombre"}</h1>
-            <p className="text-xs font-black uppercase tracking-[0.2em] text-muted-foreground/60">{localRole || "Puesto de Trabajo"}</p>
+          <div className="relative group cursor-pointer active:scale-95 transition-transform shrink-0">
+            <div className="w-20 h-20 lg:w-24 lg:h-24 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 text-white">
+              <span className="text-3xl font-black" style={premiumFontStyle}>
+                {localName.charAt(0).toUpperCase()}
+              </span>
+            </div>
+            <div className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-card text-foreground flex items-center justify-center shadow-md border border-border/50 group-hover:scale-110 transition-transform">
+              <Camera className="w-4 h-4 text-muted-foreground" />
+            </div>
           </div>
         </section>
 
-        {/* BENTO GRID CONTENT */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
+        {/* GRID LAYOUT PARA ESCRITORIO */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 items-start">
           
-          {/* PERSONAL INFO CARD */}
-          <motion.div 
-            whileHover={{ y: -5 }}
-            className="lg:col-span-7 bg-card/30 backdrop-blur-2xl border border-border/40 rounded-[2.5rem] p-6 lg:p-10 space-y-8"
-          >
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary"><User className="w-6 h-6" /></div>
-              <h2 className="text-xl font-black tracking-tight" style={premiumFontStyle}>Información Personal</h2>
-            </div>
-
-            <div className="space-y-6">
-              <div className="space-y-2">
-                <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/50 ml-1">Nombre de Usuario</label>
-                <div className="relative group">
-                  <User className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground/40 group-focus-within:text-primary transition-colors" />
-                  <input 
-                    type="text" 
-                    value={localName} 
-                    onChange={(e) => setLocalName(e.target.value)}
-                    className="w-full bg-muted/20 border-none rounded-3xl pl-14 pr-6 py-5 text-lg font-black outline-none focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-muted-foreground/20"
-                    placeholder="Tu nombre aquí"
-                    style={premiumFontStyle}
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/50 ml-1">Cargo Actual</label>
-                <div className="relative group">
-                  <Briefcase className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground/40 group-focus-within:text-primary transition-colors" />
-                  <input 
-                    type="text" 
-                    value={localRole} 
-                    onChange={(e) => setLocalRole(e.target.value)}
-                    className="w-full bg-muted/20 border-none rounded-3xl pl-14 pr-6 py-5 text-lg font-black outline-none focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-muted-foreground/20"
-                    placeholder="Ej: Cajera Senior"
-                    style={premiumFontStyle}
-                  />
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* FINANCES CARD */}
-          <motion.div 
-            whileHover={{ y: -5 }}
-            className="lg:col-span-5 bg-foreground text-background rounded-[2.5rem] p-6 lg:p-10 flex flex-col justify-between overflow-hidden relative"
-          >
-            <div className="relative z-10 space-y-6">
-              <div className="flex items-center gap-4 text-background/60">
-                <div className="w-12 h-12 rounded-2xl bg-background/10 flex items-center justify-center text-background"><DollarSign className="w-6 h-6" /></div>
-                <h2 className="text-xl font-black tracking-tight" style={premiumFontStyle}>Tarifa Base</h2>
-              </div>
-              
-              <div className="space-y-2">
-                <label className="text-[10px] font-black uppercase tracking-widest opacity-40 ml-1">Pago por Hora (CLP)</label>
-                <div className="flex items-end gap-2">
-                  <span className="text-4xl lg:text-5xl font-black tracking-tighter" style={premiumFontStyle}>$</span>
-                  <input 
-                    type="number" 
-                    value={localRate} 
-                    onChange={(e) => setLocalRate(e.target.value)}
-                    className="bg-transparent border-none p-0 text-4xl lg:text-6xl font-black outline-none w-full tracking-tighter"
-                    style={premiumFontStyle}
-                  />
-                </div>
-              </div>
-            </div>
+          {/* COLUMNA 1 */}
+          <div className="space-y-8 lg:space-y-10">
+            {/* INFORMACIÓN PERSONAL */}
+            <div className="space-y-3">
+          <h3 className="text-sm font-bold tracking-tight text-foreground/80 px-2" style={premiumFontStyle}>
+            Información
+          </h3>
+          <div className="bg-card border border-border/40 rounded-[2rem] divide-y divide-border/30 shadow-sm overflow-hidden">
+            <SettingsRow icon={User} iconColorClass="bg-blue-500/10 text-blue-600 dark:text-blue-400" title="Nombre">
+              <input 
+                type="text" 
+                value={localName} 
+                onChange={(e) => setLocalName(e.target.value)}
+                onBlur={handleSaveName}
+                className="bg-transparent text-right text-base text-muted-foreground font-medium outline-none w-48 focus:text-foreground transition-colors"
+                placeholder="Nombre"
+              />
+            </SettingsRow>
             
-            <motion.button 
-              onClick={handleSave}
-              className={cn(
-                "relative z-10 w-full h-16 rounded-3xl font-black text-sm flex items-center justify-center gap-3 mt-12 transition-all active:scale-95",
-                saved ? "bg-green-500 text-white shadow-lg shadow-green-500/20" : "bg-background text-foreground shadow-xl"
-              )}
-            >
-              {saved ? <Check className="w-5 h-5" /> : <Save className="w-5 h-5" />}
-              {saved ? "Guardado" : "Actualizar"}
-            </motion.button>
+            <SettingsRow icon={Briefcase} iconColorClass="bg-purple-500/10 text-purple-600 dark:text-purple-400" title="Cargo">
+              <input 
+                type="text" 
+                value={localRole} 
+                onChange={(e) => setLocalRole(e.target.value)}
+                onBlur={handleSaveRole}
+                className="bg-transparent text-right text-base text-muted-foreground font-medium outline-none w-48 focus:text-foreground transition-colors"
+                placeholder="Cargo"
+              />
+            </SettingsRow>
 
-            <DollarSign className="absolute -right-10 -bottom-10 w-48 h-48 opacity-10 rotate-12 pointer-events-none" />
-          </motion.div>
-
-          {/* STATS QUICK VIEW */}
-          <div className="lg:col-span-12 grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-card/20 backdrop-blur-xl border border-border/40 rounded-[2rem] p-6 flex flex-col items-center justify-center text-center">
-              <div className="p-3 bg-green-500/10 text-green-500 rounded-2xl mb-3"><TrendingUp className="w-5 h-5" /></div>
-              <p className="text-[10px] font-black uppercase text-muted-foreground/40 mb-1">Total Ganado</p>
-              <p className="text-xl font-black" style={premiumFontStyle}>${totalEarnings.toLocaleString('es-CL')}</p>
-            </div>
-            <div className="bg-card/20 backdrop-blur-xl border border-border/40 rounded-[2rem] p-6 flex flex-col items-center justify-center text-center">
-              <div className="p-3 bg-blue-500/10 text-blue-500 rounded-2xl mb-3"><Clock className="w-5 h-5" /></div>
-              <p className="text-[10px] font-black uppercase text-muted-foreground/40 mb-1">Horas Totales</p>
-              <p className="text-xl font-black" style={premiumFontStyle}>{Math.round(totalHours)}h</p>
-            </div>
-            <div className="bg-card/20 backdrop-blur-xl border border-border/40 rounded-[2rem] p-6 flex flex-col items-center justify-center text-center">
-              <div className="p-3 bg-purple-500/10 text-purple-500 rounded-2xl mb-3"><Settings className="w-5 h-5" /></div>
-              <p className="text-[10px] font-black uppercase text-muted-foreground/40 mb-1">Días Registrados</p>
-              <p className="text-xl font-black" style={premiumFontStyle}>{Object.keys(shiftsData).length}</p>
-            </div>
-            <div className="bg-card/20 backdrop-blur-xl border border-border/40 rounded-[2rem] p-6 flex flex-col items-center justify-center text-center">
-              <div className="p-3 bg-indigo-500/10 text-indigo-500 rounded-2xl mb-3"><Check className="w-5 h-5" /></div>
-              <p className="text-[10px] font-black uppercase text-muted-foreground/40 mb-1">Estado</p>
-              <p className="text-xl font-black text-green-500" style={premiumFontStyle}>Activo</p>
+            <SettingsRow icon={DollarSign} iconColorClass="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" title="Pago por Hora">
+              <div className="flex items-center justify-end bg-muted/30 px-4 py-2 rounded-2xl border border-border/50">
+                <span className="text-foreground font-bold">$</span>
+                <input 
+                  type="number" 
+                  value={localRate} 
+                  onChange={(e) => setLocalRate(e.target.value)}
+                  onBlur={handleSaveRate}
+                  className="bg-transparent text-right text-base text-foreground font-black outline-none w-20 ml-1"
+                  placeholder="0"
+                />
+              </div>
+            </SettingsRow>
+          </div>
             </div>
           </div>
 
-          <div className="lg:col-span-12">
-            <UserProfileModules />
+          {/* AJUSTES & NOTIFICACIONES (Movido a columna 1) */}
+          <div className="space-y-3">
+            <h3 className="text-sm font-bold tracking-tight text-foreground/80 px-2" style={premiumFontStyle}>
+              Preferencias
+            </h3>
+            <div className="bg-card border border-border/40 rounded-[2rem] divide-y divide-border/30 shadow-sm overflow-hidden flex flex-col">
+              
+              <div className="flex items-center justify-between p-5 min-h-[4.5rem]">
+                <div className="flex items-center gap-4">
+                  <div className="w-10 h-10 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shadow-sm">
+                    <SunMoon className="w-5 h-5" />
+                  </div>
+                  <span className="text-base font-semibold tracking-tight text-foreground">Aspecto Visual</span>
+                </div>
+                <div className="scale-90 origin-right">
+                  <ThemeSwitcher />
+                </div>
+              </div>
+
+              <UserProfileModules />
+
+              <NotificationControls />
+            </div>
           </div>
-
-          <NotificationControls />
-
         </div>
 
+        {/* COLUMNA 2 */}
+        <div className="space-y-8 lg:space-y-10">
+          {/* ESTADÍSTICAS */}
+          <div className="space-y-3">
+          <h3 className="text-sm font-bold tracking-tight text-foreground/80 px-2" style={premiumFontStyle}>
+            Resumen Histórico
+          </h3>
+          <div className="bg-card border border-border/40 rounded-[2rem] divide-y divide-border/30 shadow-sm overflow-hidden">
+            <SettingsRow icon={TrendingUp} iconColorClass="bg-indigo-500/10 text-indigo-600 dark:text-indigo-400" title="Total Recaudado">
+              <span className="text-base font-bold">${totalEarnings.toLocaleString('es-CL')}</span>
+            </SettingsRow>
+            
+            <SettingsRow icon={Clock} iconColorClass="bg-sky-500/10 text-sky-600 dark:text-sky-400" title="Horas Trabajadas">
+              <span className="text-base font-bold">{Math.round(totalHours)}h</span>
+            </SettingsRow>
+
+            <SettingsRow icon={ShieldCheck} iconColorClass="bg-rose-500/10 text-rose-600 dark:text-rose-400" title="Días Registrados">
+              <span className="text-base font-bold">{Object.keys(shiftsData).length}</span>
+            </SettingsRow>
+          </div>
+          </div>
+
+          {/* ACCIONES DE CUENTA */}
+          <div className="pt-2">
+            <div className="bg-card border border-red-500/20 rounded-[2rem] shadow-sm overflow-hidden hover:bg-red-500/5 transition-colors">
+              <SettingsRow 
+                icon={LogOut} 
+                iconColorClass="bg-red-500/10 text-red-500" 
+                title="Cerrar Sesión" 
+                isDestructive
+                onClick={() => setShowLogoutModal(true)} 
+              />
+            </div>
+          </div>
+        </div>
+        
+        <p className="text-xs text-center text-muted-foreground/40 mt-10 font-medium">Tuki App v1.0.0</p>
       </div>
+
+      <ConfirmationModal 
+        isOpen={showLogoutModal} 
+        onClose={() => setShowLogoutModal(false)} 
+        onConfirm={handleLogout}
+        title="¿Cerrar sesión?"
+        description="Tendrás que volver a ingresar tu correo y contraseña la próxima vez."
+        confirmText="Sí, cerrar sesión"
+        icon={LogOut}
+        danger={true}
+      />
     </motion.div>
   );
 }

@@ -3,7 +3,7 @@
 import React, { useEffect } from "react";
 import { Sidebar } from "@/app/components/sidebar";
 import { SettingsProvider, useSettings } from "@/app/contexts/SettingsContext";
-import { Home, Briefcase, LogOut, User, Users, CalendarDays, Receipt, Calculator } from "lucide-react";
+import { Home, Briefcase, LogOut, User, Users, CalendarDays, Receipt, Calculator, Wallet } from "lucide-react";
 import { ModulesProvider, useModules } from "@/app/contexts/ModulesContext";
 import { MODULE_REGISTRY } from "@/app/modules/registry";
 import Link from "next/link";
@@ -11,6 +11,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence, useSpring, useTransform, useScroll, useMotionValueEvent } from "framer-motion";
 import { onAuthStateChange } from "@/lib/auth";
+import SoftAurora from "@/app/components/SoftAurora";
 
 function NavItem({ item, isActive }: { item: { path: string; icon: React.ReactNode; label: string }; isActive: boolean }) {
   const spring = useSpring(1, { stiffness: 400, damping: 30 });
@@ -49,6 +50,7 @@ const getModuleIcon = (iconName: string) => {
     CalendarDays: <CalendarDays className="w-5 h-5" />,
     Receipt: <Receipt className="w-5 h-5" />,
     Calculator: <Calculator className="w-5 h-5" />,
+    Wallet: <Wallet className="w-5 h-5" />,
   };
   return icons[iconName] || <Home className="w-5 h-5" />;
 };
@@ -78,7 +80,7 @@ function FloatingMobileNav() {
           initial={{ y: 100, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 100, opacity: 0 }}
-          transition={{ type: "spring", damping: 25, stiffness: 300 }}
+          transition={{ type: "spring", stiffness: 300, damping: 30 }}
           className="fixed bottom-8 left-0 right-0 z-[100] flex justify-center lg:hidden px-6"
         >
           <nav className="relative flex items-center gap-1 bg-black/80 dark:bg-white/10 backdrop-blur-3xl p-2 rounded-[2.5rem] border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.3)]">
@@ -162,6 +164,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="h-screen bg-background text-foreground flex overflow-hidden relative">
+<<<<<<< HEAD
       {/* BACKGROUND ELEMENTS */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
         <motion.div
@@ -192,6 +195,10 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
           className="absolute -bottom-[10%] left-[20%] w-[40%] h-[40%] rounded-full bg-indigo-600/10 blur-[120px]"
         />
       </div>
+=======
+      {/* PREMIUM BACKGROUND ELEMENTS */}
+      <SoftAurora />
+>>>>>>> origin/main
 
       <style>{`
         ::-webkit-scrollbar { width: 4px; background: transparent; }
