@@ -3,7 +3,9 @@
 import React, { useEffect } from "react";
 import { Sidebar } from "@/app/components/sidebar";
 import { SettingsProvider, useSettings } from "@/app/contexts/SettingsContext";
-import { Home, Briefcase, LogOut, User, Users, CalendarDays } from "lucide-react";
+import { Home, Briefcase, LogOut, User, Users, CalendarDays, Receipt, Calculator } from "lucide-react";
+import { ModulesProvider, useModules } from "@/app/contexts/ModulesContext";
+import { MODULE_REGISTRY } from "@/app/modules/registry";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -42,14 +44,29 @@ function NavItem({ item, isActive }: { item: { path: string; icon: React.ReactNo
   );
 }
 
+const getModuleIcon = (iconName: string) => {
+  const icons: Record<string, React.ReactNode> = {
+    CalendarDays: <CalendarDays className="w-5 h-5" />,
+    Receipt: <Receipt className="w-5 h-5" />,
+    Calculator: <Calculator className="w-5 h-5" />,
+  };
+  return icons[iconName] || <Home className="w-5 h-5" />;
+};
+
 function FloatingMobileNav() {
   const pathname = usePathname();
   const { userRole, isNavHidden } = useSettings();
   const isAdmin = userRole?.toLowerCase().includes("admin");
+  const { enabledModules } = useModules();
 
   const navItems = [
     { path: "/dashboard", icon: isAdmin ? <Briefcase className="w-5 h-5" /> : <Home className="w-5 h-5" />, label: isAdmin ? "Panel" : "Inicio" },
-    { path: isAdmin ? "/usuarios" : "/horario", icon: isAdmin ? <Users className="w-5 h-5" /> : <CalendarDays className="w-5 h-5" />, label: isAdmin ? "Usuarios" : "Horario" },
+    ...(isAdmin ? [{ path: "/usuarios", icon: <Users className="w-5 h-5" />, label: "Usuarios" }] : []),
+    ...enabledModules.map((mod) => ({
+      path: mod.route,
+      icon: getModuleIcon(mod.icon),
+      label: mod.name,
+    })),
     { path: "/perfil", icon: <User className="w-5 h-5" />, label: isAdmin ? "Admin" : "Perfil" },
   ];
 
@@ -131,6 +148,17 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
   const { isNavHidden } = useSettings();
   const mainRef = React.useRef<HTMLElement>(null);
   const { scrollY } = useScroll({ container: mainRef });
+  const pathname = usePathname();
+  const router = useRouter();
+  const { isModuleEnabled } = useModules();
+
+  // Protect module routes - redirect if module is disabled
+  useEffect(() => {
+    const currentModule = MODULE_REGISTRY.find((m) => pathname === m.route);
+    if (currentModule && !isModuleEnabled(currentModule.id)) {
+      router.replace("/dashboard");
+    }
+  }, [pathname, isModuleEnabled, router]);
 
   return (
     <div className="h-screen bg-background text-foreground flex overflow-hidden relative">
@@ -206,7 +234,9 @@ export default function DashboardLayout({
   return (
     <ProtectedLayout>
       <SettingsProvider>
-        <DashboardLayoutContent>{children}</DashboardLayoutContent>
+        <ModulesProvider>
+          <DashboardLayoutContent>{children}</DashboardLayoutContent>
+        </ModulesProvider>
       </SettingsProvider>
     </ProtectedLayout>
   );

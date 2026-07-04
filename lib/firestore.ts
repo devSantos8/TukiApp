@@ -311,3 +311,43 @@ export const subscribeToAllShiftsAcrossUsers = (
     onError,
   );
 };
+
+// ===== MODULES CONFIGURATION =====
+const CONFIG_COLLECTION = "config";
+const MODULES_DOC = "modules";
+
+export const getModulesConfig = async (uid: string): Promise<Record<string, unknown> | null> => {
+  try {
+    const modulesRef = doc(db, USERS_COLLECTION, uid, CONFIG_COLLECTION, MODULES_DOC);
+    const modulesSnap = await getDoc(modulesRef);
+    return modulesSnap.exists() ? modulesSnap.data() as Record<string, unknown> : null;
+  } catch (error) {
+    console.error("Error getting modules config:", error);
+    throw error;
+  }
+};
+
+export const setModulesConfig = async (uid: string, config: Record<string, unknown>): Promise<void> => {
+  try {
+    const modulesRef = doc(db, USERS_COLLECTION, uid, CONFIG_COLLECTION, MODULES_DOC);
+    await setDoc(modulesRef, config, { merge: true });
+  } catch (error) {
+    console.error("Error setting modules config:", error);
+    throw error;
+  }
+};
+
+export const subscribeToModulesConfig = (
+  uid: string,
+  onData: (config: Record<string, unknown> | null) => void,
+  onError: (error: Error) => void,
+): Unsubscribe => {
+  const modulesRef = doc(db, USERS_COLLECTION, uid, CONFIG_COLLECTION, MODULES_DOC);
+  return onSnapshot(
+    modulesRef,
+    (snap) => {
+      onData(snap.exists() ? snap.data() as Record<string, unknown> : null);
+    },
+    onError,
+  );
+};

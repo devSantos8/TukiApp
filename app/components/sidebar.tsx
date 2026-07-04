@@ -7,30 +7,47 @@ import {
   Home,
   Users,
   LayoutDashboard,
-  User
+  User,
+  CalendarDays,
+  Receipt,
+  Calculator
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useSettings } from "@/app/contexts/SettingsContext";
+import { useModules } from "@/app/contexts/ModulesContext";
 
 export function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const { userRole } = useSettings();
   const isAdmin = userRole?.toLowerCase().includes("admin");
+  const { enabledModules } = useModules();
 
   const handleSignOut = () => {
     router.push("/");
+  };
+
+  const getModuleIcon = (iconName: string) => {
+    const icons: Record<string, React.ReactNode> = {
+      CalendarDays: <CalendarDays className="w-5 h-5" />,
+      Receipt: <Receipt className="w-5 h-5" />,
+      Calculator: <Calculator className="w-5 h-5" />,
+    };
+    return icons[iconName] || <Home className="w-5 h-5" />;
   };
 
   const navItems = [
     isAdmin
       ? { path: "/dashboard", icon: <LayoutDashboard className="w-5 h-5" />, label: "Panel" }
       : { path: "/dashboard", icon: <Home className="w-5 h-5" />, label: "Resumen" },
-    isAdmin
-      ? { path: "/usuarios", icon: <Users className="w-5 h-5" />, label: "Usuarios" }
-      : { path: "/horario", icon: <Users className="w-5 h-5" />, label: "Horario" },
+    ...(isAdmin ? [{ path: "/usuarios", icon: <Users className="w-5 h-5" />, label: "Usuarios" }] : []),
+    ...enabledModules.map((mod) => ({
+      path: mod.route,
+      icon: getModuleIcon(mod.icon),
+      label: mod.name,
+    })),
     { path: "/perfil", icon: <User className="w-5 h-5" />, label: isAdmin ? "Admin" : "Perfil" },
   ];
 

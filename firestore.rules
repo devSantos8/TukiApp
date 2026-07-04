@@ -17,6 +17,11 @@ service cloud.firestore {
         // Users can only read and write their own shifts
         allow read, write: if (request.auth != null && request.auth.uid == uid) || isAdmin();
       }
+
+      // Subcollection for user config (modules, preferences)
+      match /config/{document=**} {
+        allow read, write: if (request.auth != null && request.auth.uid == uid) || isAdmin();
+      }
     }
     
     // Deny all other access

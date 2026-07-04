@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { NotificationControls } from "@/app/components/NotificationControls";
 import { AdminProfileView } from "@/app/components/admin/AdminProfileView";
+import { UserProfileModules } from "@/app/components/UserProfileModules";
 
 const premiumFontStyle = {
   fontFamily: "var(--font-inter), sans-serif",
@@ -209,6 +210,10 @@ export default function PerfilPage() {
               <p className="text-[10px] font-black uppercase text-muted-foreground/40 mb-1">Estado</p>
               <p className="text-xl font-black text-green-500" style={premiumFontStyle}>Activo</p>
             </div>
+          </div>
+
+          <div className="lg:col-span-12">
+            <UserProfileModules />
           </div>
 
           <NotificationControls />
