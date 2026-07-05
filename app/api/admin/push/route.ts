@@ -13,9 +13,10 @@ export async function POST(request: Request) {
     let decodedToken;
     try {
       decodedToken = await auth.verifyIdToken(token);
-    } catch (e: any) {
-      console.error("Token Verification Error:", e.message || e);
-      return NextResponse.json({ error: "Token inválido", details: e.message }, { status: 401 });
+    } catch (e: unknown) {
+      const err = e as { message?: string };
+      console.error("Token Verification Error:", err.message || e);
+      return NextResponse.json({ error: "Token inválido", details: err.message }, { status: 401 });
     }
 
     // Check if the user is an admin by querying Firestore
@@ -62,8 +63,9 @@ export async function POST(request: Request) {
       failureCount: response.failureCount 
     });
 
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const err = error as { message?: string };
     console.error("Error enviando push:", error);
-    return NextResponse.json({ error: error.message || "Error interno" }, { status: 500 });
+    return NextResponse.json({ error: err.message || "Error interno" }, { status: 500 });
   }
 }

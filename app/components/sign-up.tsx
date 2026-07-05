@@ -124,10 +124,10 @@ const OrbitField = () => (
       <circle cx="170" cy="170" r="150" stroke="#d8d8d8" strokeWidth="0.75" opacity="0.5" />
       <circle cx="170" cy="170" r="90" stroke="#d8d8d8" strokeWidth="0.75" opacity="0.5" />
       {Array.from({ length: 12 }, (_, i) => i * 30).map(a => (
-        <circle key={`o${a}`} cx={170 + 150 * Math.cos(a * Math.PI / 180)} cy={170 + 150 * Math.sin(a * Math.PI / 180)} r="2" fill="#d0d0d0" opacity="0.35" />
+        <circle key={`o${a}`} cx={(170 + 150 * Math.cos(a * Math.PI / 180)).toFixed(4)} cy={(170 + 150 * Math.sin(a * Math.PI / 180)).toFixed(4)} r="2" fill="#d0d0d0" opacity="0.35" />
       ))}
       {Array.from({ length: 8 }, (_, i) => i * 45).map(a => (
-        <circle key={`i${a}`} cx={170 + 90 * Math.cos(a * Math.PI / 180)} cy={170 + 90 * Math.sin(a * Math.PI / 180)} r="1.5" fill="#d0d0d0" opacity="0.35" />
+        <circle key={`i${a}`} cx={(170 + 90 * Math.cos(a * Math.PI / 180)).toFixed(4)} cy={(170 + 90 * Math.sin(a * Math.PI / 180)).toFixed(4)} r="1.5" fill="#d0d0d0" opacity="0.35" />
       ))}
     </svg>
     {ORBIT_DATA.map((d, i) => {
@@ -135,9 +135,9 @@ const OrbitField = () => (
       const y = 170 + d.r * Math.sin((d.angle * Math.PI) / 180);
       const IconComp = d.Icon;
       return (
-        <div key={i} className="absolute" style={{ left: x, top: y, width: d.size, height: d.size, transform: 'translate(-50%, -50%)' }}>
+        <div key={i} className="absolute" style={{ left: `${x.toFixed(4)}px`, top: `${y.toFixed(4)}px`, width: `${d.size}px`, height: `${d.size}px`, transform: 'translate(-50%, -50%)' }}>
           <motion.div animate={{ y: [0, -8, 0] }} transition={{ duration: 3 + (i % 3) * 0.5, repeat: Infinity, ease: 'easeInOut', delay: d.delay }}>
-            <div className="rounded-full flex items-center justify-center" style={{ width: d.size, height: d.size, backgroundColor: d.bg, boxShadow: '0 4px 16px rgba(0,0,0,0.08)' }}>
+            <div className="rounded-full flex items-center justify-center" style={{ width: `${d.size}px`, height: `${d.size}px`, backgroundColor: d.bg, boxShadow: '0 4px 16px rgba(0,0,0,0.08)' }}>
               <IconComp style={{ width: '48%', height: '48%', color: d.color }} />
             </div>
           </motion.div>
