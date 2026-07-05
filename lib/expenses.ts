@@ -130,7 +130,7 @@ export const subscribeToExpenseCategories = (
   onData: (categories: string[]) => void,
   onError: (error: Error) => void,
 ): Unsubscribe => {
-  const categoriesRef = doc(db, USERS_COLLECTION, uid, CATEGORIES_DOC);
+  const categoriesRef = doc(db, USERS_COLLECTION, uid, "config", CATEGORIES_DOC);
   
   return onSnapshot(
     categoriesRef,
@@ -161,7 +161,7 @@ export const updateExpenseCategories = async (
   categories: string[],
 ): Promise<void> => {
   try {
-    const categoriesRef = doc(db, USERS_COLLECTION, uid, CATEGORIES_DOC);
+    const categoriesRef = doc(db, USERS_COLLECTION, uid, "config", CATEGORIES_DOC);
     await setDoc(categoriesRef, { items: categories });
   } catch (error) {
     console.error("Error updating expense categories:", error);
