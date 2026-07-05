@@ -24,7 +24,7 @@ import {
   Settings,
 } from "lucide-react";
 import { doc, setDoc, onSnapshot } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { db, auth } from "@/lib/firebase";
 import { MODULE_REGISTRY } from "@/app/modules/registry";
 import type { ModulesState } from "@/app/modules/types";
 import { fetchAdminUsers, updateAdminUser } from "@/lib/admin-users";
@@ -196,7 +196,9 @@ export function AdminUsersView({ userName }: { userName: string }) {
     setError("");
     try {
       const data = await fetchAdminUsers();
-      setUsers(data);
+      const currentUserUid = auth.currentUser?.uid;
+      const filteredData = currentUserUid ? data.filter((u) => u.uid !== currentUserUid) : data;
+      setUsers(filteredData);
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudieron cargar los usuarios");
     } finally {
