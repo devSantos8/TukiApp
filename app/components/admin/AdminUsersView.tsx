@@ -18,7 +18,15 @@ import {
   Sparkles,
   User,
   X,
+  CalendarDays,
+  Receipt,
+  Calculator,
+  Settings,
 } from "lucide-react";
+import { doc, setDoc, onSnapshot } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { MODULE_REGISTRY } from "@/app/modules/registry";
+import type { ModulesState } from "@/app/modules/types";
 import { fetchAdminUsers, updateAdminUser } from "@/lib/admin-users";
 import type { UserProfile } from "@/lib/firestore";
 import { cn } from "@/lib/utils";
@@ -38,6 +46,7 @@ import {
   TableScrollContainer,
   Selection,
   SortDescriptor,
+  Switch,
 } from "@heroui/react";
 import { Icon } from "@iconify/react";
 
@@ -67,6 +76,97 @@ function SortableColumnHeader({
         />
       )}
     </span>
+  );
+}
+
+function UserModulesEditor({ uid }: { uid: string }) {
+  const [modulesState, setModulesState] = useState<Record<string, { enabled: boolean; order: number }>>({});
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const docRef = doc(db, "users", uid, "config", "modules");
+    const unsubscribe = onSnapshot(docRef, (snap) => {
+      if (snap.exists()) {
+        setModulesState(snap.data() as ModulesState);
+      } else {
+        const defaults: Record<string, { enabled: boolean; order: number }> = {};
+        MODULE_REGISTRY.forEach((mod, index) => {
+          defaults[mod.id] = { enabled: mod.defaultEnabled, order: index + 1 };
+        });
+        setModulesState(defaults);
+      }
+      setLoading(false);
+    }, (err) => {
+      console.error("Error loading user modules:", err);
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [uid]);
+
+  const handleToggle = async (moduleId: string, isSelected: boolean) => {
+    try {
+      const docRef = doc(db, "users", uid, "config", "modules");
+      await setDoc(
+        docRef,
+        { [moduleId]: { ...modulesState[moduleId], enabled: isSelected } },
+        { merge: true }
+      );
+    } catch (err) {
+      console.error("Error toggling user module:", err);
+    }
+  };
+
+  const getModuleIcon = (iconName: string) => {
+    switch (iconName) {
+      case "CalendarDays":
+        return <CalendarDays className="w-4 h-4 text-primary" />;
+      case "Receipt":
+        return <Receipt className="w-4 h-4 text-emerald-500" />;
+      case "Calculator":
+        return <Calculator className="w-4 h-4 text-indigo-500" />;
+      default:
+        return <Settings className="w-4 h-4 text-muted-foreground" />;
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="rounded-[1.75rem] border border-border/40 bg-background/70 p-5 flex items-center justify-center">
+        <span className="text-xs text-muted-foreground animate-pulse">Cargando módulos...</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-[1.75rem] border border-border/40 bg-background/70 p-5 space-y-4">
+      <p className="text-[10px] font-black uppercase tracking-[0.25em] text-muted-foreground/60">Módulos habilitados</p>
+      <div className="space-y-3">
+        {MODULE_REGISTRY.map((mod) => {
+          const config = modulesState[mod.id];
+          const isEnabled = config?.enabled ?? mod.defaultEnabled;
+
+          return (
+            <div key={mod.id} className="flex items-center justify-between p-3 rounded-2xl bg-muted/20 border border-border/30">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-card rounded-xl border border-border/30">
+                  {getModuleIcon(mod.icon)}
+                </div>
+                <div>
+                  <p className="text-xs font-bold">{mod.name}</p>
+                  <p className="text-[10px] text-muted-foreground line-clamp-1 max-w-[200px]">{mod.description}</p>
+                </div>
+              </div>
+              <Switch
+                size="sm"
+                isSelected={isEnabled}
+                onChange={(val: boolean) => { void handleToggle(mod.id, val); }}
+              />
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
@@ -541,6 +641,8 @@ export function AdminUsersView({ userName }: { userName: string }) {
                           {selectedUser.email}
                         </div>
                       </div>
+
+                      <UserModulesEditor uid={selectedUser.uid} />
                     </div>
 
                     <div className="space-y-4">
