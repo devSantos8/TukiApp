@@ -14,6 +14,7 @@ import {
   Bell,
 } from "lucide-react";
 import { getUserIdToken } from "@/lib/auth";
+import { auth } from "@/lib/firebase";
 import {
   subscribeToAllUserProfiles,
   type UserProfile,
@@ -80,7 +81,11 @@ export function AdminDashboardView({ userName, userRole }: { userName: string; u
   };
 
   useEffect(() => {
-    const unsubUsers = subscribeToAllUserProfiles(setUsers, (error) => {
+    const unsubUsers = subscribeToAllUserProfiles((data) => {
+      const currentUserUid = auth.currentUser?.uid;
+      const filtered = currentUserUid ? data.filter((u) => u.uid !== currentUserUid) : data;
+      setUsers(filtered);
+    }, (error) => {
       console.error("Failed to load admin users:", error);
     });
 
