@@ -71,6 +71,7 @@ export function UserProfileModules() {
                 <Switch
                   isSelected={isEnabled}
                   onChange={(val) => toggleModule(mod.id, val)}
+                  aria-label={`Activar módulo ${mod.name}`}
                 />
               </div>
             </div>

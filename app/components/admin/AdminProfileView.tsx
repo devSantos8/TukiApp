@@ -195,7 +195,7 @@ export function AdminProfileView() {
                     <p className="text-[10px] uppercase tracking-widest text-muted-foreground/60">Verificación en dos pasos</p>
                   </div>
                 </div>
-                <Switch defaultSelected />
+                <Switch defaultSelected aria-label="Verificación en dos pasos" />
               </div>
 
               <div className="p-5 rounded-3xl bg-muted/30 border border-border/40 flex items-center justify-between">
@@ -248,7 +248,7 @@ export function AdminProfileView() {
               <div className="p-6 rounded-3xl bg-background/50 border border-border/40 space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="p-2 bg-primary/10 text-primary rounded-xl"><ShieldAlert className="w-4 h-4" /></div>
-                  <Switch isSelected={strictMode} onChange={setStrictMode} />
+                  <Switch isSelected={strictMode} onChange={setStrictMode} aria-label="Modo estricto" />
                 </div>
                 <div>
                   <p className="font-black text-sm mb-1">Modo Estricto</p>
@@ -259,7 +259,7 @@ export function AdminProfileView() {
               <div className="p-6 rounded-3xl bg-background/50 border border-border/40 space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="p-2 bg-primary/10 text-primary rounded-xl"><Mail className="w-4 h-4" /></div>
-                  <Switch isSelected={emailAlerts} onChange={setEmailAlerts} />
+                  <Switch isSelected={emailAlerts} onChange={setEmailAlerts} aria-label="Alertas por correo" />
                 </div>
                 <div>
                   <p className="font-black text-sm mb-1">Alertas por Correo</p>

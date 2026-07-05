@@ -165,6 +165,7 @@ function UserModulesEditor({ uid }: { uid: string }) {
                 size="sm"
                 isSelected={isEnabled}
                 onChange={(val: boolean) => { void handleToggle(mod.id, val); }}
+                aria-label={`Habilitar módulo ${mod.name}`}
               />
             </div>
           );
@@ -500,6 +501,7 @@ export function AdminUsersView({ userName }: { userName: string }) {
                                     e.stopPropagation();
                                     setSelectedUid(user.uid);
                                   }}
+                                  aria-label="Ver detalles de usuario"
                                 >
                                   <Icon className="size-4" icon="gravity-ui:eye" />
                                 </Button>
@@ -510,6 +512,7 @@ export function AdminUsersView({ userName }: { userName: string }) {
                                     variant={user.isSuspended ? "ghost" : "danger-soft"}
                                     isDisabled={saving}
                                     onClick={(e) => e.stopPropagation()}
+                                    aria-label={user.isSuspended ? "Reactivar usuario" : "Suspender usuario"}
                                   >
                                     <Icon
                                       className={cn("size-4", user.isSuspended ? "text-success" : "text-danger")}
