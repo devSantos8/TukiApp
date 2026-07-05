@@ -30,6 +30,7 @@ import type { ModulesState } from "@/app/modules/types";
 import { fetchAdminUsers, updateAdminUser } from "@/lib/admin-users";
 import type { UserProfile } from "@/lib/firestore";
 import { cn } from "@/lib/utils";
+import { useToast } from "@/app/contexts/ToastContext";
 import {
   AlertDialog,
   Avatar,
@@ -82,6 +83,7 @@ function SortableColumnHeader({
 function UserModulesEditor({ uid }: { uid: string }) {
   const [modulesState, setModulesState] = useState<Record<string, { enabled: boolean; order: number }>>({});
   const [loading, setLoading] = useState(true);
+  const { showToast } = useToast();
 
   useEffect(() => {
     const docRef = doc(db, "users", uid, "config", "modules");
@@ -112,8 +114,10 @@ function UserModulesEditor({ uid }: { uid: string }) {
         { [moduleId]: { ...modulesState[moduleId], enabled: isSelected } },
         { merge: true }
       );
+      showToast("Módulo actualizado con éxito");
     } catch (err) {
       console.error("Error toggling user module:", err);
+      showToast("Error al guardar: falta de permisos en Firebase");
     }
   };
 
@@ -578,7 +582,7 @@ export function AdminUsersView({ userName }: { userName: string }) {
                   animate={{ y: 0, opacity: 1, scale: 1 }}
                   exit={{ y: 50, opacity: 0, scale: 0.98 }}
                   transition={{ type: "spring", stiffness: 280, damping: 28 }}
-                  className="w-full max-w-3xl overflow-hidden rounded-[2.5rem] border border-border/50 bg-[#f7f7f4] text-foreground shadow-[0_40px_100px_rgba(0,0,0,0.35)] dark:bg-[#111113]"
+                  className="w-full max-w-3xl overflow-y-auto max-h-[85vh] rounded-[2.5rem] border border-border/50 bg-[#f7f7f4] text-foreground shadow-[0_40px_100px_rgba(0,0,0,0.35)] dark:bg-[#111113]"
                   onClick={(event) => event.stopPropagation()}
                 >
                   <div className="relative overflow-hidden border-b border-border/30 px-6 py-6 sm:px-8">
