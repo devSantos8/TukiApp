@@ -16,7 +16,7 @@ import {
   Package,
   Info
 } from "lucide-react";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, onAuthStateChange } from "@/lib/auth";
 import {
   ProductDefinition,
   subscribeToProducts,
@@ -69,7 +69,14 @@ export default function CalculadoraPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
 
-  const uid = useMemo(() => getCurrentUser()?.uid, []);
+  const [uid, setUid] = useState<string | null>(null);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChange((user) => {
+      setUid(user?.uid || null);
+    });
+    return () => unsubscribe();
+  }, []);
 
   // 1. Subscribe to Firestore products and categories
   useEffect(() => {
