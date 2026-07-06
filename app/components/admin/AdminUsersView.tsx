@@ -165,7 +165,7 @@ function UserModulesEditor({ uid }: { uid: string }) {
                 <Switch
                   size="sm"
                   isSelected={isEnabled}
-                  onValueChange={(val: boolean) => { void handleToggle(mod.id, val); }}
+                  onChange={(e) => { void handleToggle(mod.id, e.target.checked); }}
                   aria-label={`Habilitar módulo ${mod.name}`}
                 />
               </div>
