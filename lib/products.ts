@@ -62,7 +62,7 @@ export const subscribeToProducts = (
   onError: (error: Error) => void,
 ): Unsubscribe => {
   const productsRef = collection(db, USERS_COLLECTION, uid, PRODUCTS_COLLECTION);
-  const q = query(productsRef, orderBy("name", "asc"), orderBy("createdAt", "desc"));
+  const q = query(productsRef, orderBy("createdAt", "desc"));
   
   return onSnapshot(
     q,
