@@ -165,7 +165,11 @@ function UserModulesEditor({ uid }: { uid: string }) {
                 <Switch
                   size="sm"
                   isSelected={isEnabled}
-                  onChange={(e) => { void handleToggle(mod.id, e.target.checked); }}
+                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                  onChange={(val: any) => { 
+                    const isChecked = typeof val === "boolean" ? val : val?.target?.checked;
+                    void handleToggle(mod.id, !!isChecked); 
+                  }}
                   aria-label={`Habilitar módulo ${mod.name}`}
                 />
               </div>
