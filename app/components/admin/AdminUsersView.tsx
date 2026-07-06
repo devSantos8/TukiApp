@@ -395,7 +395,7 @@ export function AdminUsersView({ userName }: { userName: string }) {
             </button>
           </div>
 
-          <div className="overflow-x-auto overflow-hidden rounded-[1.75rem] border border-border/40 bg-background/40">
+          <div className="rounded-[1.75rem] border border-border/40 bg-background/40 overflow-hidden">
             {loading && (
               <div className="p-6 text-center text-sm text-muted-foreground">
                 Cargando usuarios...
@@ -403,172 +403,301 @@ export function AdminUsersView({ userName }: { userName: string }) {
             )}
             {!loading && (
               <>
-                <Table
-                  aria-label="Tabla de usuarios"
-                  className="min-w-[800px] overflow-hidden rounded-[1.75rem] -m-[1px]"
-                >
-                  <TableScrollContainer className="rounded-[1.75rem]">
-                    <TableContent
-                      selectedKeys={selectedKeys}
-                      selectionMode="multiple"
-                      sortDescriptor={sortDescriptor}
-                      onSelectionChange={setSelectedKeys}
-                      onSortChange={setSortDescriptor}
-                    >
-                      <TableHeader className="[&_th]:bg-transparent border-b border-border/40">
-                        <TableColumn className="pr-0 w-12">
-                          <Checkbox aria-label="Seleccionar todo" slot="selection">
-                            <Checkbox.Control>
-                              <Checkbox.Indicator />
-                            </Checkbox.Control>
-                          </Checkbox>
-                        </TableColumn>
-                        <TableColumn id="uid" allowsSorting className="after:hidden">
-                          {({ sortDirection }) => (
-                            <SortableColumnHeader sortDirection={sortDirection}>ID</SortableColumnHeader>
-                          )}
-                        </TableColumn>
-                        <TableColumn id="name" allowsSorting isRowHeader>
-                          {({ sortDirection }) => (
-                            <SortableColumnHeader sortDirection={sortDirection}>Miembro</SortableColumnHeader>
-                          )}
-                        </TableColumn>
-                        <TableColumn id="role" allowsSorting>
-                          {({ sortDirection }) => (
-                            <SortableColumnHeader sortDirection={sortDirection}>Rol</SortableColumnHeader>
-                          )}
-                        </TableColumn>
-                        <TableColumn id="status" allowsSorting>
-                          {({ sortDirection }) => (
-                            <SortableColumnHeader sortDirection={sortDirection}>Estado</SortableColumnHeader>
-                          )}
-                        </TableColumn>
-                        <TableColumn className="text-right text-[10px] font-black uppercase tracking-[0.2em] text-foreground/70 py-2 pr-6">Acciones</TableColumn>
-                      </TableHeader>
-                      <TableBody>
-                        {filteredUsers.map((user) => (
-                          <TableRow key={user.uid} id={user.uid} onClick={() => setSelectedUid(user.uid)} className="cursor-pointer">
-                            <TableCell className="pr-0">
-                              <Checkbox aria-label={`Seleccionar ${user.name}`} slot="selection" variant="secondary">
-                                <Checkbox.Control>
-                                  <Checkbox.Indicator />
-                                </Checkbox.Control>
-                              </Checkbox>
-                            </TableCell>
-                            <TableCell className="font-medium">
-                              <div className="flex items-center gap-2">
-                                #{user.uid.slice(0, 6)}
-                                <Button
-                                  isIconOnly
-                                  size="sm"
-                                  variant="ghost"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    navigator.clipboard.writeText(user.uid);
-                                  }}
-                                >
-                                  <Icon className="size-4 text-muted" icon="gravity-ui:copy" />
-                                </Button>
-                              </div>
-                            </TableCell>
-                            <TableCell>
-                              <div className="flex items-center gap-3">
-                                <Avatar size="sm">
-                                  {user.photoURL && <Avatar.Image src={user.photoURL} />}
-                                  <Avatar.Fallback>{user.name.charAt(0)}</Avatar.Fallback>
-                                </Avatar>
-                                <div className="flex flex-col">
-                                  <span className="text-xs font-bold">{user.name}</span>
-                                  <span className="text-xs text-muted-foreground">{user.email}</span>
-                                </div>
-                              </div>
-                            </TableCell>
-                            <TableCell className="min-w-52">
-                              <span className="text-xs font-medium">{user.role}</span>
-                            </TableCell>
-                            <TableCell className="min-w-25">
-                              <Chip
-                                color={user.isSuspended ? "danger" : "success"}
-                                size="sm"
-                                variant="soft"
-                              >
-                                {user.isSuspended ? "Suspendido" : "Activo"}
-                              </Chip>
-                            </TableCell>
-                            <TableCell className="pr-6">
-                              <div className="flex items-center justify-end gap-1">
-                                <Button
-                                  isIconOnly
-                                  size="sm"
-                                  variant="ghost"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setSelectedUid(user.uid);
-                                  }}
-                                  aria-label="Ver detalles de usuario"
-                                >
-                                  <Icon className="size-4" icon="gravity-ui:eye" />
-                                </Button>
-                                <AlertDialog>
+                {/* VISTA DESKTOP (TABLA) */}
+                <div className="hidden md:block overflow-x-auto">
+                  <Table
+                    aria-label="Tabla de usuarios"
+                    className="min-w-[800px] overflow-hidden rounded-[1.75rem] -m-[1px]"
+                  >
+                    <TableScrollContainer className="rounded-[1.75rem]">
+                      <TableContent
+                        selectedKeys={selectedKeys}
+                        selectionMode="multiple"
+                        sortDescriptor={sortDescriptor}
+                        onSelectionChange={setSelectedKeys}
+                        onSortChange={setSortDescriptor}
+                      >
+                        <TableHeader className="[&_th]:bg-transparent border-b border-border/40">
+                          <TableColumn className="pr-0 w-12">
+                            <Checkbox aria-label="Seleccionar todo" slot="selection">
+                              <Checkbox.Control>
+                                <Checkbox.Indicator />
+                              </Checkbox.Control>
+                            </Checkbox>
+                          </TableColumn>
+                          <TableColumn id="uid" allowsSorting className="after:hidden">
+                            {({ sortDirection }) => (
+                              <SortableColumnHeader sortDirection={sortDirection}>ID</SortableColumnHeader>
+                            )}
+                          </TableColumn>
+                          <TableColumn id="name" allowsSorting isRowHeader>
+                            {({ sortDirection }) => (
+                              <SortableColumnHeader sortDirection={sortDirection}>Miembro</SortableColumnHeader>
+                            )}
+                          </TableColumn>
+                          <TableColumn id="role" allowsSorting>
+                            {({ sortDirection }) => (
+                              <SortableColumnHeader sortDirection={sortDirection}>Rol</SortableColumnHeader>
+                            )}
+                          </TableColumn>
+                          <TableColumn id="status" allowsSorting>
+                            {({ sortDirection }) => (
+                              <SortableColumnHeader sortDirection={sortDirection}>Estado</SortableColumnHeader>
+                            )}
+                          </TableColumn>
+                          <TableColumn className="text-right text-[10px] font-black uppercase tracking-[0.2em] text-foreground/70 py-2 pr-6">Acciones</TableColumn>
+                        </TableHeader>
+                        <TableBody>
+                          {filteredUsers.map((user) => (
+                            <TableRow key={user.uid} id={user.uid} onClick={() => setSelectedUid(user.uid)} className="cursor-pointer">
+                              <TableCell className="pr-0">
+                                <Checkbox aria-label={`Seleccionar ${user.name}`} slot="selection" variant="secondary">
+                                  <Checkbox.Control>
+                                    <Checkbox.Indicator />
+                                  </Checkbox.Control>
+                                </Checkbox>
+                              </TableCell>
+                              <TableCell className="font-medium">
+                                <div className="flex items-center gap-2">
+                                  #{user.uid.slice(0, 6)}
                                   <Button
                                     isIconOnly
                                     size="sm"
-                                    variant={user.isSuspended ? "ghost" : "danger-soft"}
-                                    isDisabled={saving}
-                                    onClick={(e) => e.stopPropagation()}
-                                    aria-label={user.isSuspended ? "Reactivar usuario" : "Suspender usuario"}
+                                    variant="ghost"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      navigator.clipboard.writeText(user.uid);
+                                    }}
+                                    aria-label="Copiar UID"
                                   >
-                                    <Icon
-                                      className={cn("size-4", user.isSuspended ? "text-success" : "text-danger")}
-                                      icon={user.isSuspended ? "gravity-ui:play" : "gravity-ui:ban"}
-                                    />
+                                    <Icon className="size-4 text-muted" icon="gravity-ui:copy" />
                                   </Button>
-                                  <AlertDialog.Backdrop>
-                                    <AlertDialog.Container>
-                                      <AlertDialog.Dialog className="sm:max-w-[400px]">
-                                        <AlertDialog.CloseTrigger />
-                                        <AlertDialog.Header>
-                                          <AlertDialog.Icon status={user.isSuspended ? "success" : "danger"} />
-                                          <AlertDialog.Heading>
-                                            {user.isSuspended ? "¿Reactivar cuenta de usuario?" : "¿Suspender acceso al sistema?"}
-                                          </AlertDialog.Heading>
-                                        </AlertDialog.Header>
-                                        <AlertDialog.Body>
-                                          <p className="text-sm text-muted-foreground">
-                                            {user.isSuspended 
-                                              ? `Al reactivar la cuenta de ${user.name}, recuperará el acceso inmediato al sistema.`
-                                              : `Al suspender a ${user.name}, se le revocará el acceso inmediatamente.`}
-                                          </p>
-                                        </AlertDialog.Body>
-                                        <AlertDialog.Footer>
-                                          <Button slot="close" variant="tertiary">
-                                            Cancelar
-                                          </Button>
-                                          <Button 
-                                            slot="close" 
-                                            variant={user.isSuspended ? "primary" : "danger"}
-                                            onPress={() => handleToggleSuspended(user)}
-                                          >
-                                            {user.isSuspended ? "Sí, Reactivar" : "Sí, Suspender"}
-                                          </Button>
-                                        </AlertDialog.Footer>
-                                      </AlertDialog.Dialog>
-                                    </AlertDialog.Container>
-                                  </AlertDialog.Backdrop>
-                                </AlertDialog>
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </TableContent>
-                  </TableScrollContainer>
-                </Table>
-                {filteredUsers.length === 0 && (
-                  <div className="p-12 text-center text-sm text-muted-foreground">
-                    No hay usuarios que coincidan con la búsqueda.
-                  </div>
-                )}
+                                </div>
+                              </TableCell>
+                              <TableCell>
+                                <div className="flex items-center gap-3">
+                                  <Avatar size="sm">
+                                    {user.photoURL && <Avatar.Image src={user.photoURL} />}
+                                    <Avatar.Fallback>{user.name.charAt(0)}</Avatar.Fallback>
+                                  </Avatar>
+                                  <div className="flex flex-col">
+                                    <span className="text-xs font-bold">{user.name}</span>
+                                    <span className="text-xs text-muted-foreground">{user.email}</span>
+                                  </div>
+                                </div>
+                              </TableCell>
+                              <TableCell className="min-w-52">
+                                <span className="text-xs font-medium">{user.role}</span>
+                              </TableCell>
+                              <TableCell className="min-w-25">
+                                <Chip
+                                  color={user.isSuspended ? "danger" : "success"}
+                                  size="sm"
+                                  variant="soft"
+                                >
+                                  {user.isSuspended ? "Suspendido" : "Activo"}
+                                </Chip>
+                              </TableCell>
+                              <TableCell className="pr-6">
+                                <div className="flex items-center justify-end gap-1">
+                                  <Button
+                                    isIconOnly
+                                    size="sm"
+                                    variant="ghost"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setSelectedUid(user.uid);
+                                    }}
+                                    aria-label="Ver detalles de usuario"
+                                  >
+                                    <Icon className="size-4" icon="gravity-ui:eye" />
+                                  </Button>
+                                  <AlertDialog>
+                                    <Button
+                                      isIconOnly
+                                      size="sm"
+                                      variant={user.isSuspended ? "ghost" : "danger-soft"}
+                                      isDisabled={saving}
+                                      onClick={(e) => e.stopPropagation()}
+                                      aria-label={user.isSuspended ? "Reactivar usuario" : "Suspender usuario"}
+                                    >
+                                      <Icon
+                                        className={cn("size-4", user.isSuspended ? "text-success" : "text-danger")}
+                                        icon={user.isSuspended ? "gravity-ui:play" : "gravity-ui:ban"}
+                                      />
+                                    </Button>
+                                    <AlertDialog.Backdrop>
+                                      <AlertDialog.Container>
+                                        <AlertDialog.Dialog className="sm:max-w-[400px]">
+                                          <AlertDialog.CloseTrigger />
+                                          <AlertDialog.Header>
+                                            <AlertDialog.Icon status={user.isSuspended ? "success" : "danger"} />
+                                            <AlertDialog.Heading>
+                                              {user.isSuspended ? "¿Reactivar cuenta de usuario?" : "¿Suspender acceso al sistema?"}
+                                            </AlertDialog.Heading>
+                                          </AlertDialog.Header>
+                                          <AlertDialog.Body>
+                                            <p className="text-sm text-muted-foreground">
+                                              {user.isSuspended 
+                                                ? `Al reactivar la cuenta de ${user.name}, recuperará el acceso inmediato al sistema.`
+                                                : `Al suspender a ${user.name}, se le revocará el acceso inmediatamente.`}
+                                            </p>
+                                          </AlertDialog.Body>
+                                          <AlertDialog.Footer>
+                                            <Button slot="close" variant="tertiary">
+                                              Cancelar
+                                            </Button>
+                                            <Button 
+                                              slot="close" 
+                                              variant={user.isSuspended ? "primary" : "danger"}
+                                              onPress={() => handleToggleSuspended(user)}
+                                            >
+                                              {user.isSuspended ? "Sí, Reactivar" : "Sí, Suspender"}
+                                            </Button>
+                                          </AlertDialog.Footer>
+                                        </AlertDialog.Dialog>
+                                      </AlertDialog.Container>
+                                    </AlertDialog.Backdrop>
+                                  </AlertDialog>
+                                </div>
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </TableContent>
+                    </TableScrollContainer>
+                  </Table>
+                  {filteredUsers.length === 0 && (
+                    <div className="p-12 text-center text-sm text-muted-foreground">
+                      No hay usuarios que coincidan con la búsqueda.
+                    </div>
+                  )}
+                </div>
+
+                {/* VISTA MOBILE (TARJETAS RESPONSIVAS) */}
+                <div className="block md:hidden p-4 space-y-4">
+                  {filteredUsers.map((user) => (
+                    <div
+                      key={user.uid}
+                      onClick={() => setSelectedUid(user.uid)}
+                      className="p-5 rounded-[1.75rem] border border-border/40 bg-background/30 backdrop-blur-xl space-y-4 cursor-pointer active:scale-[0.99] transition-all"
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <Avatar size="sm">
+                            {user.photoURL && <Avatar.Image src={user.photoURL} />}
+                            <Avatar.Fallback>{user.name.charAt(0)}</Avatar.Fallback>
+                          </Avatar>
+                          <div className="min-w-0">
+                            <h4 className="text-sm font-black truncate max-w-[150px]" style={premiumFontStyle}>{user.name}</h4>
+                            <p className="text-[10px] text-muted-foreground truncate max-w-[150px]">{user.email}</p>
+                          </div>
+                        </div>
+                        <Chip
+                          color={user.isSuspended ? "danger" : "success"}
+                          size="sm"
+                          variant="soft"
+                          className="font-black uppercase tracking-widest text-[9px]"
+                        >
+                          {user.isSuspended ? "Suspendido" : "Activo"}
+                        </Chip>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 border-t border-b border-border/20 py-3">
+                        <div>
+                          <p className="text-[9px] font-black uppercase tracking-wider text-muted-foreground/50">Rol</p>
+                          <p className="text-xs font-bold mt-1 text-primary">{user.role}</p>
+                        </div>
+                        <div>
+                          <p className="text-[9px] font-black uppercase tracking-wider text-muted-foreground/50">Tarifa</p>
+                          <p className="text-xs font-bold mt-1">${user.hourlyRate.toLocaleString("es-CL")}/hr</p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 pt-1">
+                        <div className="flex items-center gap-1">
+                          <span className="text-[9px] font-black uppercase tracking-wider text-muted-foreground/40">
+                            ID: {user.uid.slice(0, 6)}
+                          </span>
+                          <Button
+                            isIconOnly
+                            size="sm"
+                            variant="ghost"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigator.clipboard.writeText(user.uid);
+                            }}
+                            aria-label="Copiar UID"
+                          >
+                            <Icon className="size-3.5 text-muted" icon="gravity-ui:copy" />
+                          </Button>
+                        </div>
+                        <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                          <Button
+                            isIconOnly
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => setSelectedUid(user.uid)}
+                            aria-label="Ver detalles de usuario"
+                          >
+                            <Icon className="size-4" icon="gravity-ui:eye" />
+                          </Button>
+                          <AlertDialog>
+                            <Button
+                              isIconOnly
+                              size="sm"
+                              variant={user.isSuspended ? "ghost" : "danger-soft"}
+                              isDisabled={saving}
+                              aria-label={user.isSuspended ? "Reactivar usuario" : "Suspender usuario"}
+                            >
+                              <Icon
+                                className={cn("size-4", user.isSuspended ? "text-success" : "text-danger")}
+                                icon={user.isSuspended ? "gravity-ui:play" : "gravity-ui:ban"}
+                              />
+                            </Button>
+                            <AlertDialog.Backdrop>
+                              <AlertDialog.Container>
+                                <AlertDialog.Dialog className="sm:max-w-[400px]">
+                                  <AlertDialog.CloseTrigger />
+                                  <AlertDialog.Header>
+                                    <AlertDialog.Icon status={user.isSuspended ? "success" : "danger"} />
+                                    <AlertDialog.Heading>
+                                      {user.isSuspended ? "¿Reactivar cuenta de usuario?" : "¿Suspender acceso al sistema?"}
+                                    </AlertDialog.Heading>
+                                  </AlertDialog.Header>
+                                  <AlertDialog.Body>
+                                    <p className="text-sm text-muted-foreground">
+                                      {user.isSuspended 
+                                        ? `Al reactivar la cuenta de ${user.name}, recuperará el acceso inmediato al sistema.`
+                                        : `Al suspender a ${user.name}, se le revocará el acceso inmediatamente.`}
+                                    </p>
+                                  </AlertDialog.Body>
+                                  <AlertDialog.Footer>
+                                    <Button slot="close" variant="tertiary">
+                                      Cancelar
+                                    </Button>
+                                    <Button 
+                                      slot="close" 
+                                      variant={user.isSuspended ? "primary" : "danger"}
+                                      onPress={() => handleToggleSuspended(user)}
+                                    >
+                                      {user.isSuspended ? "Sí, Reactivar" : "Sí, Suspender"}
+                                    </Button>
+                                  </AlertDialog.Footer>
+                                </AlertDialog.Dialog>
+                              </AlertDialog.Container>
+                            </AlertDialog.Backdrop>
+                          </AlertDialog>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                  {filteredUsers.length === 0 && (
+                    <div className="p-8 text-center text-sm text-muted-foreground">
+                      No hay usuarios que coincidan con la búsqueda.
+                    </div>
+                  )}
+                </div>
               </>
             )}
           </div>
