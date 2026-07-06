@@ -16,7 +16,7 @@ import {
   Package,
   Info
 } from "lucide-react";
-import { getCurrentUser, onAuthStateChange } from "@/lib/auth";
+import { onAuthStateChange } from "@/lib/auth";
 import {
   ProductDefinition,
   subscribeToProducts,
@@ -26,6 +26,7 @@ import {
   deleteProduct,
   updateProductCategories,
 } from "@/lib/products";
+import { ConfirmationModal } from "@/app/components/ConfirmationModal";
 
 const premiumFontStyle = {
   fontFamily: "var(--font-inter), sans-serif",
@@ -68,6 +69,10 @@ export default function CalculadoraPage() {
   // Submit Feedback
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
+
+  // Confirmation Modals State
+  const [productToDelete, setProductToDelete] = useState<string | null>(null);
+  const [categoryToDeleteIndex, setCategoryToDeleteIndex] = useState<number | null>(null);
 
   const [uid, setUid] = useState<string | null>(null);
 
@@ -224,16 +229,8 @@ export default function CalculadoraPage() {
   };
 
   // Delete Product
-  const handleDeleteProduct = async (id: string) => {
-    if (!uid) return;
-    if (window.confirm("¿Seguro que deseas eliminar este producto del catálogo?")) {
-      try {
-        await deleteProduct(uid, id);
-      } catch (error) {
-        console.error("Error deleting product:", error);
-        alert("Error al eliminar el producto.");
-      }
-    }
+  const handleDeleteProduct = (id: string) => {
+    setProductToDelete(id);
   };
 
   // Filtered Products
@@ -329,29 +326,12 @@ export default function CalculadoraPage() {
     }
   };
 
-  const handleDeleteCategory = async (index: number) => {
-    if (!uid) return;
-    const catToDelete = categories[index];
-
+  const handleDeleteCategory = (index: number) => {
     if (categories.length <= 1) {
       alert("Debes tener al menos una categoría.");
       return;
     }
-
-    if (window.confirm(`¿Seguro que deseas eliminar la categoría "${catToDelete}"? Los productos existentes se moverán a "Otros".`)) {
-      const updated = categories.filter((_, i) => i !== index);
-      try {
-        await updateProductCategories(uid, updated);
-
-        // Migrate products
-        const productsToMigrate = products.filter(p => p.category === catToDelete);
-        productsToMigrate.forEach(async (p) => {
-          await updateProduct(uid, p.id, { category: "Otros" });
-        });
-      } catch (error) {
-        console.error("Error deleting category:", error);
-      }
-    }
+    setCategoryToDeleteIndex(index);
   };
 
   return (
@@ -474,7 +454,7 @@ export default function CalculadoraPage() {
                     </div>
 
                     {/* Actions */}
-                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div className="flex items-center gap-1 opacity-80 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
                       <button
                         onClick={() => handleOpenEdit(prod)}
                         className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center hover:bg-primary/20 cursor-pointer"
@@ -594,7 +574,7 @@ export default function CalculadoraPage() {
                     <Calculator className="w-4 h-4" />
                   </button>
 
-                  <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="flex items-center gap-1 opacity-80 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
                     <button
                       onClick={() => handleOpenEdit(prod)}
                       className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center hover:bg-primary/20 cursor-pointer"
@@ -1086,6 +1066,53 @@ export default function CalculadoraPage() {
           </div>
         )}
       </AnimatePresence>
+
+      <ConfirmationModal
+        isOpen={!!productToDelete}
+        onClose={() => setProductToDelete(null)}
+        onConfirm={async () => {
+          if (!productToDelete || !uid) return;
+          try {
+            await deleteProduct(uid, productToDelete);
+            setProductToDelete(null);
+          } catch (error) {
+            console.error("Error deleting product:", error);
+            alert("Error al eliminar el producto.");
+          }
+        }}
+        title="¿Eliminar producto?"
+        description="¿Seguro que deseas eliminar este producto del catálogo?"
+        confirmText="Eliminar"
+        icon={Trash2}
+        danger={true}
+      />
+
+      <ConfirmationModal
+        isOpen={categoryToDeleteIndex !== null}
+        onClose={() => setCategoryToDeleteIndex(null)}
+        onConfirm={async () => {
+          if (categoryToDeleteIndex === null || !uid) return;
+          const index = categoryToDeleteIndex;
+          const catToDelete = categories[index];
+          const updated = categories.filter((_, i) => i !== index);
+          try {
+            await updateProductCategories(uid, updated);
+            const productsToMigrate = products.filter(p => p.category === catToDelete);
+            productsToMigrate.forEach(async (p) => {
+              await updateProduct(uid, p.id, { category: "Otros" });
+            });
+            setCategoryToDeleteIndex(null);
+          } catch (error) {
+            console.error("Error deleting category:", error);
+            alert("Error al eliminar la categoría.");
+          }
+        }}
+        title="¿Eliminar categoría?"
+        description={categoryToDeleteIndex !== null ? `¿Seguro que deseas eliminar la categoría "${categories[categoryToDeleteIndex]}"? Los productos existentes se moverán a "Otros".` : ""}
+        confirmText="Eliminar"
+        icon={Trash2}
+        danger={true}
+      />
 
     </div>
   );

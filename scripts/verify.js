@@ -13,13 +13,13 @@ console.log("\x1b[35m%s\x1b[0m", "\n🔍 Verificando estado del código (TypeScr
 
 // 1. Run TypeScript Compiler
 console.log("\x1b[36m%s\x1b[0m", "💡 Ejecutando verificación de tipos TypeScript...");
-const tscResult = spawnSync(`${tscCmd} --noEmit`, { shell: true, stdio: "pipe", encoding: "utf-8" });
+const tscResult = spawnSync(`"${tscCmd}" --noEmit`, { shell: true, stdio: "pipe", encoding: "utf-8" });
 if (tscResult.stdout) process.stdout.write(tscResult.stdout);
 if (tscResult.stderr) process.stderr.write(tscResult.stderr);
 
 // 2. Run ESLint
 console.log("\x1b[36m%s\x1b[0m", "💅 Ejecutando linter ESLint...");
-const eslintResult = spawnSync(`${eslintCmd} .`, { shell: true, stdio: "pipe", encoding: "utf-8" });
+const eslintResult = spawnSync(`"${eslintCmd}" .`, { shell: true, stdio: "pipe", encoding: "utf-8" });
 if (eslintResult.stdout) process.stdout.write(eslintResult.stdout);
 if (eslintResult.stderr) process.stderr.write(eslintResult.stderr);
 
