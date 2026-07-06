@@ -161,12 +161,14 @@ function UserModulesEditor({ uid }: { uid: string }) {
                   <p className="text-[10px] text-muted-foreground line-clamp-1 max-w-[200px]">{mod.description}</p>
                 </div>
               </div>
-              <Switch
-                size="sm"
-                isSelected={isEnabled}
-                onChange={(val: boolean) => { void handleToggle(mod.id, val); }}
-                aria-label={`Habilitar módulo ${mod.name}`}
-              />
+              <div className="flex items-center justify-end shrink-0">
+                <Switch
+                  size="sm"
+                  isSelected={isEnabled}
+                  onChange={(val: boolean) => { void handleToggle(mod.id, val); }}
+                  aria-label={`Habilitar módulo ${mod.name}`}
+                />
+              </div>
             </div>
           );
         })}
