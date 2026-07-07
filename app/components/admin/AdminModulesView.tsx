@@ -168,9 +168,8 @@ export function AdminModulesView({ users }: { users: UserProfile[] }) {
                       key={u.uid}
                       size="sm" 
                       className="size-7 ring-2 ring-background border-none shrink-0"
-                      src={u.photoURL}
-                      alt={u.name}
                     >
+                      {u.photoURL && <Avatar.Image src={u.photoURL} />}
                       <Avatar.Fallback className="text-[10px] font-bold">{u.name.charAt(0)}</Avatar.Fallback>
                     </Avatar>
                   ))}
@@ -268,7 +267,8 @@ export function AdminModulesView({ users }: { users: UserProfile[] }) {
                         )}
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          <Avatar size="sm" className="size-8" src={u.photoURL}>
+                          <Avatar size="sm" className="size-8">
+                            {u.photoURL && <Avatar.Image src={u.photoURL} />}
                             <Avatar.Fallback className="text-xs font-bold">{u.name.charAt(0)}</Avatar.Fallback>
                           </Avatar>
                           <div className="min-w-0">
