@@ -11,7 +11,8 @@ import {
   CalendarDays,
   Receipt,
   Calculator,
-  Wallet
+  Wallet,
+  Settings
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
@@ -50,12 +51,19 @@ export function Sidebar() {
     isAdmin
       ? { path: "/dashboard", icon: <LayoutDashboard className="w-5 h-5" />, label: "Panel" }
       : { path: "/dashboard", icon: <Home className="w-5 h-5" />, label: "Resumen" },
-    ...(isAdmin ? [{ path: "/usuarios", icon: <Users className="w-5 h-5" />, label: "Usuarios" }] : []),
-    ...enabledModules.map((mod) => ({
-      path: mod.route,
-      icon: getModuleIcon(mod.icon),
-      label: mod.name,
-    })),
+    ...(isAdmin
+      ? [
+          { path: "/usuarios", icon: <Users className="w-5 h-5" />, label: "Usuarios" },
+          { path: "/modulos", icon: <Settings className="w-5 h-5" />, label: "Módulos" },
+        ]
+      : []),
+    ...(!isAdmin
+      ? enabledModules.map((mod) => ({
+          path: mod.route,
+          icon: getModuleIcon(mod.icon),
+          label: mod.name,
+        }))
+      : []),
     { path: "/perfil", icon: <User className="w-5 h-5" />, label: isAdmin ? "Admin" : "Perfil" },
   ];
 

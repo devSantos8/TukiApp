@@ -27,6 +27,7 @@ import {
   updateProductCategories,
 } from "@/lib/products";
 import { ConfirmationModal } from "@/app/components/ConfirmationModal";
+import { cn } from "@/lib/utils";
 
 const premiumFontStyle = {
   fontFamily: "var(--font-inter), sans-serif",
@@ -65,6 +66,7 @@ export default function CalculadoraPage() {
   // Calculator Modal State
   const [calcQuantity, setCalcQuantity] = useState("1");
   const [calcLevel, setCalcLevel] = useState<"unit" | "box" | "pallet" | "truck">("box");
+  const [calcDiscount, setCalcDiscount] = useState(0); // discount percent
 
   // Submit Feedback
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -270,16 +272,20 @@ export default function CalculadoraPage() {
     const totalBoxes = totalUnits / pkg.unitsPerBox;
     const totalPallets = totalUnits / pkg.unitsPerPallet;
     const totalTrucks = totalUnits / pkg.unitsPerTruck;
-    const totalPrice = totalUnits * prc.unitPrice;
+    const subtotal = totalUnits * prc.unitPrice;
+    const discountAmount = Math.round(subtotal * (calcDiscount / 100));
+    const totalPrice = subtotal - discountAmount;
 
     return {
       units: totalUnits,
       boxes: totalBoxes,
       pallets: totalPallets,
       trucks: totalTrucks,
+      subtotal,
+      discountAmount,
       totalPrice
     };
-  }, [calcProduct, calcQuantity, calcLevel]);
+  }, [calcProduct, calcQuantity, calcLevel, calcDiscount]);
 
   // Categories CRUD methods
   const handleAddCategory = async () => {
@@ -508,6 +514,7 @@ export default function CalculadoraPage() {
                     setCalcProduct(prod);
                     setCalcQuantity("1");
                     setCalcLevel("box");
+                    setCalcDiscount(0);
                   }}
                   className="w-full py-3.5 rounded-2xl bg-foreground text-background hover:bg-foreground/90 font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer shadow-md"
                 >
@@ -567,6 +574,7 @@ export default function CalculadoraPage() {
                       setCalcProduct(prod);
                       setCalcQuantity("1");
                       setCalcLevel("box");
+                      setCalcDiscount(0);
                     }}
                     className="w-10 h-10 rounded-xl bg-foreground text-background flex items-center justify-center hover:bg-foreground/90 transition-all active:scale-90 cursor-pointer shadow-sm"
                     title="Calculadora Rápida"
@@ -887,14 +895,68 @@ export default function CalculadoraPage() {
                   </div>
                 </div>
 
+                {/* DISCOUNT SELECTOR */}
+                <div className="space-y-1.5">
+                  <div className="flex justify-between items-center px-1">
+                    <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Descuento (%)</label>
+                    <span className="text-xs font-black text-primary">{calcDiscount}%</span>
+                  </div>
+                  <div className="flex gap-1.5 items-center">
+                    {[0, 5, 10, 15, 20].map((pct) => (
+                      <button
+                        key={pct}
+                        type="button"
+                        onClick={() => setCalcDiscount(pct)}
+                        className={cn(
+                          "flex-1 py-2 text-xs font-black rounded-xl border transition-all active:scale-95 cursor-pointer",
+                          calcDiscount === pct
+                            ? "bg-primary text-primary-foreground border-primary"
+                            : "bg-muted/20 text-foreground border-border/20 hover:bg-muted/40"
+                        )}
+                      >
+                        {pct}%
+                      </button>
+                    ))}
+                    <div className="relative w-20 shrink-0">
+                      <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        value={calcDiscount}
+                        onChange={(e) => {
+                          const val = Math.min(Math.max(parseInt(e.target.value, 10) || 0, 0), 100);
+                          setCalcDiscount(val);
+                        }}
+                        className="w-full text-center bg-muted/20 border-none rounded-xl py-2 text-xs font-black outline-none focus:ring-2 focus:ring-primary/20 transition-all text-foreground"
+                        placeholder="Otro"
+                        style={premiumFontStyle}
+                      />
+                    </div>
+                  </div>
+                </div>
+
                 {/* CALCULATIONS RESULTS PANEL */}
                 {calculatorResults && (
                   <div className="p-5 rounded-[2rem] bg-foreground text-background space-y-4 relative overflow-hidden">
-                    <div className="relative z-10 border-b border-background/10 pb-3">
-                      <span className="text-[10px] font-black uppercase tracking-widest opacity-60">Precio Total (CLP)</span>
-                      <h4 className="text-3xl font-black mt-1" style={premiumFontStyle}>
-                        ${calculatorResults.totalPrice.toLocaleString("es-CL")}
-                      </h4>
+                    <div className="relative z-10 space-y-2 border-b border-background/10 pb-3.5">
+                      <div className="flex justify-between text-[10px] font-black uppercase tracking-widest opacity-60">
+                        <span>Subtotal:</span>
+                        <span>${calculatorResults.subtotal.toLocaleString("es-CL")}</span>
+                      </div>
+                      
+                      {calculatorResults.discountAmount > 0 && (
+                        <div className="flex justify-between text-[10px] font-black uppercase tracking-widest text-red-400">
+                          <span>Descuento ({calcDiscount}%):</span>
+                          <span>-${calculatorResults.discountAmount.toLocaleString("es-CL")}</span>
+                        </div>
+                      )}
+
+                      <div className="flex justify-between items-baseline pt-1">
+                        <span className="text-[10px] font-black uppercase tracking-widest opacity-80">Precio Final:</span>
+                        <h4 className="text-3xl font-black" style={premiumFontStyle}>
+                          ${calculatorResults.totalPrice.toLocaleString("es-CL")}
+                        </h4>
+                      </div>
                     </div>
 
                     <div className="relative z-10 space-y-2 text-xs font-medium opacity-90">

@@ -3,7 +3,7 @@
 import React, { useEffect } from "react";
 import { Sidebar } from "@/app/components/sidebar";
 import { SettingsProvider, useSettings } from "@/app/contexts/SettingsContext";
-import { Home, Briefcase, LogOut, User, Users, CalendarDays, Receipt, Calculator, Wallet } from "lucide-react";
+import { Home, Briefcase, LogOut, User, Users, CalendarDays, Receipt, Calculator, Wallet, Settings } from "lucide-react";
 import { ModulesProvider, useModules } from "@/app/contexts/ModulesContext";
 import { MODULE_REGISTRY } from "@/app/modules/registry";
 import Link from "next/link";
@@ -63,12 +63,19 @@ function FloatingMobileNav() {
 
   const navItems = [
     { path: "/dashboard", icon: isAdmin ? <Briefcase className="w-5 h-5" /> : <Home className="w-5 h-5" />, label: isAdmin ? "Panel" : "Inicio" },
-    ...(isAdmin ? [{ path: "/usuarios", icon: <Users className="w-5 h-5" />, label: "Usuarios" }] : []),
-    ...enabledModules.map((mod) => ({
-      path: mod.route,
-      icon: getModuleIcon(mod.icon),
-      label: mod.name,
-    })),
+    ...(isAdmin
+      ? [
+          { path: "/usuarios", icon: <Users className="w-5 h-5" />, label: "Usuarios" },
+          { path: "/modulos", icon: <Settings className="w-5 h-5" />, label: "Módulos" },
+        ]
+      : []),
+    ...(!isAdmin
+      ? enabledModules.map((mod) => ({
+          path: mod.route,
+          icon: getModuleIcon(mod.icon),
+          label: mod.name,
+        }))
+      : []),
     { path: "/perfil", icon: <User className="w-5 h-5" />, label: isAdmin ? "Admin" : "Perfil" },
   ];
 

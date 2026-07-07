@@ -23,14 +23,13 @@ import {
   Calculator,
   Settings,
 } from "lucide-react";
-import { doc, setDoc, onSnapshot } from "firebase/firestore";
+import { doc, onSnapshot } from "firebase/firestore";
 import { db, auth } from "@/lib/firebase";
 import { MODULE_REGISTRY } from "@/app/modules/registry";
 import type { ModulesState } from "@/app/modules/types";
 import { fetchAdminUsers, updateAdminUser } from "@/lib/admin-users";
 import type { UserProfile } from "@/lib/firestore";
 import { cn } from "@/lib/utils";
-import { useToast } from "@/app/contexts/ToastContext";
 import {
   AlertDialog,
   Avatar,
@@ -47,7 +46,6 @@ import {
   TableScrollContainer,
   Selection,
   SortDescriptor,
-  Switch,
 } from "@heroui/react";
 import { Icon } from "@iconify/react";
 
@@ -83,7 +81,6 @@ function SortableColumnHeader({
 function UserModulesEditor({ uid }: { uid: string }) {
   const [modulesState, setModulesState] = useState<Record<string, { enabled: boolean; order: number }>>({});
   const [loading, setLoading] = useState(true);
-  const { showToast } = useToast();
 
   useEffect(() => {
     const docRef = doc(db, "users", uid, "config", "modules");
@@ -106,80 +103,74 @@ function UserModulesEditor({ uid }: { uid: string }) {
     return () => unsubscribe();
   }, [uid]);
 
-  const handleToggle = async (moduleId: string, isSelected: boolean) => {
-    try {
-      const docRef = doc(db, "users", uid, "config", "modules");
-      await setDoc(
-        docRef,
-        { [moduleId]: { ...modulesState[moduleId], enabled: isSelected } },
-        { merge: true }
-      );
-      showToast("Módulo actualizado con éxito");
-    } catch (err) {
-      console.error("Error toggling user module:", err);
-      showToast("Error al guardar: falta de permisos en Firebase");
-    }
-  };
-
   const getModuleIcon = (iconName: string) => {
     switch (iconName) {
       case "CalendarDays":
-        return <CalendarDays className="w-4 h-4 text-primary" />;
+        return <CalendarDays className="w-5 h-5 text-primary" />;
       case "Receipt":
-        return <Receipt className="w-4 h-4 text-emerald-500" />;
+        return <Receipt className="w-5 h-5 text-emerald-500" />;
       case "Calculator":
-        return <Calculator className="w-4 h-4 text-indigo-500" />;
+        return <Calculator className="w-5 h-5 text-indigo-500" />;
       default:
-        return <Settings className="w-4 h-4 text-muted-foreground" />;
+        return <Settings className="w-5 h-5 text-muted-foreground" />;
     }
   };
 
+  const activeModules = MODULE_REGISTRY.filter((mod) => {
+    const config = modulesState[mod.id];
+    return config?.enabled ?? mod.defaultEnabled;
+  });
+
   if (loading) {
     return (
-      <div className="rounded-[1.75rem] border border-border/40 bg-background/70 p-5 flex items-center justify-center">
+      <div className="rounded-[1.75rem] border border-border/40 bg-background/70 p-6 flex flex-col items-center justify-center min-h-[120px]">
+        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-primary mb-2" />
         <span className="text-xs text-muted-foreground animate-pulse">Cargando módulos...</span>
       </div>
     );
   }
 
   return (
-    <div className="rounded-[1.75rem] border border-border/40 bg-background/70 p-5 space-y-4">
-      <p className="text-[10px] font-black uppercase tracking-[0.25em] text-muted-foreground/60">Módulos habilitados</p>
-      <div className="space-y-3">
-        {MODULE_REGISTRY.map((mod) => {
-          const config = modulesState[mod.id];
-          const isEnabled = config?.enabled ?? mod.defaultEnabled;
+    <div className="rounded-[1.75rem] border border-border/40 bg-background/70 p-6 space-y-4">
+      <div className="flex items-center justify-between border-b border-border/20 pb-3">
+        <div>
+          <p className="text-[10px] font-black uppercase tracking-[0.25em] text-muted-foreground/60">Servicios Contratados</p>
+          <h4 className="text-sm font-bold mt-0.5">Módulos Activos</h4>
+        </div>
+        <span className="text-[10px] font-black uppercase bg-emerald-500/10 text-emerald-600 px-2.5 py-1 rounded-full">
+          {activeModules.length} Habilitados
+        </span>
+      </div>
 
-          return (
-            <div key={mod.id} className="flex items-center justify-between p-3 rounded-2xl bg-muted/20 border border-border/30">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-card rounded-xl border border-border/30">
-                  {getModuleIcon(mod.icon)}
-                </div>
-                <div>
-                  <p className="text-xs font-bold">{mod.name}</p>
-                  <p className="text-[10px] text-muted-foreground line-clamp-1 max-w-[200px]">{mod.description}</p>
-                </div>
+      {activeModules.length === 0 ? (
+        <div className="text-center py-6">
+          <p className="text-xs text-muted-foreground">Esta cuenta no tiene ningún módulo activo.</p>
+        </div>
+      ) : (
+        <div className="space-y-2.5">
+          {activeModules.map((mod) => (
+            <div 
+              key={mod.id} 
+              className="flex items-center gap-4 p-3.5 rounded-2xl border border-emerald-500/10 bg-emerald-500/5 shadow-sm"
+            >
+              <div className="p-2 bg-card rounded-xl border border-border/30">
+                {getModuleIcon(mod.icon)}
               </div>
-              <div className="flex items-center justify-end shrink-0">
-                <Switch
-                  size="sm"
-                  isSelected={isEnabled}
-                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                  onChange={(val: any) => { 
-                    const isChecked = typeof val === "boolean" ? val : val?.target?.checked;
-                    void handleToggle(mod.id, !!isChecked); 
-                  }}
-                  aria-label={`Habilitar módulo ${mod.name}`}
-                />
+              <div>
+                <p className="text-xs font-bold">{mod.name}</p>
+                <p className="text-[10px] text-muted-foreground mt-0.5 line-clamp-1">
+                  {mod.description}
+                </p>
               </div>
             </div>
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
+
+
 
 export function AdminUsersView({ userName }: { userName: string }) {
   const [users, setUsers] = useState<UserProfile[]>([]);
@@ -196,6 +187,8 @@ export function AdminUsersView({ userName }: { userName: string }) {
     column: "name",
     direction: "ascending",
   });
+
+
 
   const loadUsers = async () => {
     setLoading(true);
@@ -324,7 +317,7 @@ export function AdminUsersView({ userName }: { userName: string }) {
       setIsCreateModalOpen(false);
       setNewUserForm({ name: "", email: "", role: "Usuario Regular", hourlyRate: "2500" });
       await loadUsers();
-    } catch (err) {
+    } catch {
       setError("Error al crear el usuario. Por favor intenta de nuevo.");
     } finally {
       setSaving(false);

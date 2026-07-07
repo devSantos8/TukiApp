@@ -22,7 +22,6 @@ import { useToast } from "@/app/contexts/ToastContext";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
-import { NotificationControls } from "@/app/components/NotificationControls";
 import { AdminProfileView } from "@/app/components/admin/AdminProfileView";
 import { UserProfileModules } from "@/app/components/UserProfileModules";
 import { ThemeSwitcher } from "@/app/components/ThemeSwitcher";
@@ -246,9 +245,7 @@ export default function PerfilPage() {
                 </div>
               </div>
 
-              <UserProfileModules />
-
-              <NotificationControls />
+              {!isAdmin && <UserProfileModules />}
             </div>
           </div>
         </div>

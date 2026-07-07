@@ -10,10 +10,12 @@ import {
   ShieldCheck,
   Users,
   ArrowRight,
-  Send,
-  Bell,
+  Settings,
+  Plus,
+  CalendarDays,
+  Receipt,
+  Calculator,
 } from "lucide-react";
-import { getUserIdToken } from "@/lib/auth";
 import { auth } from "@/lib/firebase";
 import {
   subscribeToAllUserProfiles,
@@ -21,7 +23,6 @@ import {
 } from "@/lib/firestore";
 import {
   Avatar,
-  Button,
   Chip,
   Table,
   TableHeader,
@@ -33,8 +34,8 @@ import {
   TableScrollContainer,
   SortDescriptor,
 } from "@heroui/react";
-import { Icon } from "@iconify/react";
 import { cn } from "@/lib/utils";
+import { MODULE_REGISTRY } from "@/app/modules/registry";
 
 const premiumFontStyle = {
   fontFamily: "var(--font-inter), sans-serif",
@@ -46,39 +47,6 @@ export function AdminDashboardView({ userName, userRole }: { userName: string; u
     column: "name",
     direction: "ascending",
   });
-  
-  const [pushTitle, setPushTitle] = useState("");
-  const [pushBody, setPushBody] = useState("");
-  const [isPushing, setIsPushing] = useState(false);
-  const [pushResult, setPushResult] = useState<{success?: boolean; message?: string} | null>(null);
-
-  const handleSendPush = async () => {
-    if (!pushTitle || !pushBody) return;
-    setIsPushing(true);
-    setPushResult(null);
-    try {
-      const token = await getUserIdToken();
-      if (!token) throw new Error("No token");
-      const res = await fetch("/api/admin/push", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ title: pushTitle, body: pushBody })
-      });
-      const data = await res.json();
-      if (res.ok) {
-        setPushResult({ success: true, message: `Enviado a ${data.successCount} dispositivos` });
-        setPushTitle("");
-        setPushBody("");
-      } else {
-        setPushResult({ success: false, message: data.error || "Error al enviar" });
-      }
-    } catch (e) {
-      setPushResult({ success: false, message: "Error de red o sesión" });
-    } finally {
-      setIsPushing(false);
-      setTimeout(() => setPushResult(null), 5000);
-    }
-  };
 
   useEffect(() => {
     const unsubUsers = subscribeToAllUserProfiles((data) => {
@@ -115,7 +83,13 @@ export function AdminDashboardView({ userName, userRole }: { userName: string; u
     const suspendedUsers = users.filter((user) => user.isSuspended).length;
     const activeRoles = new Set(users.map((user) => user.role).filter(Boolean)).size;
 
-    return { totalUsers, adminUsers, suspendedUsers, activeRoles };
+    // Calculate average hourly rate
+    const activeRates = users.filter(u => !u.isSuspended && u.hourlyRate);
+    const avgRate = activeRates.length 
+      ? Math.round(activeRates.reduce((acc, curr) => acc + (curr.hourlyRate || 0), 0) / activeRates.length)
+      : 0;
+
+    return { totalUsers, adminUsers, suspendedUsers, activeRoles, avgRate };
   }, [users]);
 
   const roleGroups = useMemo(() => {
@@ -127,6 +101,19 @@ export function AdminDashboardView({ userName, userRole }: { userName: string; u
     return Array.from(groups.entries()).sort((a, b) => b[1] - a[1]);
   }, [users]);
 
+  const getModuleIcon = (iconName: string) => {
+    switch (iconName) {
+      case "CalendarDays":
+        return <CalendarDays className="w-4 h-4 text-primary" />;
+      case "Receipt":
+        return <Receipt className="w-4 h-4 text-emerald-500" />;
+      case "Calculator":
+        return <Calculator className="w-4 h-4 text-indigo-500" />;
+      default:
+        return <Settings className="w-4 h-4 text-muted-foreground" />;
+    }
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.98 }}
@@ -134,33 +121,34 @@ export function AdminDashboardView({ userName, userRole }: { userName: string; u
       className="relative z-10 px-3.5 sm:p-6 lg:p-12 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]"
     >
       <div className="max-w-[1200px] mx-auto space-y-6 sm:space-y-8">
-        <section className="rounded-[2rem] border border-border/50 bg-card/40 backdrop-blur-xl p-6 sm:p-8">
+        <section className="rounded-[2.25rem] border border-border/50 bg-card/40 backdrop-blur-xl p-6 sm:p-8">
           <p className="text-[10px] font-black uppercase tracking-[0.25em] text-muted-foreground/60 mb-2">Panel Admin</p>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h1 className="text-4xl sm:text-5xl font-black tracking-tighter" style={premiumFontStyle}>
                 Hola, {userName}
               </h1>
-              <p className="text-sm text-muted-foreground mt-2">
+              <p className="text-sm text-muted-foreground mt-2 font-medium">
                 {userRole} • control de usuarios, suspensiones y roles.
               </p>
             </div>
             <Link
-              href="/horario"
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-foreground px-5 py-3 text-sm font-black text-background"
+              href="/usuarios"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-foreground px-5 py-3 text-sm font-black text-background hover:scale-[1.02] active:scale-[0.98] transition-transform"
             >
               Gestionar usuarios <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </section>
 
+        {/* METRICS */}
         <section className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
           {[
             { label: "Usuarios", value: metrics.totalUsers, icon: <Users className="h-4 w-4" />, tone: "bg-blue-500/10 text-blue-500" },
-            { label: "Admins", value: metrics.adminUsers, icon: <ShieldCheck className="h-4 w-4" />, tone: "bg-emerald-500/10 text-emerald-500" },
-            { label: "Suspendidos", value: metrics.suspendedUsers, icon: <CircleOff className="h-4 w-4" />, tone: "bg-violet-500/10 text-violet-500" },
-            { label: "Roles", value: metrics.activeRoles, icon: <Activity className="h-4 w-4" />, tone: "bg-amber-500/10 text-amber-500" },
-            { label: "Activos", value: metrics.totalUsers - metrics.suspendedUsers, icon: <CheckCircle2 className="h-4 w-4" />, tone: "bg-green-500/10 text-green-500" },
+            { label: "Admins", value: metrics.adminUsers, icon: <ShieldCheck className="h-4 w-4" />, tone: "bg-emerald-500/10 text-emerald-600" },
+            { label: "Suspendidos", value: metrics.suspendedUsers, icon: <CircleOff className="h-4 w-4" />, tone: "bg-red-500/10 text-red-600" },
+            { label: "Tarifa Promedio", value: `$${metrics.avgRate.toLocaleString("es-CL")}/h`, icon: <Activity className="h-4 w-4" />, tone: "bg-amber-500/10 text-amber-600" },
+            { label: "Activos", value: metrics.totalUsers - metrics.suspendedUsers, icon: <CheckCircle2 className="h-4 w-4" />, tone: "bg-green-500/10 text-green-600" },
           ].map((metric) => (
             <div key={metric.label} className="rounded-[1.75rem] border border-border/50 bg-card/30 p-4 sm:p-5">
               <div className={cn("mb-3 inline-flex h-10 w-10 items-center justify-center rounded-2xl", metric.tone)}>
@@ -174,8 +162,11 @@ export function AdminDashboardView({ userName, userRole }: { userName: string; u
           ))}
         </section>
 
-        <section className="grid gap-4 lg:grid-cols-[1.4fr_0.9fr]">
-          <div className="rounded-[2rem] border border-border/50 bg-card/30 backdrop-blur-xl p-5 sm:p-6">
+        <section className="grid gap-6 lg:grid-cols-[1.4fr_0.9fr] items-start">
+          {/* COLUMNA IZQUIERDA */}
+          <div className="flex flex-col gap-6">
+            {/* TABLA DE ACCESO */}
+            <div className="rounded-[2rem] border border-border/50 bg-card/30 backdrop-blur-xl p-5 sm:p-6">
             <div className="flex items-center justify-between gap-4 mb-5">
               <div>
                 <p className="text-[10px] font-black uppercase tracking-[0.25em] text-muted-foreground/60">Usuarios</p>
@@ -215,7 +206,7 @@ export function AdminDashboardView({ userName, userRole }: { userName: string; u
                           <TableCell>
                             <div className="flex items-center gap-2">
                               <Avatar size="sm">
-                                <Avatar.Fallback>{user.name.charAt(0)}</Avatar.Fallback>
+                                <Avatar.Fallback className="text-xs font-bold">{user.name.charAt(0)}</Avatar.Fallback>
                               </Avatar>
                               <div>
                                 <p className="font-black leading-tight text-sm" style={premiumFontStyle}>{user.name}</p>
@@ -252,68 +243,95 @@ export function AdminDashboardView({ userName, userRole }: { userName: string; u
             </div>
           </div>
 
-          <div className="flex flex-col gap-4">
+            {/* ACCIONES RÁPIDAS */}
+            <div className="rounded-[2rem] border border-border/50 bg-card/30 backdrop-blur-xl p-5 sm:p-6 space-y-4">
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-[0.25em] text-muted-foreground/60">Atajos</p>
+                <h2 className="text-xl font-black tracking-tight" style={premiumFontStyle}>Acciones Rápidas</h2>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <Link
+                  href="/usuarios"
+                  className="flex flex-col items-center justify-center p-4 rounded-2xl border border-border/30 bg-background/50 hover:bg-background hover:border-primary/30 transition-all text-center gap-2 cursor-pointer group shadow-sm"
+                >
+                  <div className="p-2.5 bg-primary/10 text-primary rounded-xl group-hover:scale-110 transition-transform">
+                    <Plus className="w-4 h-4" />
+                  </div>
+                  <span className="text-[10px] font-black uppercase tracking-wider text-foreground">Crear Usuario</span>
+                </Link>
+
+                <Link
+                  href="/modulos"
+                  className="flex flex-col items-center justify-center p-4 rounded-2xl border border-border/30 bg-background/50 hover:bg-background hover:border-primary/30 transition-all text-center gap-2 cursor-pointer group shadow-sm"
+                >
+                  <div className="p-2.5 bg-primary/10 text-primary rounded-xl group-hover:scale-110 transition-transform">
+                    <Settings className="w-4 h-4" />
+                  </div>
+                  <span className="text-[10px] font-black uppercase tracking-wider text-foreground">Configurar</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* COLUMNA DERECHA */}
+          <div className="flex flex-col gap-6">
+            {/* DISTRIBUCIÓN DE ROLES */}
             <div className="rounded-[2rem] border border-border/50 bg-card/30 backdrop-blur-xl p-5 sm:p-6 space-y-4">
               <div>
                 <p className="text-[10px] font-black uppercase tracking-[0.25em] text-muted-foreground/60">Roles</p>
                 <h2 className="text-xl font-black tracking-tight" style={premiumFontStyle}>Distribución</h2>
               </div>
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {roleGroups.map(([role, count]) => (
-                  <div key={role} className="flex items-center justify-between rounded-2xl bg-background/50 px-4 py-3">
-                    <span className="font-bold">{role}</span>
-                    <span className="text-sm font-black text-primary">{count}</span>
+                  <div key={role} className="flex items-center justify-between rounded-2xl bg-background/50 border border-border/20 px-4 py-3 shadow-sm">
+                    <span className="text-xs font-bold text-foreground/80">{role}</span>
+                    <span className="text-xs font-black text-primary bg-primary/10 px-2.5 py-1 rounded-md">{count}</span>
                   </div>
                 ))}
                 {roleGroups.length === 0 && (
-                  <p className="text-sm text-muted-foreground">Sin roles registrados.</p>
+                  <p className="text-xs text-muted-foreground text-center py-4">Sin roles registrados.</p>
                 )}
               </div>
             </div>
 
+            {/* ECOSISTEMA DE MÓDULOS */}
             <div className="rounded-[2rem] border border-border/50 bg-card/30 backdrop-blur-xl p-5 sm:p-6 space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-primary/10 rounded-xl text-primary">
-                  <Bell className="w-5 h-5" />
-                </div>
+              <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-[10px] font-black uppercase tracking-[0.25em] text-muted-foreground/60">Anuncios</p>
-                  <h2 className="text-xl font-black tracking-tight" style={premiumFontStyle}>Push General</h2>
+                  <p className="text-[10px] font-black uppercase tracking-[0.25em] text-muted-foreground/60">Servicios</p>
+                  <h2 className="text-xl font-black tracking-tight" style={premiumFontStyle}>Ecosistema de Módulos</h2>
                 </div>
-              </div>
-              
-              <div className="space-y-3">
-                <input 
-                  type="text" 
-                  placeholder="Título del mensaje" 
-                  value={pushTitle}
-                  onChange={(e) => setPushTitle(e.target.value)}
-                  className="w-full bg-background/50 border border-border/40 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-primary/50 transition-colors"
-                />
-                <textarea 
-                  placeholder="Cuerpo de la notificación..." 
-                  value={pushBody}
-                  onChange={(e) => setPushBody(e.target.value)}
-                  rows={3}
-                  className="w-full bg-background/50 border border-border/40 rounded-xl px-4 py-3 text-sm outline-none focus:border-primary/50 transition-colors resize-none"
-                />
-                
-                {pushResult && (
-                  <p className={cn("text-xs font-bold", pushResult.success ? "text-emerald-500" : "text-red-500")}>
-                    {pushResult.message}
-                  </p>
-                )}
-
-                <button
-                  onClick={handleSendPush}
-                  disabled={isPushing || !pushTitle || !pushBody}
-                  className="w-full flex items-center justify-center gap-2 bg-primary text-primary-foreground font-black uppercase tracking-widest text-xs py-3 rounded-xl disabled:opacity-50 hover:bg-primary/90 transition-all active:scale-[0.98]"
+                <Link
+                  href="/modulos"
+                  className="text-[10px] font-black uppercase tracking-wider text-primary hover:underline"
                 >
-                  <Send className="w-3.5 h-3.5" />
-                  {isPushing ? "Enviando..." : "Enviar a todos"}
-                </button>
+                  Gestionar
+                </Link>
+              </div>
+
+              <div className="space-y-2.5">
+                {MODULE_REGISTRY.map((mod) => (
+                  <div 
+                    key={mod.id} 
+                    className="flex items-center justify-between p-3.5 rounded-2xl border border-border/20 bg-background/50 shadow-sm"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="p-2 bg-card rounded-xl border border-border/30 shadow-sm">
+                        {getModuleIcon(mod.icon)}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold truncate">{mod.name}</p>
+                        <p className="text-[9px] text-muted-foreground truncate">{mod.description}</p>
+                      </div>
+                    </div>
+                    <span className="text-[8px] font-black uppercase tracking-wider bg-primary/10 text-primary px-2 py-1 rounded-full shrink-0">
+                      Activo
+                    </span>
+                  </div>
+                ))}
               </div>
             </div>
+
           </div>
         </section>
       </div>
