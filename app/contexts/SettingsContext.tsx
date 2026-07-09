@@ -72,29 +72,10 @@ interface SettingsContextType {
   setTheme: (t: ThemeMode) => void;
   isNavHidden: boolean;
   setIsNavHidden: (hidden: boolean) => void;
+  isHydrated: boolean;
 }
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
-
-const getInitialRate = (): number => {
-  return 5000;
-};
-
-const getInitialName = (): string => {
-  return "Usuario";
-};
-
-const getInitialRole = (): string => {
-  return "Cajera";
-};
-
-const getInitialShifts = (): Record<string, ShiftData> => {
-  return {};
-};
-
-const getInitialTheme = (): ThemeMode => {
-  return "blanco";
-};
 
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [hourlyRate, setHourlyRateState] = useState(() => 5000);
@@ -364,7 +345,8 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       bulkAddShifts,
       budgetsData, setBudgetsData,
       theme, setTheme,
-      isNavHidden, setIsNavHidden
+      isNavHidden, setIsNavHidden,
+      isHydrated
     }}>
       {children}
     </SettingsContext.Provider>

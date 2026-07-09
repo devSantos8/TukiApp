@@ -394,8 +394,17 @@ export function AdminUsersView({ userName }: { userName: string }) {
 
           <div className="rounded-[1.75rem] border border-border/40 bg-background/40 overflow-hidden">
             {loading && (
-              <div className="p-6 text-center text-sm text-muted-foreground">
-                Cargando usuarios...
+              <div className="p-12 flex flex-col items-center justify-center gap-4">
+                <motion.div
+                  animate={{ rotate: 360 }}
+                  transition={{ repeat: Infinity, duration: 2, ease: "linear" }}
+                  className="size-10 rounded-full bg-gradient-to-br from-primary to-purple-500 p-[2px]"
+                >
+                  <div className="size-full rounded-full bg-background flex items-center justify-center">
+                    <Sparkles className="size-5 text-primary" />
+                  </div>
+                </motion.div>
+                <span className="text-xs font-bold text-muted-foreground animate-pulse">Cargando usuarios...</span>
               </div>
             )}
             {!loading && (

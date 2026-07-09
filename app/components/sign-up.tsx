@@ -5,7 +5,7 @@ import React, { useState, useRef, useEffect, Children } from "react";
 // Importing class-variance-authority for the built-in button component
 import { cva, type VariantProps } from "class-variance-authority";
 // Importing icons from lucide-react
-import { ArrowRight, User, Lock, Eye, EyeOff, ArrowLeft, AlertCircle, Calendar, MapPin, Star, Coffee, BarChart3, Bell, CheckCircle, Clock, Users, ClipboardList, Target } from "lucide-react";
+import { ArrowRight, User, Lock, Eye, EyeOff, ArrowLeft, AlertCircle, Calendar, MapPin, Star, Coffee, BarChart3, Bell, CheckCircle, Clock, Users, ClipboardList, Target, Sparkles } from "lucide-react";
 // Importing animation components from framer-motion
 import { AnimatePresence, motion, useInView, Variants, Transition } from "framer-motion";
 import { useRouter } from "next/navigation";
@@ -240,11 +240,17 @@ useEffect(() => {
     if (authStep === 'password') setTimeout(() => passwordInputRef.current?.focus(), 500);
 }, [authStep]);
 
+  const [showSplash, setShowSplash] = useState(false);
+
   useEffect(() => {
     if (modalStatus === 'success') {
-        setTimeout(() => {
-            router.push('/dashboard');
-        }, 800); // Ultra fast premium transition
+      const timeout = setTimeout(() => {
+        setShowSplash(true);
+      }, 100);
+      const nextTimeout = setTimeout(() => {
+        router.push('/dashboard');
+      }, 1800);
+      return () => { clearTimeout(timeout); clearTimeout(nextTimeout); };
     }
   }, [modalStatus, router]);
 
@@ -283,7 +289,60 @@ useEffect(() => {
         `}
         </style>
 
-        {/* Confetti and header logo removed for minimalist look */}
+        {/* Splash screen on login success */}
+        <AnimatePresence>
+          {showSplash && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-background"
+            >
+              <motion.div
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                className="flex flex-col items-center gap-6"
+              >
+                <motion.div
+                  animate={{ rotate: 360 }}
+                  transition={{ repeat: Infinity, duration: 2, ease: "linear" }}
+                  className="size-16 rounded-full bg-gradient-to-br from-primary to-purple-500 p-0.5 shadow-2xl shadow-primary/30"
+                >
+                  <div className="size-full rounded-full bg-background flex items-center justify-center">
+                    <Sparkles className="size-7 text-primary" />
+                  </div>
+                </motion.div>
+                <div className="text-center">
+                  <motion.h2
+                    initial={{ y: 10, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{ delay: 0.2 }}
+                    className="text-2xl font-black tracking-tight"
+                    style={{ fontFamily: "var(--font-inter), sans-serif" }}
+                  >
+                    Bienvenido a Tuki
+                  </motion.h2>
+                  <motion.p
+                    initial={{ y: 10, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{ delay: 0.35 }}
+                    className="text-sm text-muted-foreground mt-2"
+                  >
+                    Preparando tu espacio de trabajo...
+                  </motion.p>
+                </div>
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: 160 }}
+                  transition={{ delay: 0.5, duration: 1.2, ease: "easeInOut" }}
+                  className="h-1 rounded-full bg-gradient-to-r from-primary via-purple-500 to-indigo-500"
+                />
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {modalOverlay}
 
         <div className={cn("flex w-full flex-1 h-full items-center justify-center", "relative overflow-hidden")}>

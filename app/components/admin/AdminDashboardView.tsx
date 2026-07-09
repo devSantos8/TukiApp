@@ -15,6 +15,7 @@ import {
   CalendarDays,
   Receipt,
   Calculator,
+  Sparkles,
 } from "lucide-react";
 import { auth } from "@/lib/firebase";
 import {
@@ -43,6 +44,7 @@ const premiumFontStyle = {
 
 export function AdminDashboardView({ userName, userRole }: { userName: string; userRole: string }) {
   const [users, setUsers] = useState<UserProfile[]>([]);
+  const [loading, setLoading] = useState(true);
   const [sortDescriptor, setSortDescriptor] = useState<SortDescriptor>({
     column: "name",
     direction: "ascending",
@@ -53,8 +55,10 @@ export function AdminDashboardView({ userName, userRole }: { userName: string; u
       const currentUserUid = auth.currentUser?.uid;
       const filtered = currentUserUid ? data.filter((u) => u.uid !== currentUserUid) : data;
       setUsers(filtered);
+      setLoading(false);
     }, (error) => {
       console.error("Failed to load admin users:", error);
+      setLoading(false);
     });
 
     return () => {
@@ -114,6 +118,38 @@ export function AdminDashboardView({ userName, userRole }: { userName: string; u
     }
   };
 
+  if (loading) {
+    return (
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="relative z-10 px-3.5 sm:p-6 lg:p-12 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center justify-center min-h-[80dvh]"
+      >
+        <div className="flex flex-col items-center gap-5">
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ repeat: Infinity, duration: 2, ease: "linear" }}
+            className="size-14 rounded-full bg-gradient-to-br from-primary to-purple-500 p-[2px] shadow-xl shadow-primary/20"
+          >
+            <div className="size-full rounded-full bg-background flex items-center justify-center">
+              <Sparkles className="size-6 text-primary" />
+            </div>
+          </motion.div>
+          <div className="text-center">
+            <motion.p
+              initial={{ opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="text-sm font-bold text-muted-foreground"
+            >
+              Cargando panel de administración...
+            </motion.p>
+          </div>
+        </div>
+      </motion.div>
+    );
+  }
+
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.98 }}
@@ -125,7 +161,7 @@ export function AdminDashboardView({ userName, userRole }: { userName: string; u
           <p className="text-[10px] font-black uppercase tracking-[0.25em] text-muted-foreground/60 mb-2">Panel Admin</p>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h1 className="text-4xl sm:text-5xl font-black tracking-tighter" style={premiumFontStyle}>
+              <h1 className="text-4xl sm:text-5xl font-black tracking-tight" style={premiumFontStyle}>
                 Hola, {userName}
               </h1>
               <p className="text-sm text-muted-foreground mt-2 font-medium">

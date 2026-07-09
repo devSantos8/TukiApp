@@ -17,7 +17,8 @@ import {
   TrendingUp,
   History,
   Briefcase,
-  AlertCircle
+  AlertCircle,
+  Sparkles
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -188,9 +189,10 @@ const ShiftCard = ({ shift, index }: { shift: UpcomingShift; index: number }) =>
 );
 
 export default function Dashboard() {
-  const { shiftsData, userName, userRole, setIsNavHidden, hourlyRate } = useSettings();
+  const { shiftsData, userName, userRole, setIsNavHidden, hourlyRate, isHydrated } = useSettings();
   const isAdmin = userRole?.toLowerCase().includes("admin");
   const [activeStat, setActiveStat] = useState<StatType | null>(null);
+  const [dashboardReady, setDashboardReady] = useState(false);
 
   // Hide mobile nav when any stat modal is open
   React.useEffect(() => {
@@ -198,7 +200,33 @@ export default function Dashboard() {
     return () => setIsNavHidden(false); // Cleanup on unmount just in case
   }, [activeStat, setIsNavHidden]);
 
+  React.useEffect(() => {
+    if (isHydrated && !dashboardReady) {
+      const timer = setTimeout(() => {
+        setDashboardReady(true);
+      }, 600);
+      return () => clearTimeout(timer);
+    }
+    if (!isHydrated && dashboardReady) {
+      setDashboardReady(false); // eslint-disable-line react-hooks/set-state-in-effect
+    }
+  }, [isHydrated, dashboardReady]);
+
   const { stats, upcomingShifts, recentActivity, greeting, monthHours, monthEarnings, lastMonthEarnings, topShifts, longestShift, averageHours } = React.useMemo(() => {
+    if (!dashboardReady) {
+      return {
+        stats: [] as StatItem[],
+        upcomingShifts: [] as UpcomingShift[],
+        recentActivity: [] as RecentActivityItem[],
+        greeting: "",
+        monthHours: 0,
+        monthEarnings: 0,
+        lastMonthEarnings: 0,
+        topShifts: [] as (ShiftData & { durationHours: number })[],
+        longestShift: null as (ShiftData & { durationHours: number }) | null,
+        averageHours: 0,
+      };
+    }
     const today = new Date();
     const todayStr = today.toISOString().split('T')[0];
     const currentMonthPrefix = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
@@ -272,7 +300,39 @@ export default function Dashboard() {
       longestShift,
       averageHours
     };
-  }, [shiftsData]);
+  }, [shiftsData, dashboardReady]);
+
+  if (!dashboardReady) {
+    return (
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="relative z-10 px-3.5 sm:p-6 lg:p-12 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center justify-center min-h-[80dvh]"
+      >
+        <div className="flex flex-col items-center gap-5">
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ repeat: Infinity, duration: 2, ease: "linear" }}
+            className="size-14 rounded-full bg-gradient-to-br from-primary to-purple-500 p-[2px] shadow-xl shadow-primary/20"
+          >
+            <div className="size-full rounded-full bg-background flex items-center justify-center">
+              <Sparkles className="size-6 text-primary" />
+            </div>
+          </motion.div>
+          <div className="text-center">
+            <motion.p
+              initial={{ opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="text-sm font-bold text-muted-foreground"
+            >
+              Cargando tu espacio...
+            </motion.p>
+          </div>
+        </div>
+      </motion.div>
+    );
+  }
 
   if (isAdmin) {
     return <AdminDashboardView userName={userName} userRole={userRole} />;
