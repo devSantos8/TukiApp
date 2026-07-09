@@ -123,9 +123,25 @@ function UserModulesEditor({ uid }: { uid: string }) {
 
   if (loading) {
     return (
-      <div className="rounded-[1.75rem] border border-border/40 bg-background/70 p-6 flex flex-col items-center justify-center min-h-[120px]">
-        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-primary mb-2" />
-        <span className="text-xs text-muted-foreground animate-pulse">Cargando módulos...</span>
+      <div className="rounded-[1.75rem] border border-border/40 bg-background/70 p-6 space-y-4">
+        <div className="flex items-center justify-between border-b border-border/20 pb-3">
+          <div className="space-y-1.5">
+            <div className="h-2.5 w-28 rounded-full bg-muted/30 animate-pulse" />
+            <div className="h-4 w-24 rounded-lg bg-muted/25 animate-pulse" />
+          </div>
+          <div className="h-5 w-20 rounded-full bg-muted/20 animate-pulse" />
+        </div>
+        <div className="space-y-2.5">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="flex items-center gap-4 p-3.5 rounded-2xl border border-border/15 bg-muted/5" style={{ animationDelay: `${i * 100}ms` }}>
+              <div className="h-9 w-9 rounded-xl bg-muted/25 animate-pulse" />
+              <div className="flex-1 space-y-1">
+                <div className="h-3 w-20 rounded-md bg-muted/25 animate-pulse" />
+                <div className="h-2 w-32 rounded-md bg-muted/15 animate-pulse" />
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
@@ -394,17 +410,23 @@ export function AdminUsersView({ userName }: { userName: string }) {
 
           <div className="rounded-[1.75rem] border border-border/40 bg-background/40 overflow-hidden">
             {loading && (
-              <div className="p-12 flex flex-col items-center justify-center gap-4">
-                <motion.div
-                  animate={{ rotate: 360 }}
-                  transition={{ repeat: Infinity, duration: 2, ease: "linear" }}
-                  className="size-10 rounded-full bg-gradient-to-br from-primary to-purple-500 p-[2px]"
-                >
-                  <div className="size-full rounded-full bg-background flex items-center justify-center">
-                    <Sparkles className="size-5 text-primary" />
-                  </div>
-                </motion.div>
-                <span className="text-xs font-bold text-muted-foreground animate-pulse">Cargando usuarios...</span>
+              <div className="p-4 sm:p-6 space-y-2.5">
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <motion.div
+                    key={i}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.06, duration: 0.4 }}
+                    className="flex items-center gap-3 p-3 sm:p-4 rounded-2xl border border-border/20 bg-muted/5"
+                  >
+                    <div className="h-8 w-8 rounded-full bg-muted/25 animate-pulse shrink-0" />
+                    <div className="flex-1 space-y-1.5">
+                      <div className="h-3.5 w-28 rounded-lg bg-muted/25 animate-pulse" />
+                      <div className="h-2.5 w-40 rounded-md bg-muted/15 animate-pulse" />
+                    </div>
+                    <div className="h-6 w-16 rounded-full bg-muted/20 animate-pulse shrink-0" />
+                  </motion.div>
+                ))}
               </div>
             )}
             {!loading && (

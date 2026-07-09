@@ -111,9 +111,34 @@ export function AdminModulesView({ users }: { users: UserProfile[] }) {
 
   if (loadingModules) {
     return (
-      <div className="rounded-[2rem] border border-border/50 bg-card/30 backdrop-blur-xl p-12 flex flex-col items-center justify-center min-h-[300px]">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mb-3" />
-        <span className="text-sm text-muted-foreground animate-pulse">Cargando estado de módulos de los usuarios...</span>
+      <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-3">
+        {[0, 1, 2].map((i) => (
+          <motion.div
+            key={i}
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.08, duration: 0.5 }}
+            className="rounded-[2.25rem] border border-border/30 bg-card/15 p-7 space-y-6"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div className="h-12 w-12 rounded-2xl bg-muted/25 animate-pulse" />
+              <div className="h-6 w-24 rounded-full bg-muted/20 animate-pulse" />
+            </div>
+            <div className="space-y-2.5 mt-2">
+              <div className="h-5 w-32 rounded-xl bg-muted/25 animate-pulse" />
+              <div className="h-3 w-full rounded-full bg-muted/15 animate-pulse" />
+              <div className="h-3 w-3/4 rounded-full bg-muted/10 animate-pulse" />
+            </div>
+            <div className="border-t border-border/15 pt-5 flex items-center justify-between">
+              <div className="flex -space-x-2">
+                {[0, 1, 2].map((j) => (
+                  <div key={j} className="h-7 w-7 rounded-full bg-muted/20 animate-pulse ring-2 ring-background" />
+                ))}
+              </div>
+              <div className="h-9 w-36 rounded-2xl bg-muted/20 animate-pulse" />
+            </div>
+          </motion.div>
+        ))}
       </div>
     );
   }
