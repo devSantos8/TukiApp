@@ -157,22 +157,22 @@ export function AdminDashboardView({ userName, userRole }: { userName: string; u
       className="relative z-10 px-3.5 sm:p-6 lg:p-12 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]"
     >
       <div className="max-w-[1200px] mx-auto space-y-6 sm:space-y-8">
-        <section className="rounded-[2.25rem] border border-border/50 bg-card/40 backdrop-blur-xl p-6 sm:p-8">
+        <section className="rounded-[2.25rem] border border-border/50 bg-card/40 backdrop-blur-xl p-4 sm:p-8">
           <p className="text-[10px] font-black uppercase tracking-[0.25em] text-muted-foreground/60 mb-2">Panel Admin</p>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight truncate" style={premiumFontStyle}>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-4xl lg:text-5xl font-black tracking-tight truncate" style={premiumFontStyle}>
                 Hola, {userName}
               </h1>
-              <p className="text-xs sm:text-sm text-muted-foreground mt-1.5 sm:mt-2 font-medium max-w-full truncate">
+              <p className="text-xs sm:text-sm text-muted-foreground mt-1 sm:mt-2 font-medium truncate">
                 {userRole} • control de usuarios, suspensiones y roles.
               </p>
             </div>
             <Link
               href="/usuarios"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-foreground px-5 py-3 text-sm font-black text-background hover:scale-[1.02] active:scale-[0.98] transition-transform"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-foreground px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-black text-background hover:scale-[1.02] active:scale-[0.98] transition-transform shrink-0"
             >
-              Gestionar usuarios <ArrowRight className="h-4 w-4" />
+              Gestionar usuarios <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </Link>
           </div>
         </section>
