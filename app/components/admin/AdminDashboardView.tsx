@@ -161,10 +161,10 @@ export function AdminDashboardView({ userName, userRole }: { userName: string; u
           <p className="text-[10px] font-black uppercase tracking-[0.25em] text-muted-foreground/60 mb-2">Panel Admin</p>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h1 className="text-4xl sm:text-5xl font-black tracking-tight" style={premiumFontStyle}>
+              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight truncate" style={premiumFontStyle}>
                 Hola, {userName}
               </h1>
-              <p className="text-sm text-muted-foreground mt-2 font-medium">
+              <p className="text-xs sm:text-sm text-muted-foreground mt-1.5 sm:mt-2 font-medium max-w-full truncate">
                 {userRole} • control de usuarios, suspensiones y roles.
               </p>
             </div>
