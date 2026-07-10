@@ -202,7 +202,7 @@ export default function CalculadoraPage() {
     try {
       const productPayload = {
         name: name.trim(),
-        sku: sku.trim() || undefined,
+        sku: sku.trim() || "",
         category: category || categories[0] || "Otros",
         packaging,
         pricing,

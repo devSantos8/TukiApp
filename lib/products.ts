@@ -90,8 +90,12 @@ export const createProduct = async (
 ): Promise<string> => {
   try {
     const productsRef = collection(db, USERS_COLLECTION, uid, PRODUCTS_COLLECTION);
+    const cleanData = { ...productData };
+    if (cleanData.sku === undefined) {
+      delete cleanData.sku;
+    }
     const docRef = await addDoc(productsRef, {
-      ...productData,
+      ...cleanData,
       createdAt: Timestamp.now(),
       updatedAt: Timestamp.now(),
     });
@@ -112,8 +116,12 @@ export const updateProduct = async (
 ): Promise<void> => {
   try {
     const productRef = doc(db, USERS_COLLECTION, uid, PRODUCTS_COLLECTION, productId);
+    const cleanUpdates = { ...updates };
+    if (cleanUpdates.sku === undefined) {
+      delete cleanUpdates.sku;
+    }
     await updateDoc(productRef, {
-      ...updates,
+      ...cleanUpdates,
       updatedAt: Timestamp.now(),
     });
   } catch (error) {
