@@ -224,9 +224,9 @@ export function AdminDashboardView({ userName, userRole }: { userName: string; u
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
-      className="relative z-10 px-4 sm:px-6 lg:px-12 py-4 sm:py-6 lg:py-12 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(6rem,calc(env(safe-area-inset-bottom)+5rem))] lg:pb-[max(2rem,env(safe-area-inset-bottom))]"
+      className="relative z-10 px-4 sm:px-6 lg:px-12 py-4 sm:py-6 lg:py-12 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(6rem,calc(env(safe-area-inset-bottom)+5rem))] lg:pb-[max(2rem,env(safe-area-inset-bottom))] overflow-x-hidden"
     >
-      <div className="max-w-[1200px] mx-auto space-y-4 sm:space-y-6 lg:space-y-8">
+      <div className="max-w-[1200px] mx-auto space-y-4 sm:space-y-6 lg:space-y-8 overflow-hidden">
 
         {/* ─── HEADER ─────────────────────────────────────────────── */}
         <motion.section
@@ -256,9 +256,9 @@ export function AdminDashboardView({ userName, userRole }: { userName: string; u
 
         {/* ─── METRICS ────────────────────────────────────────────── */}
         {/* Mobile: horizontal scroll, Tablet+: grid */}
-        <section className="relative">
+        <section className="relative overflow-hidden">
           {/* Horizontal scroll for mobile */}
-          <div className="flex sm:hidden gap-2.5 overflow-x-auto pb-1 -mx-4 px-4 snap-x snap-mandatory scrollbar-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+          <div className="flex sm:hidden gap-2.5 overflow-x-auto pb-1 snap-x snap-mandatory scrollbar-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
             {metricsData.map((metric, i) => (
               <motion.div
                 key={metric.label}

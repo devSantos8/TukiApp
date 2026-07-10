@@ -196,7 +196,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
 
         <main
           ref={mainRef}
-          className="flex-1 overflow-y-auto h-full scroll-smooth mr-[-12px] pr-[12px] lg:mr-[-16px] lg:pr-[16px] pb-36 lg:pb-0"
+          className="flex-1 overflow-y-auto overflow-x-hidden h-full scroll-smooth mr-[-12px] pr-[12px] lg:mr-[-16px] lg:pr-[16px] pb-36 lg:pb-0"
         >
           {children}
         </main>
