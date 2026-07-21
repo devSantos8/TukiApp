@@ -49,3 +49,7 @@ skills-lock.json
 serviceAccountKey.json
 seed-firestore.js
 seed-users.js
+
+# graphify
+graphify-out/
+
