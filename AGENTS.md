@@ -40,3 +40,7 @@ See `DESIGN.md` for full tokens. Key values:
 ## Stack
 
 Next.js 16 (App Router), React 19, Tailwind v4, HeroUI, Framer Motion, Firebase, html-to-image
+
+## Graphify Context
+
+- Check `graphify-out/GRAPH_REPORT.md` at the start of tasks to understand project architecture, graph clusters, and cross-community relationships.
