@@ -85,7 +85,7 @@ function useSwipeGesture(ref: React.RefObject<HTMLElement | null>, onLeft: () =>
 }
 
 export default function Horario() {
-  const { shiftsData, setShiftsData, hourlyRate, userName, userRole, setIsNavHidden } = useSettings();
+  const { shiftsData, addShift, deleteShift, bulkAddShifts, hourlyRate, userName, userRole, setIsNavHidden } = useSettings();
   const { showToast } = useToast();
 
   const isAdmin = userRole?.toLowerCase().includes("admin");
@@ -183,7 +183,7 @@ export default function Horario() {
     setIsModalOpen(true);
   };
 
-  const handleSaveShift = (e: React.FormEvent) => {
+  const handleSaveShift = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedDate) return;
     const dateStr = selectedDate.toISOString().split('T')[0];
@@ -198,19 +198,15 @@ export default function Horario() {
       isExtra,
       registerTotal: registerTotal ? parseInt(registerTotal) : undefined
     };
-    setShiftsData(prev => ({ ...prev, [dateStr]: newShift }));
+    await addShift(dateStr, newShift);
     showToast("Turno guardado");
     setIsModalOpen(false);
   };
 
-  const handleDeleteShift = () => {
+  const handleDeleteShift = async () => {
     if (!selectedDate) return;
     const dateStr = selectedDate.toISOString().split('T')[0];
-    setShiftsData(prev => {
-      const copy = { ...prev };
-      delete copy[dateStr];
-      return copy;
-    });
+    await deleteShift(dateStr);
     showToast("Turno eliminado");
     setIsModalOpen(false);
   };
@@ -230,11 +226,11 @@ export default function Horario() {
 
   const handleRemoveStaged = (id: string) => setStagedShifts(prev => prev.filter(s => s.id !== id));
 
-  const handleBatchSave = () => {
-    const newData = { ...shiftsData };
+  const handleBatchSave = async () => {
+    const newShiftsDict: Record<string, ShiftData> = {};
     stagedShifts.forEach(group => {
       group.dates.forEach(dateStr => {
-        newData[dateStr] = {
+        newShiftsDict[dateStr] = {
           dateStr,
           role: group.role,
           location: "Local Principal",
@@ -246,7 +242,7 @@ export default function Horario() {
         };
       });
     });
-    setShiftsData(newData);
+    await bulkAddShifts(newShiftsDict);
     showToast(`${stagedShifts.length} turnos añadidos al mes`);
     setShowBatchSuccess(true);
     setTimeout(() => {
