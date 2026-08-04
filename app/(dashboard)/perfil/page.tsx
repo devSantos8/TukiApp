@@ -15,8 +15,10 @@ import {
   Bell,
   SunMoon,
   ChevronRight,
-  ShieldCheck
+  ShieldCheck,
+  KeyRound
 } from "lucide-react";
+import { ChangePasswordModal } from "@/app/components/ChangePasswordModal";
 import { useSettings } from "@/app/contexts/SettingsContext";
 import { useToast } from "@/app/contexts/ToastContext";
 import Link from "next/link";
@@ -86,6 +88,7 @@ export default function PerfilPage() {
   const [localName, setLocalName] = useState(() => userName);
   const [localRole, setLocalRole] = useState(() => userRole);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
   const router = useRouter();
 
   // Hide nav when modal is open
@@ -222,6 +225,13 @@ export default function PerfilPage() {
                 />
               </div>
             </SettingsRow>
+
+            <SettingsRow 
+              icon={KeyRound} 
+              iconColorClass="bg-indigo-500/10 text-indigo-600 dark:text-indigo-400" 
+              title="Cambiar Contraseña" 
+              onClick={() => setShowChangePasswordModal(true)}
+            />
           </div>
             </div>
           </div>
@@ -261,8 +271,7 @@ export default function PerfilPage() {
             <SettingsRow icon={TrendingUp} iconColorClass="bg-indigo-500/10 text-indigo-600 dark:text-indigo-400" title="Total Recaudado">
               <span className="text-base font-bold">${totalEarnings.toLocaleString('es-CL')}</span>
             </SettingsRow>
-            
-            <SettingsRow icon={Clock} iconColorClass="bg-sky-500/10 text-sky-600 dark:text-sky-400" title="Horas Trabajadas">
+                    <SettingsRow icon={Clock} iconColorClass="bg-sky-500/10 text-sky-600 dark:text-sky-400" title="Horas Trabajadas">
               <span className="text-base font-bold">{Math.round(totalHours)}h</span>
             </SettingsRow>
 
@@ -285,20 +294,27 @@ export default function PerfilPage() {
             </div>
           </div>
         </div>
-        
-        <p className="text-xs text-center text-muted-foreground/40 mt-10 font-medium">Tuki App v1.0.0</p>
-      </div>
 
-      <ConfirmationModal 
-        isOpen={showLogoutModal} 
-        onClose={() => setShowLogoutModal(false)} 
-        onConfirm={handleLogout}
-        title="¿Cerrar sesión?"
-        description="Tendrás que volver a ingresar tu correo y contraseña la próxima vez."
-        confirmText="Sí, cerrar sesión"
-        icon={LogOut}
-        danger={true}
-      />
+        <p className="text-xs text-center text-muted-foreground/40 mt-10 font-medium">Tuki App v1.0.0</p>
+        
+        {/* MODAL DE CERRAR SESIÓN */}
+        <ConfirmationModal
+          isOpen={showLogoutModal}
+          onClose={() => setShowLogoutModal(false)}
+          onConfirm={handleLogout}
+          title="¿Cerrar Sesión?"
+          description="Tendrás que ingresar tus credenciales nuevamente para acceder a tu cuenta."
+          confirmText="Cerrar Sesión"
+          icon={LogOut}
+          danger={true}
+        />
+
+        {/* MODAL DE CAMBIAR CONTRASEÑA VOLUNTARIO */}
+        <ChangePasswordModal 
+          isOpenOverride={showChangePasswordModal} 
+          onCloseOverride={() => setShowChangePasswordModal(false)} 
+        />
+      </div>
     </motion.div>
   );
 }

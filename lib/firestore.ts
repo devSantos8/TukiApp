@@ -25,6 +25,7 @@ export interface UserProfile {
   hourlyRate: number;
   theme: "blanco" | "negro";
   isSuspended?: boolean;
+  mustChangePassword?: boolean;
   photoURL?: string;
   notificationTokens?: string[];
   createdAt: Timestamp;
@@ -44,6 +45,7 @@ export const createUserProfile = async (
   try {
     const userRef = doc(db, USERS_COLLECTION, uid);
     const userProfile: UserProfile = {
+      mustChangePassword: true,
       ...data,
       uid,
       createdAt: Timestamp.now(),

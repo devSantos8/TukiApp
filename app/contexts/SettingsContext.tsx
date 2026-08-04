@@ -52,6 +52,7 @@ export interface ShiftData {
   cashBreakdown?: CashBreakdown;
   isExtra: boolean;
   color?: string; // Color tag for the shift
+  isFixedSalary?: boolean; // Optional fixed salary override
 }
 
 interface SettingsContextType {
@@ -72,6 +73,8 @@ interface SettingsContextType {
   setTheme: (t: ThemeMode) => void;
   isNavHidden: boolean;
   setIsNavHidden: (hidden: boolean) => void;
+  mustChangePassword: boolean;
+  setMustChangePassword: (val: boolean) => void;
   isHydrated: boolean;
 }
 
@@ -85,6 +88,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [budgetsData, setBudgetsData] = useState<Record<string, BudgetData>>({});
   const [theme, setThemeState] = useState<ThemeMode>("blanco");
   const [isNavHidden, setIsNavHidden] = useState(false);
+  const [mustChangePassword, setMustChangePasswordState] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
 
   // Sync Firestore data on mount
@@ -138,6 +142,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
             setUserNameState(profile.name);
             setUserRoleState(profile.role);
             setThemeState(profile.theme);
+            setMustChangePasswordState(!!profile.mustChangePassword);
 
             document.documentElement.setAttribute("data-theme", profile.theme);
             document.documentElement.classList.remove("dark");
@@ -221,6 +226,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         const updatedShifts = { ...prevShifts };
         Object.keys(updatedShifts).forEach((dateStr) => {
           const shift = updatedShifts[dateStr];
+          if (shift.isFixedSalary) return;
           const [sh, sm] = shift.startTime.split(':').map(Number);
           const [eh, em] = shift.endTime.split(':').map(Number);
           let diff = (eh + em / 60) - (sh + sm / 60);
@@ -320,6 +326,16 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const setMustChangePassword = (val: boolean) => {
+    setMustChangePasswordState(val);
+    const user = getCurrentUser();
+    if (user) {
+      updateUserProfile(user.uid, { mustChangePassword: val }).catch((error) =>
+        console.error("Error updating mustChangePassword:", error),
+      );
+    }
+  };
+
   // Handle foreground messages globally
   useEffect(() => {
     let unsubscribe = () => {};
@@ -346,6 +362,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       budgetsData, setBudgetsData,
       theme, setTheme,
       isNavHidden, setIsNavHidden,
+      mustChangePassword, setMustChangePassword,
       isHydrated
     }}>
       {children}

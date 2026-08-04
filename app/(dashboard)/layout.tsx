@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { motion, AnimatePresence, useSpring, useTransform, useScroll, useMotionValueEvent } from "framer-motion";
 import { onAuthStateChange } from "@/lib/auth";
 import SoftAurora from "@/app/components/SoftAurora";
+import { ChangePasswordModal } from "@/app/components/ChangePasswordModal";
 
 function NavItem({ item, isActive }: { item: { path: string; icon: React.ReactNode; label: string }; isActive: boolean }) {
   const spring = useSpring(1, { stiffness: 400, damping: 30 });
@@ -203,6 +204,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
       </div>
 
       <FloatingMobileNav />
+      <ChangePasswordModal />
     </div>
   );
 }

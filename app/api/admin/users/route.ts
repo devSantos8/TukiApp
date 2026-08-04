@@ -81,6 +81,7 @@ export async function POST(request: Request) {
       hourlyRate,
       theme,
       isSuspended: false,
+      mustChangePassword: true,
       createdAt: Timestamp.now(),
       updatedAt: Timestamp.now(),
     });
@@ -94,6 +95,7 @@ export async function POST(request: Request) {
         hourlyRate,
         theme,
         isSuspended: false,
+        mustChangePassword: true,
       },
       tempPassword: password,
     });
@@ -136,6 +138,7 @@ export async function PATCH(request: Request) {
     }
     if (typeof body.password === "string" && body.password.trim()) {
       authUpdates.password = body.password.trim();
+      updates.mustChangePassword = true;
     }
 
     const authUserUpdates = Object.keys(authUpdates).length > 0 ? authUpdates : null;

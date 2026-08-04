@@ -121,6 +121,8 @@ export default function Horario() {
   const [endTime, setEndTime] = useState("18:00");
   const [registerTotal, setRegisterTotal] = useState("");
   const [isExtra, setIsExtra] = useState(false);
+  const [isFixedSalary, setIsFixedSalary] = useState(false);
+  const [customEarnings, setCustomEarnings] = useState("");
   const [showDetailedRegister, setShowDetailedRegister] = useState(false);
   const [cashDetails, setCashDetails] = useState({ b20: 0, b10: 0, b5: 0, b2: 0, b1: 0, c500: 0, c100: 0, c50: 0, c10: 0 });
 
@@ -138,7 +140,9 @@ export default function Horario() {
   const [batchStart, setBatchStart] = useState("14:00");
   const [batchEnd, setBatchEnd] = useState("22:00");
   const [batchColor, setBatchColor] = useState("indigo");
-  const [stagedShifts, setStagedShifts] = useState<{ id: string; dates: string[]; role: string; startTime: string; endTime: string; color: string }[]>([]);
+  const [batchIsFixedSalary, setBatchIsFixedSalary] = useState(false);
+  const [batchCustomEarnings, setBatchCustomEarnings] = useState("");
+  const [stagedShifts, setStagedShifts] = useState<{ id: string; dates: string[]; role: string; startTime: string; endTime: string; color: string; isFixedSalary?: boolean; fixedEarnings?: number }[]>([]);
   const [showBatchSuccess, setShowBatchSuccess] = useState(false);
 
   const weekDays = useMemo(() => {
@@ -173,12 +177,16 @@ export default function Horario() {
       setEndTime(existing.endTime);
       setRegisterTotal(existing.registerTotal?.toString() || "");
       setIsExtra(existing.isExtra || false);
+      setIsFixedSalary(existing.isFixedSalary || false);
+      setCustomEarnings(existing.isFixedSalary ? existing.earnings.toString() : "");
     } else {
       setShiftLabel("Turno Día");
       setStartTime("09:00");
       setEndTime("18:00");
       setRegisterTotal("");
       setIsExtra(false);
+      setIsFixedSalary(false);
+      setCustomEarnings("");
     }
     setIsModalOpen(true);
   };
@@ -187,7 +195,11 @@ export default function Horario() {
     e.preventDefault();
     if (!selectedDate) return;
     const dateStr = selectedDate.toISOString().split('T')[0];
-    const earnings = calculateEarnings(startTime, endTime, hourlyRate);
+    const calculatedEarnings = calculateEarnings(startTime, endTime, hourlyRate);
+    const parsedCustom = parseInt(customEarnings, 10);
+    const useFixed = isFixedSalary && !isNaN(parsedCustom) && parsedCustom >= 0;
+    const earnings = useFixed ? parsedCustom : calculatedEarnings;
+
     const newShift: ShiftData = {
       dateStr,
       role: shiftLabel,
@@ -196,6 +208,7 @@ export default function Horario() {
       endTime,
       earnings,
       isExtra,
+      isFixedSalary: useFixed,
       registerTotal: registerTotal ? parseInt(registerTotal) : undefined
     };
     await addShift(dateStr, newShift);
@@ -219,8 +232,21 @@ export default function Horario() {
 
   const handleStageShifts = () => {
     const id = Math.random().toString(36).substr(2, 9);
-    setStagedShifts(prev => [...prev, { id, dates: [...batchSelectedDates], role: batchRole, startTime: batchStart, endTime: batchEnd, color: batchColor }]);
+    const parsedCustom = parseInt(batchCustomEarnings, 10);
+    const useFixed = batchIsFixedSalary && !isNaN(parsedCustom) && parsedCustom >= 0;
+    setStagedShifts(prev => [...prev, {
+      id,
+      dates: [...batchSelectedDates],
+      role: batchRole,
+      startTime: batchStart,
+      endTime: batchEnd,
+      color: batchColor,
+      isFixedSalary: useFixed,
+      fixedEarnings: useFixed ? parsedCustom : undefined
+    }]);
     setBatchSelectedDates([]);
+    setBatchIsFixedSalary(false);
+    setBatchCustomEarnings("");
     setBatchStep(3);
   };
 
@@ -230,15 +256,19 @@ export default function Horario() {
     const newShiftsDict: Record<string, ShiftData> = {};
     stagedShifts.forEach(group => {
       group.dates.forEach(dateStr => {
+        const earnings = group.isFixedSalary && group.fixedEarnings !== undefined
+          ? group.fixedEarnings
+          : calculateEarnings(group.startTime, group.endTime, hourlyRate);
         newShiftsDict[dateStr] = {
           dateStr,
           role: group.role,
           location: "Local Principal",
           startTime: group.startTime,
           endTime: group.endTime,
-          earnings: calculateEarnings(group.startTime, group.endTime, hourlyRate),
+          earnings,
           isExtra: false,
-          color: group.color
+          color: group.color,
+          isFixedSalary: group.isFixedSalary
         };
       });
     });
@@ -559,7 +589,14 @@ export default function Horario() {
                       </div>
                       
                       <div className="text-right">
-                        <p className="text-sm font-black text-indigo-600 tracking-tight">${shift.earnings.toLocaleString('es-CL')}</p>
+                        <p className="text-sm font-black text-indigo-600 tracking-tight flex items-center justify-end gap-1.5">
+                          ${shift.earnings.toLocaleString('es-CL')}
+                          {shift.isFixedSalary && (
+                            <span className="px-1.5 py-0.5 rounded-full text-[8px] font-black bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 uppercase tracking-wider">
+                              Fijo
+                            </span>
+                          )}
+                        </p>
                         {shift.registerTotal !== undefined && (
                           <div className="flex items-center justify-end gap-1.5 mt-0.5">
                             <div className="w-1.5 h-1.5 rounded-full bg-green-500/40" />
@@ -616,7 +653,7 @@ export default function Horario() {
                     type="button" 
                     onClick={() => setIsExtra(!isExtra)}
                     className={cn(
-                      "w-14 h-8 rounded-full transition-all relative p-1",
+                      "w-14 h-8 rounded-full transition-all relative p-1 shrink-0",
                       isExtra ? "bg-indigo-600" : "bg-muted"
                     )}
                   >
@@ -627,10 +664,53 @@ export default function Horario() {
                   </button>
                 </div>
 
+                <div className="bg-background rounded-[2rem] p-6 shadow-sm border border-border/40 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Sueldo Fijo</label>
+                      <p className="text-[10px] font-bold text-muted-foreground/60 ml-1">¿Establecer un sueldo fijo para este turno?</p>
+                    </div>
+                    <button 
+                      type="button" 
+                      onClick={() => setIsFixedSalary(!isFixedSalary)}
+                      className={cn(
+                        "w-14 h-8 rounded-full transition-all relative p-1 shrink-0",
+                        isFixedSalary ? "bg-indigo-600" : "bg-muted"
+                      )}
+                    >
+                      <motion.div 
+                        animate={{ x: isFixedSalary ? 24 : 0 }}
+                        className="w-6 h-6 rounded-full bg-white shadow-sm"
+                      />
+                    </button>
+                  </div>
+
+                  {isFixedSalary && (
+                    <div className="space-y-1.5 pt-2 border-t border-border/20">
+                      <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Monto Sueldo Fijo ($)</label>
+                      <input 
+                        type="number" 
+                        value={customEarnings} 
+                        onChange={(e) => setCustomEarnings(e.target.value)} 
+                        className="w-full bg-card border border-border/80 shadow-inner rounded-2xl px-5 py-4 text-sm font-black outline-none focus:ring-2 focus:ring-indigo-500 transition-all placeholder:text-muted-foreground/30" 
+                        placeholder={calculateEarnings(startTime, endTime, hourlyRate).toString()} 
+                      />
+                    </div>
+                  )}
+                </div>
+
                 <div className="bg-indigo-600 text-white p-6 rounded-[2rem] flex items-center justify-between shadow-lg shadow-indigo-200 dark:shadow-none">
                   <div>
-                    <p className="text-[10px] font-black uppercase opacity-60 mb-1">Pago por Turno</p>
-                    <p className="text-2xl font-black">${calculateEarnings(startTime, endTime, hourlyRate).toLocaleString('es-CL')}</p>
+                    <p className="text-[10px] font-black uppercase opacity-60 mb-1">
+                      {isFixedSalary ? "Pago por Turno (Sueldo Fijo)" : "Pago por Turno (Por Hora)"}
+                    </p>
+                    <p className="text-2xl font-black">
+                      ${(
+                        isFixedSalary && customEarnings && !isNaN(parseInt(customEarnings, 10))
+                          ? parseInt(customEarnings, 10)
+                          : calculateEarnings(startTime, endTime, hourlyRate)
+                      ).toLocaleString('es-CL')}
+                    </p>
                   </div>
                   <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center"><DollarSign className="w-6 h-6" /></div>
                 </div>
@@ -724,6 +804,33 @@ export default function Horario() {
                             <div className="flex gap-4">
                               {PRESET_COLORS.map(c => <button key={c.var} onClick={() => setBatchColor(c.var)} className={cn("w-8 h-8 rounded-full transition-all", c.class, batchColor === c.var ? "ring-2 ring-indigo-600 ring-offset-4 scale-110" : "opacity-40")} />)}
                             </div>
+                          </div>
+                          <div className="space-y-3 border-t border-border/20 pt-4">
+                            <div className="flex items-center justify-between">
+                              <div>
+                                <label className="text-[10px] font-black uppercase text-muted-foreground ml-1">Sueldo Fijo (Opcional)</label>
+                                <p className="text-[10px] font-bold text-muted-foreground/60 ml-1">Establecer monto fijo para estos turnos</p>
+                              </div>
+                              <button 
+                                type="button" 
+                                onClick={() => setBatchIsFixedSalary(!batchIsFixedSalary)}
+                                className={cn(
+                                  "w-14 h-8 rounded-full transition-all relative p-1 shrink-0",
+                                  batchIsFixedSalary ? "bg-indigo-600" : "bg-muted"
+                                )}
+                              >
+                                <motion.div 
+                                  animate={{ x: batchIsFixedSalary ? 24 : 0 }}
+                                  className="w-6 h-6 rounded-full bg-white shadow-sm"
+                                />
+                              </button>
+                            </div>
+                            {batchIsFixedSalary && (
+                              <div className="space-y-1.5 pt-1">
+                                <label className="text-[10px] font-black uppercase text-muted-foreground ml-1">Monto Sueldo Fijo ($)</label>
+                                <input type="number" value={batchCustomEarnings} onChange={e => setBatchCustomEarnings(e.target.value)} placeholder="Ej. 45000" className="w-full bg-muted/50 border border-border/50 rounded-2xl px-5 py-4 text-sm font-black outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all" />
+                              </div>
+                            )}
                           </div>
                         </div>
                         <button onClick={handleStageShifts} className="w-full h-16 bg-indigo-600 text-white rounded-3xl font-black text-sm flex items-center justify-center gap-2 shadow-xl shadow-indigo-100 active:scale-95 transition-all">Añadir al Resumen <Plus className="w-5 h-5" /></button>
