@@ -6,28 +6,28 @@ import {
   DollarSign, 
   User, 
   Briefcase, 
-  ChevronLeft, 
   Camera, 
-  Settings, 
   TrendingUp,
   Clock,
   LogOut,
-  Bell,
   SunMoon,
   ChevronRight,
   ShieldCheck,
-  KeyRound
+  KeyRound,
+  Sparkles,
+  Mail,
+  CheckCircle2
 } from "lucide-react";
 import { ChangePasswordModal } from "@/app/components/ChangePasswordModal";
 import { useSettings } from "@/app/contexts/SettingsContext";
 import { useToast } from "@/app/contexts/ToastContext";
-import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { AdminProfileView } from "@/app/components/admin/AdminProfileView";
 import { UserProfileModules } from "@/app/components/UserProfileModules";
 import { ThemeSwitcher } from "@/app/components/ThemeSwitcher";
 import { logoutUser } from "@/lib/auth";
+import { auth } from "@/lib/firebase";
 import { ConfirmationModal } from "@/app/components/ConfirmationModal";
 
 const premiumFontStyle = {
@@ -55,26 +55,28 @@ function SettingsRow({
     <div 
       onClick={onClick}
       className={cn(
-        "flex items-center justify-between p-5 min-h-[4.5rem] transition-colors group",
-        onClick && "cursor-pointer hover:bg-muted/30 active:bg-muted/50"
+        "flex flex-col sm:flex-row sm:items-center justify-between p-4 sm:p-5 gap-3 min-h-[4.25rem] transition-all group rounded-2xl",
+        onClick && "cursor-pointer hover:bg-muted/30 active:scale-[0.99] active:bg-muted/50"
       )}
     >
-      <div className="flex items-center gap-4">
-        <div className={cn("w-10 h-10 rounded-full flex items-center justify-center shadow-sm", iconColorClass)}>
+      <div className="flex items-center gap-3.5 min-w-0">
+        <div className={cn("w-10 h-10 rounded-2xl flex items-center justify-center shadow-sm shrink-0", iconColorClass)}>
           <Icon className="w-5 h-5" />
         </div>
-        <div className="flex flex-col">
-          <span className={cn("text-base font-semibold tracking-tight", isDestructive ? "text-red-500" : "text-foreground")}>
+        <div className="flex flex-col min-w-0">
+          <span className={cn("text-sm sm:text-base font-bold tracking-tight truncate", isDestructive ? "text-red-500" : "text-foreground")} style={premiumFontStyle}>
             {title}
           </span>
           {subtitle && (
-            <span className="text-xs text-muted-foreground font-medium mt-0.5">{subtitle}</span>
+            <span className="text-[11px] text-muted-foreground font-medium mt-0.5 line-clamp-1">{subtitle}</span>
           )}
         </div>
       </div>
-      <div className="flex items-center gap-3 text-muted-foreground">
+      <div className="flex items-center justify-end gap-3 text-muted-foreground w-full sm:w-auto shrink-0">
         {children}
-        {onClick && !isDestructive && <ChevronRight className="w-5 h-5 opacity-30 group-hover:opacity-100 transition-opacity" />}
+        {onClick && !isDestructive && (
+          <ChevronRight className="w-5 h-5 opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
+        )}
       </div>
     </div>
   );
@@ -91,25 +93,48 @@ export default function PerfilPage() {
   const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
   const router = useRouter();
 
-  // Hide nav when modal is open
+  const userEmail = auth.currentUser?.email || "";
+
+  // Hide nav when logout modal is open
   useEffect(() => {
     setIsNavHidden(showLogoutModal);
     return () => setIsNavHidden(false);
   }, [showLogoutModal, setIsNavHidden]);
 
-  // Handle auto-save on blur
+  // Sync local inputs when context updates during rendering
+  const [prevRate, setPrevRate] = useState(hourlyRate);
+  if (prevRate !== hourlyRate) {
+    setPrevRate(hourlyRate);
+    setLocalRate(hourlyRate.toString());
+  }
+
+  const [prevName, setPrevName] = useState(userName);
+  if (prevName !== userName) {
+    setPrevName(userName);
+    setLocalName(userName);
+  }
+
+  const [prevRole, setPrevRole] = useState(userRole);
+  if (prevRole !== userRole) {
+    setPrevRole(userRole);
+    setLocalRole(userRole);
+  }
+
+  // Auto-save handlers on blur
   const handleSaveName = () => {
     if (localName.trim() && localName !== userName) {
       setUserName(localName.trim());
-      showToast("Nombre actualizado");
+      showToast("Nombre actualizado correctamente");
     }
   };
+
   const handleSaveRole = () => {
     if (localRole.trim() && localRole !== userRole) {
       setUserRole(localRole.trim());
-      showToast("Cargo actualizado");
+      showToast("Cargo actualizado correctamente");
     }
   };
+
   const handleSaveRate = () => {
     const parsed = parseInt(localRate, 10);
     if (!isNaN(parsed) && parsed > 0 && parsed !== hourlyRate) {
@@ -121,8 +146,9 @@ export default function PerfilPage() {
   const handleLogout = async () => {
     try {
       await logoutUser();
-      router.push('/');
+      router.push("/");
     } catch (error) {
+      console.error(error);
       showToast("Error al cerrar sesión");
     }
   };
@@ -146,157 +172,248 @@ export default function PerfilPage() {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -15 }}
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      className="relative z-10 px-4 sm:px-6 lg:px-12 pt-[max(2.5rem,env(safe-area-inset-top))] pb-6"
+      className="relative z-10 px-3 sm:px-6 lg:px-10 pt-[max(1.25rem,env(safe-area-inset-top))] pb-32 lg:pb-12"
     >
-      <div className="max-w-2xl lg:max-w-5xl mx-auto space-y-8 lg:space-y-10">
+      <div className="max-w-4xl mx-auto space-y-6 sm:space-y-8">
         
-        {/* iOS Large Title Header */}
-        <header className="flex items-center justify-between pb-2">
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tighter text-foreground" style={premiumFontStyle}>
-            Perfil
-          </h1>
-        </header>
-
-        {/* HERO SECTION - PROFILE AVATAR (AIRBNB STYLE) */}
-        <section className="flex items-center justify-between bg-card p-6 rounded-[2rem] shadow-sm border border-border/40">
-          <div className="flex flex-col gap-1">
-            <h2 className="text-2xl lg:text-3xl font-black tracking-tight text-foreground" style={premiumFontStyle}>
-              {localName || "Usuario"}
-            </h2>
-            <p className="text-sm font-medium text-muted-foreground">
-              {localRole || "Configura tu puesto"}
-            </p>
-          </div>
-          <div className="relative group cursor-pointer active:scale-95 transition-transform shrink-0">
-            <div className="w-20 h-20 lg:w-24 lg:h-24 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 text-white">
-              <span className="text-3xl font-black" style={premiumFontStyle}>
-                {localName.charAt(0).toUpperCase()}
+        {/* HEADER */}
+        <header className="flex items-center justify-between pt-1 pb-1">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <Sparkles className="w-4 h-4 text-indigo-500" />
+              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/70" style={premiumFontStyle}>
+                Mi Cuenta & Preferencias
               </span>
             </div>
-            <div className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-card text-foreground flex items-center justify-center shadow-md border border-border/50 group-hover:scale-110 transition-transform">
-              <Camera className="w-4 h-4 text-muted-foreground" />
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tighter text-foreground" style={premiumFontStyle}>
+              Perfil
+            </h1>
+          </div>
+        </header>
+
+        {/* HERO CARD - PROFILE BANNER */}
+        <section className="relative overflow-hidden bg-card/80 backdrop-blur-2xl border border-border/50 p-5 sm:p-8 rounded-[2.5rem] shadow-sm">
+          {/* Background Ambient Glow */}
+          <div className="absolute -right-16 -top-16 w-48 h-48 bg-indigo-500/15 blur-3xl rounded-full pointer-events-none" />
+          <div className="absolute -left-16 -bottom-16 w-48 h-48 bg-purple-500/15 blur-3xl rounded-full pointer-events-none" />
+
+          <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-start justify-between gap-5 text-center sm:text-left">
+            <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 min-w-0 w-full sm:w-auto">
+              {/* Avatar Circle */}
+              <div className="relative group shrink-0">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 p-1 shadow-xl shadow-indigo-500/20">
+                  <div className="w-full h-full rounded-full bg-card flex items-center justify-center text-foreground">
+                    <span className="text-3xl sm:text-4xl font-black tracking-tight" style={premiumFontStyle}>
+                      {(localName || "U").charAt(0).toUpperCase()}
+                    </span>
+                  </div>
+                </div>
+                <div className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-card text-foreground flex items-center justify-center shadow-md border border-border/60 group-hover:scale-110 transition-transform">
+                  <Camera className="w-3.5 h-3.5 text-muted-foreground" />
+                </div>
+                {/* Status Dot */}
+                <div className="absolute top-0 right-0 w-4 h-4 rounded-full bg-emerald-500 border-2 border-card shadow-sm" title="En línea" />
+              </div>
+
+              {/* Identity info */}
+              <div className="flex flex-col min-w-0">
+                <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
+                  <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground truncate" style={premiumFontStyle}>
+                    {localName || "Usuario"}
+                  </h2>
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 shrink-0">
+                    {localRole || "Cajera"}
+                  </span>
+                </div>
+
+                {userEmail && (
+                  <p className="text-xs font-medium text-muted-foreground flex items-center justify-center sm:justify-start gap-1.5 mt-1 truncate">
+                    <Mail className="w-3.5 h-3.5 shrink-0 opacity-60" />
+                    <span className="truncate">{userEmail}</span>
+                  </p>
+                )}
+
+                <div className="flex items-center justify-center sm:justify-start gap-3 mt-3 text-[11px] font-bold text-muted-foreground/70">
+                  <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+                    <CheckCircle2 className="w-3.5 h-3.5" /> Sesión Activa
+                  </span>
+                  <span>•</span>
+                  <span>Tuki App v1.0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Metrics Bar Inside Hero */}
+          <div className="grid grid-cols-3 gap-2 sm:gap-4 mt-6 pt-6 border-t border-border/30">
+            <div className="flex flex-col items-center sm:items-start p-2.5 sm:p-4 rounded-2xl bg-muted/20 border border-border/20">
+              <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-muted-foreground/70 flex items-center gap-1">
+                <Clock className="w-3 h-3 text-sky-500" /> Horas
+              </span>
+              <span className="text-base sm:text-xl font-black text-foreground mt-0.5" style={premiumFontStyle}>
+                {Math.round(totalHours)}h
+              </span>
+            </div>
+
+            <div className="flex flex-col items-center sm:items-start p-2.5 sm:p-4 rounded-2xl bg-muted/20 border border-border/20">
+              <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-muted-foreground/70 flex items-center gap-1">
+                <TrendingUp className="w-3 h-3 text-emerald-500" /> Total
+              </span>
+              <span className="text-base sm:text-xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5 truncate max-w-full" style={premiumFontStyle}>
+                ${totalEarnings.toLocaleString('es-CL')}
+              </span>
+            </div>
+
+            <div className="flex flex-col items-center sm:items-start p-2.5 sm:p-4 rounded-2xl bg-muted/20 border border-border/20">
+              <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-muted-foreground/70 flex items-center gap-1">
+                <ShieldCheck className="w-3 h-3 text-indigo-500" /> Turnos
+              </span>
+              <span className="text-base sm:text-xl font-black text-foreground mt-0.5" style={premiumFontStyle}>
+                {Object.keys(shiftsData).length}
+              </span>
             </div>
           </div>
         </section>
 
-        {/* GRID LAYOUT PARA ESCRITORIO */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 items-start">
+        {/* MAIN SETTINGS GRID */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-start">
           
-          {/* COLUMNA 1 */}
-          <div className="space-y-8 lg:space-y-10">
-            {/* INFORMACIÓN PERSONAL */}
-            <div className="space-y-3">
-          <h3 className="text-sm font-bold tracking-tight text-foreground/80 px-2" style={premiumFontStyle}>
-            Información
-          </h3>
-          <div className="bg-card border border-border/40 rounded-[2rem] divide-y divide-border/30 shadow-sm overflow-hidden">
-            <SettingsRow icon={User} iconColorClass="bg-blue-500/10 text-blue-600 dark:text-blue-400" title="Nombre">
-              <input 
-                type="text" 
-                value={localName} 
-                onChange={(e) => setLocalName(e.target.value)}
-                onBlur={handleSaveName}
-                className="bg-transparent text-right text-base text-muted-foreground font-medium outline-none w-48 focus:text-foreground transition-colors"
-                placeholder="Nombre"
-              />
-            </SettingsRow>
+          {/* COLUMN 1: IDENTITY & COMPENSATION */}
+          <div className="space-y-6">
             
-            <SettingsRow icon={Briefcase} iconColorClass="bg-purple-500/10 text-purple-600 dark:text-purple-400" title="Cargo">
-              <input 
-                type="text" 
-                value={localRole} 
-                onChange={(e) => setLocalRole(e.target.value)}
-                onBlur={handleSaveRole}
-                className="bg-transparent text-right text-base text-muted-foreground font-medium outline-none w-48 focus:text-foreground transition-colors"
-                placeholder="Cargo"
-              />
-            </SettingsRow>
+            {/* INFORMACIÓN DE CUENTA */}
+            <div className="space-y-2.5">
+              <h3 className="text-xs font-black uppercase tracking-[0.15em] text-muted-foreground/80 px-2" style={premiumFontStyle}>
+                Información Personal
+              </h3>
+              
+              <div className="bg-card/70 backdrop-blur-xl border border-border/40 rounded-[2.5rem] divide-y divide-border/30 shadow-sm overflow-hidden p-1.5 sm:p-2">
+                
+                {/* Nombre */}
+                <SettingsRow 
+                  icon={User} 
+                  iconColorClass="bg-blue-500/10 text-blue-600 dark:text-blue-400" 
+                  title="Nombre Completo"
+                  subtitle="Tu nombre visible en turnos y reportes"
+                >
+                  <input 
+                    type="text" 
+                    value={localName} 
+                    onChange={(e) => setLocalName(e.target.value)}
+                    onBlur={handleSaveName}
+                    className="w-full sm:w-44 bg-muted/30 border border-border/50 rounded-xl px-3 py-2 text-right text-sm font-bold text-foreground outline-none focus:ring-2 focus:ring-indigo-500 transition-all placeholder:text-muted-foreground/30"
+                    placeholder="Tu nombre"
+                  />
+                </SettingsRow>
+                
+                {/* Cargo */}
+                <SettingsRow 
+                  icon={Briefcase} 
+                  iconColorClass="bg-purple-500/10 text-purple-600 dark:text-purple-400" 
+                  title="Cargo o Puesto"
+                  subtitle="Función principal en la sucursal"
+                >
+                  <input 
+                    type="text" 
+                    value={localRole} 
+                    onChange={(e) => setLocalRole(e.target.value)}
+                    onBlur={handleSaveRole}
+                    className="w-full sm:w-44 bg-muted/30 border border-border/50 rounded-xl px-3 py-2 text-right text-sm font-bold text-foreground outline-none focus:ring-2 focus:ring-indigo-500 transition-all placeholder:text-muted-foreground/30"
+                    placeholder="Tu cargo"
+                  />
+                </SettingsRow>
 
-            <SettingsRow icon={DollarSign} iconColorClass="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" title="Pago por Hora">
-              <div className="flex items-center justify-end bg-muted/30 px-4 py-2 rounded-2xl border border-border/50">
-                <span className="text-foreground font-bold">$</span>
-                <input 
-                  type="number" 
-                  value={localRate} 
-                  onChange={(e) => setLocalRate(e.target.value)}
-                  onBlur={handleSaveRate}
-                  className="bg-transparent text-right text-base text-foreground font-black outline-none w-20 ml-1"
-                  placeholder="0"
+                {/* Valor Hora */}
+                <SettingsRow 
+                  icon={DollarSign} 
+                  iconColorClass="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" 
+                  title="Valor por Hora ($/hr)"
+                  subtitle="Monto base para calcular tus horas de turno"
+                >
+                  <div className="flex items-center justify-end bg-muted/40 px-3 py-2 rounded-xl border border-border/50 w-full sm:w-auto">
+                    <span className="text-emerald-600 dark:text-emerald-400 font-black text-sm">$</span>
+                    <input 
+                      type="number" 
+                      value={localRate} 
+                      onChange={(e) => setLocalRate(e.target.value)}
+                      onBlur={handleSaveRate}
+                      className="bg-transparent text-right text-sm font-black text-foreground outline-none w-20 ml-1"
+                      placeholder="5000"
+                    />
+                  </div>
+                </SettingsRow>
+
+                {/* Cambiar Contraseña */}
+                <SettingsRow 
+                  icon={KeyRound} 
+                  iconColorClass="bg-indigo-500/10 text-indigo-600 dark:text-indigo-400" 
+                  title="Seguridad & Contraseña"
+                  subtitle="Actualizar credenciales de inicio de sesión"
+                  onClick={() => setShowChangePasswordModal(true)}
                 />
               </div>
-            </SettingsRow>
-
-            <SettingsRow 
-              icon={KeyRound} 
-              iconColorClass="bg-indigo-500/10 text-indigo-600 dark:text-indigo-400" 
-              title="Cambiar Contraseña" 
-              onClick={() => setShowChangePasswordModal(true)}
-            />
-          </div>
             </div>
           </div>
 
-          {/* AJUSTES & NOTIFICACIONES (Movido a columna 1) */}
-          <div className="space-y-3">
-            <h3 className="text-sm font-bold tracking-tight text-foreground/80 px-2" style={premiumFontStyle}>
-              Preferencias
-            </h3>
-            <div className="bg-card border border-border/40 rounded-[2rem] divide-y divide-border/30 shadow-sm overflow-hidden flex flex-col">
+          {/* COLUMN 2: PREFERENCES & ACTIONS */}
+          <div className="space-y-6">
+            
+            {/* PREFERENCIAS */}
+            <div className="space-y-2.5">
+              <h3 className="text-xs font-black uppercase tracking-[0.15em] text-muted-foreground/80 px-2" style={premiumFontStyle}>
+                Preferencias de la App
+              </h3>
               
-              <div className="flex items-center justify-between p-5 min-h-[4.5rem]">
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shadow-sm">
-                    <SunMoon className="w-5 h-5" />
+              <div className="bg-card/70 backdrop-blur-xl border border-border/40 rounded-[2.5rem] divide-y divide-border/30 shadow-sm overflow-hidden p-1.5 sm:p-2">
+                
+                {/* Theme Selector */}
+                <div className="flex items-center justify-between p-4 sm:p-5 min-h-[4.25rem]">
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-10 h-10 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shadow-sm shrink-0">
+                      <SunMoon className="w-5 h-5" />
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-sm sm:text-base font-bold tracking-tight text-foreground" style={premiumFontStyle}>
+                        Aspecto Visual
+                      </span>
+                      <span className="text-[11px] text-muted-foreground font-medium mt-0.5">Alterna entre tema Claro y Oscuro</span>
+                    </div>
                   </div>
-                  <span className="text-base font-semibold tracking-tight text-foreground">Aspecto Visual</span>
+                  <div className="scale-90 origin-right shrink-0">
+                    <ThemeSwitcher />
+                  </div>
                 </div>
-                <div className="scale-90 origin-right">
-                  <ThemeSwitcher />
-                </div>
+
+                {/* User Modules */}
+                {!isAdmin && (
+                  <div className="p-4 sm:p-5">
+                    <UserProfileModules />
+                  </div>
+                )}
               </div>
+            </div>
 
-              {!isAdmin && <UserProfileModules />}
+            {/* CERRAR SESIÓN / ACCIONES */}
+            <div className="space-y-2.5 pt-2">
+              <h3 className="text-xs font-black uppercase tracking-[0.15em] text-red-500/80 px-2" style={premiumFontStyle}>
+                Acciones de Cuenta
+              </h3>
+              
+              <div className="bg-card/70 backdrop-blur-xl border border-red-500/20 hover:border-red-500/40 rounded-[2.5rem] shadow-sm overflow-hidden p-1.5 sm:p-2 transition-colors">
+                <SettingsRow 
+                  icon={LogOut} 
+                  iconColorClass="bg-red-500/10 text-red-500" 
+                  title="Cerrar Sesión" 
+                  subtitle="Salir de tu cuenta en este dispositivo"
+                  isDestructive
+                  onClick={() => setShowLogoutModal(true)} 
+                />
+              </div>
             </div>
           </div>
+
         </div>
 
-        {/* COLUMNA 2 */}
-        <div className="space-y-8 lg:space-y-10">
-          {/* ESTADÍSTICAS */}
-          <div className="space-y-3">
-          <h3 className="text-sm font-bold tracking-tight text-foreground/80 px-2" style={premiumFontStyle}>
-            Resumen Histórico
-          </h3>
-          <div className="bg-card border border-border/40 rounded-[2rem] divide-y divide-border/30 shadow-sm overflow-hidden">
-            <SettingsRow icon={TrendingUp} iconColorClass="bg-indigo-500/10 text-indigo-600 dark:text-indigo-400" title="Total Recaudado">
-              <span className="text-base font-bold">${totalEarnings.toLocaleString('es-CL')}</span>
-            </SettingsRow>
-                    <SettingsRow icon={Clock} iconColorClass="bg-sky-500/10 text-sky-600 dark:text-sky-400" title="Horas Trabajadas">
-              <span className="text-base font-bold">{Math.round(totalHours)}h</span>
-            </SettingsRow>
-
-            <SettingsRow icon={ShieldCheck} iconColorClass="bg-rose-500/10 text-rose-600 dark:text-rose-400" title="Días Registrados">
-              <span className="text-base font-bold">{Object.keys(shiftsData).length}</span>
-            </SettingsRow>
-          </div>
-          </div>
-
-          {/* ACCIONES DE CUENTA */}
-          <div className="pt-2">
-            <div className="bg-card border border-red-500/20 rounded-[2rem] shadow-sm overflow-hidden hover:bg-red-500/5 transition-colors">
-              <SettingsRow 
-                icon={LogOut} 
-                iconColorClass="bg-red-500/10 text-red-500" 
-                title="Cerrar Sesión" 
-                isDestructive
-                onClick={() => setShowLogoutModal(true)} 
-              />
-            </div>
-          </div>
-        </div>
-
-        <p className="text-xs text-center text-muted-foreground/40 mt-10 font-medium">Tuki App v1.0.0</p>
-        
         {/* MODAL DE CERRAR SESIÓN */}
         <ConfirmationModal
           isOpen={showLogoutModal}
@@ -309,11 +426,12 @@ export default function PerfilPage() {
           danger={true}
         />
 
-        {/* MODAL DE CAMBIAR CONTRASEÑA VOLUNTARIO */}
+        {/* MODAL DE CAMBIAR CONTRASEÑA */}
         <ChangePasswordModal 
           isOpenOverride={showChangePasswordModal} 
           onCloseOverride={() => setShowChangePasswordModal(false)} 
         />
+
       </div>
     </motion.div>
   );

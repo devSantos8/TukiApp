@@ -26,6 +26,7 @@ import { logoutUser } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { Switch } from "@heroui/react";
 import { ConfirmationModal } from "@/app/components/ConfirmationModal";
+import { ChangePasswordModal } from "@/app/components/ChangePasswordModal";
 
 const premiumFontStyle = {
   fontFamily: "var(--font-inter), sans-serif",
@@ -41,6 +42,7 @@ export function AdminProfileView() {
   const [strictMode, setStrictMode] = useState(true);
   const [emailAlerts, setEmailAlerts] = useState(true);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
   
   const router = useRouter();
 
@@ -174,12 +176,15 @@ export function AdminProfileView() {
             </div>
 
             <div className="space-y-6">
-              <div className="p-5 rounded-3xl bg-muted/30 border border-border/40 flex items-center justify-between group cursor-pointer hover:bg-muted/50 transition-colors">
+              <div 
+                onClick={() => setShowChangePasswordModal(true)} 
+                className="p-5 rounded-3xl bg-muted/30 border border-border/40 flex items-center justify-between group cursor-pointer hover:bg-muted/50 transition-colors"
+              >
                 <div className="flex items-center gap-4">
                   <div className="p-3 bg-background rounded-2xl shadow-sm"><Key className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" /></div>
                   <div>
                     <p className="text-sm font-black" style={premiumFontStyle}>Contraseña</p>
-                    <p className="text-[10px] uppercase tracking-widest text-muted-foreground/60">Actualizada hace 2 meses</p>
+                    <p className="text-[10px] uppercase tracking-widest text-muted-foreground/60">Actualizar credenciales</p>
                   </div>
                 </div>
                 <ChevronLeft className="w-5 h-5 text-muted-foreground rotate-180" />
@@ -279,6 +284,11 @@ export function AdminProfileView() {
         confirmText="Sí, cerrar sesión"
         icon={LogOut}
         danger={true}
+      />
+
+      <ChangePasswordModal 
+        isOpenOverride={showChangePasswordModal} 
+        onCloseOverride={() => setShowChangePasswordModal(false)} 
       />
     </motion.div>
   );

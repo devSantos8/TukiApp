@@ -41,17 +41,17 @@ export default function ModulosPage() {
     <motion.div
       initial={{ opacity: 0, scale: 0.98 }}
       animate={{ opacity: 1, scale: 1 }}
-      className="relative z-10 px-3.5 sm:p-6 lg:p-12 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+      className="relative z-10 px-3 sm:px-6 lg:px-10 pt-[max(1.25rem,env(safe-area-inset-top))] pb-32 lg:pb-12"
     >
-      <div className="max-w-[1200px] mx-auto space-y-6 sm:space-y-8">
-        <section className="rounded-[2rem] border border-border/50 bg-card/40 backdrop-blur-xl p-6 sm:p-8">
-          <p className="text-[10px] font-black uppercase tracking-[0.25em] text-muted-foreground/60 mb-2">Administración</p>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="max-w-[1200px] mx-auto space-y-5 sm:space-y-8">
+        <section className="rounded-[2rem] border border-border/50 bg-card/40 backdrop-blur-xl p-5 sm:p-8">
+          <p className="text-[10px] font-black uppercase tracking-[0.25em] text-muted-foreground/60 mb-1.5">Administración</p>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h1 className="text-3xl sm:text-5xl font-black tracking-tighter" style={premiumFontStyle}>
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tighter" style={premiumFontStyle}>
                 Módulos del Sistema
               </h1>
-              <p className="text-sm text-muted-foreground mt-2">
+              <p className="text-xs sm:text-sm text-muted-foreground mt-1.5 leading-relaxed">
                 Habilita o deshabilita accesos a herramientas de manera individual para cada usuario.
               </p>
             </div>

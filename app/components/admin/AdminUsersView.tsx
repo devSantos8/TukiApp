@@ -611,14 +611,14 @@ export function AdminUsersView({ userName }: { userName: string }) {
                       className="p-5 rounded-[1.75rem] border border-border/40 bg-background/30 backdrop-blur-xl space-y-4 cursor-pointer active:scale-[0.99] transition-all"
                     >
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <Avatar size="sm">
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                          <Avatar size="sm" className="shrink-0">
                             {user.photoURL && <Avatar.Image src={user.photoURL} />}
                             <Avatar.Fallback>{user.name.charAt(0)}</Avatar.Fallback>
                           </Avatar>
-                          <div className="min-w-0">
-                            <h4 className="text-sm font-black truncate max-w-[150px]" style={premiumFontStyle}>{user.name}</h4>
-                            <p className="text-[10px] text-muted-foreground truncate max-w-[150px]">{user.email}</p>
+                          <div className="min-w-0 flex-1">
+                            <h4 className="text-sm font-black truncate" style={premiumFontStyle}>{user.name}</h4>
+                            <p className="text-[10px] text-muted-foreground truncate">{user.email}</p>
                           </div>
                         </div>
                         <Chip
