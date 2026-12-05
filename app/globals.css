@@ -138,6 +138,51 @@
     @apply bg-white/5 backdrop-blur-2xl border border-white/10;
   }
 
+  /* iOS Activity Indicator */
+  @keyframes ios-spinner-fade {
+    0% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0.12;
+    }
+  }
+
+  .ios-spinner-bar {
+    animation: ios-spinner-fade 1.2s linear infinite;
+  }
+
+  /* iOS Skeleton Shimmer */
+  @keyframes ios-skeleton-sheen {
+    0% {
+      transform: translateX(-100%);
+    }
+
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  .ios-skeleton {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .ios-skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.55) 50%,
+        transparent 100%);
+    animation: ios-skeleton-sheen 1.6s ease-in-out infinite;
+    pointer-events: none;
+  }
+
   /* Smooth Motion */
   @media (prefers-reduced-motion: no-preference) {
     * {

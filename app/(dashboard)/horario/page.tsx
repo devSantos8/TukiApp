@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 import { useSettings, type ShiftData } from "@/app/contexts/SettingsContext";
 import { useToast } from "@/app/contexts/ToastContext";
 import { ConfirmationModal } from "@/app/components/ConfirmationModal";
+import { IOSSpinner } from "@/app/components/IOSLoading";
 import * as htmlToImage from "html-to-image";
 
 import Link from "next/link";
@@ -92,23 +93,91 @@ export default function Horario() {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [viewMode, setViewMode] = useState<"semana" | "mes">("mes");
   const exportRef = useRef<HTMLDivElement>(null);
+  const [isGeneratingReport, setIsGeneratingReport] = useState(false);
 
   const handleDownloadReport = async () => {
-    if (!exportRef.current) return;
+    const node = exportRef.current;
+    if (!node || isGeneratingReport) return;
+
+    setIsGeneratingReport(true);
+    showToast("Generando reporte...");
+
     try {
-      showToast("Generando reporte...");
-      const dataUrl = await htmlToImage.toPng(exportRef.current, {
+      // Aseguramos que Inter esté cargada antes de capturar
+      if (typeof document !== "undefined" && "fonts" in document) {
+        await document.fonts.ready;
+      }
+
+      // iOS limita el área del canvas: bajamos el pixelRatio si el reporte es muy largo
+      const maxPixels = 12_000_000;
+      const area = Math.max(node.offsetWidth * node.offsetHeight, 1);
+      const pixelRatio = Math.max(1, Math.min(2, Math.sqrt(maxPixels / area)));
+
+      const options = {
         quality: 1,
-        pixelRatio: 2
-      });
-      const link = document.createElement('a');
-      link.download = `Reporte_${viewMode}_${MESES_ES[currentDate.getMonth()]}_${currentDate.getFullYear()}.png`;
-      link.href = dataUrl;
+        pixelRatio,
+        backgroundColor: "#09090b",
+        cacheBust: true,
+      };
+
+      let blob: Blob | null = null;
+      try {
+        blob = await htmlToImage.toBlob(node, options);
+      } catch (fontError) {
+        console.warn("Reintentando reporte sin fuentes embebidas:", fontError);
+        blob = await htmlToImage.toBlob(node, { ...options, skipFonts: true });
+      }
+
+      if (!blob) throw new Error("La imagen del reporte quedó vacía");
+
+      const fileName = `Reporte_${viewMode}_${MESES_ES[currentDate.getMonth()]}_${currentDate.getFullYear()}.png`;
+      const file = new File([blob], fileName, { type: "image/png" });
+
+      const isMobileDevice =
+        /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+      let canShareFiles = false;
+      if (isMobileDevice && typeof navigator.canShare === "function") {
+        try {
+          canShareFiles = navigator.canShare({ files: [file] });
+        } catch {
+          canShareFiles = false;
+        }
+      }
+
+      // En móvil, hoja de compartir nativa: guardar en Fotos o Archivos
+      if (canShareFiles) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: "Reporte de turnos",
+            text: "Reporte generado por Tuki",
+          });
+          showToast("Reporte listo para guardar");
+          return;
+        } catch (shareError) {
+          if ((shareError as Error)?.name === "AbortError") return;
+          console.warn("No se pudo compartir, descargando directamente:", shareError);
+        }
+      }
+
+      // Descarga directa con Blob y el enlace adjunto al DOM
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+      link.rel = "noopener";
+      document.body.appendChild(link);
       link.click();
-      showToast("Reporte descargado exitosamente");
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      showToast("Reporte descargado");
     } catch (err) {
-      console.error(err);
-      showToast("Error al generar el reporte");
+      console.error("Error al generar el reporte:", err);
+      showToast("No se pudo generar el reporte");
+    } finally {
+      setIsGeneratingReport(false);
     }
   };
   
@@ -533,10 +602,15 @@ export default function Horario() {
             <div className="flex items-center gap-3">
               <button
                 onClick={handleDownloadReport}
-                className="hide-on-export flex items-center gap-1.5 px-3 py-1.5 bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-indigo-200 dark:hover:bg-indigo-500/30 transition-colors shadow-sm active:scale-95"
+                disabled={isGeneratingReport}
+                className="hide-on-export flex items-center gap-1.5 px-3 py-1.5 bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-indigo-200 dark:hover:bg-indigo-500/30 transition-colors shadow-sm active:scale-95 disabled:opacity-60 disabled:cursor-wait"
               >
-                <Download className="w-3.5 h-3.5" />
-                <span>Descargar</span>
+                {isGeneratingReport ? (
+                  <IOSSpinner size={14} />
+                ) : (
+                  <Download className="w-3.5 h-3.5" />
+                )}
+                <span>{isGeneratingReport ? "Generando" : "Descargar"}</span>
               </button>
               <div className="flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-indigo-500" />
@@ -884,7 +958,7 @@ export default function Horario() {
       />
 
       {/* HIDDEN REPORT FOR EXPORT */}
-      <div className="fixed top-0 left-0 -z-50 opacity-0 pointer-events-none">
+      <div aria-hidden className="fixed top-0 pointer-events-none" style={{ left: "-10000px" }}>
         <div ref={exportRef} className="w-[800px] bg-[#09090b] text-white p-16 flex flex-col gap-10" style={premiumFontStyle}>
           
           <div className="flex items-center justify-between border-b border-white/10 pb-8">

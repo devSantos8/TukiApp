@@ -17,13 +17,13 @@ import {
   TrendingUp,
   History,
   Briefcase,
-  AlertCircle,
-  Sparkles
+  AlertCircle
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import { useSettings, type ShiftData } from "@/app/contexts/SettingsContext";
 import { AdminDashboardView } from "@/app/components/admin/AdminDashboardView";
+import { IOSPageLoader } from "@/app/components/IOSLoading";
 
 const DIES_CORTOS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 const MESES_ES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
@@ -307,29 +307,9 @@ export default function Dashboard() {
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        className="relative z-10 px-3.5 sm:p-6 lg:p-12 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center justify-center min-h-[80dvh]"
+        className="relative z-10"
       >
-        <div className="flex flex-col items-center gap-5">
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ repeat: Infinity, duration: 2, ease: "linear" }}
-            className="size-14 rounded-full bg-gradient-to-br from-primary to-purple-500 p-[2px] shadow-xl shadow-primary/20"
-          >
-            <div className="size-full rounded-full bg-background flex items-center justify-center">
-              <Sparkles className="size-6 text-primary" />
-            </div>
-          </motion.div>
-          <div className="text-center">
-            <motion.p
-              initial={{ opacity: 0, y: 5 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="text-sm font-bold text-muted-foreground"
-            >
-              Cargando tu espacio...
-            </motion.p>
-          </div>
-        </div>
+        <IOSPageLoader label="Cargando tu espacio…" />
       </motion.div>
     );
   }

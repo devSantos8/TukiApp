@@ -60,9 +60,9 @@ function AdminLoadingSkeleton() {
             transition={{ delay: 0.05, duration: 0.5 }}
             className="space-y-3"
           >
-            <div className="h-3 w-20 rounded-full bg-muted/40 animate-pulse" />
-            <div className="h-8 sm:h-10 w-48 sm:w-64 rounded-2xl bg-muted/30 animate-pulse" />
-            <div className="h-3 w-56 rounded-full bg-muted/20 animate-pulse" />
+            <div className="h-3 w-20 rounded-full bg-muted/40 ios-skeleton" />
+            <div className="h-8 sm:h-10 w-48 sm:w-64 rounded-2xl bg-muted/30 ios-skeleton" />
+            <div className="h-3 w-56 rounded-full bg-muted/20 ios-skeleton" />
           </motion.div>
         </div>
 
@@ -76,9 +76,9 @@ function AdminLoadingSkeleton() {
               transition={{ delay: 0.1 + i * 0.06, duration: 0.5 }}
               className="flex-1 min-w-[100px] rounded-[1.5rem] border border-border/30 bg-card/15 p-4"
             >
-              <div className="h-8 w-8 rounded-xl bg-muted/30 animate-pulse mb-3" />
-              <div className="h-2.5 w-12 rounded-full bg-muted/25 animate-pulse mb-2" />
-              <div className="h-5 w-10 rounded-lg bg-muted/20 animate-pulse" />
+              <div className="h-8 w-8 rounded-xl bg-muted/30 ios-skeleton mb-3" />
+              <div className="h-2.5 w-12 rounded-full bg-muted/25 ios-skeleton mb-2" />
+              <div className="h-5 w-10 rounded-lg bg-muted/20 ios-skeleton" />
             </motion.div>
           ))}
         </div>
@@ -91,13 +91,13 @@ function AdminLoadingSkeleton() {
             transition={{ delay: 0.4, duration: 0.5 }}
             className="rounded-[2rem] border border-border/30 bg-card/15 p-5 sm:p-6 space-y-3"
           >
-            <div className="h-3 w-16 rounded-full bg-muted/30 animate-pulse" />
-            <div className="h-5 w-32 rounded-xl bg-muted/25 animate-pulse" />
+            <div className="h-3 w-16 rounded-full bg-muted/30 ios-skeleton" />
+            <div className="h-5 w-32 rounded-xl bg-muted/25 ios-skeleton" />
             <div className="space-y-2 pt-2">
               {[0, 1, 2].map((i) => (
                 <div
                   key={i}
-                  className="h-14 rounded-xl bg-muted/15 animate-pulse"
+                  className="h-14 rounded-xl bg-muted/15 ios-skeleton"
                   style={{ animationDelay: `${i * 150}ms` }}
                 />
               ))}
@@ -109,13 +109,13 @@ function AdminLoadingSkeleton() {
             transition={{ delay: 0.5, duration: 0.5 }}
             className="rounded-[2rem] border border-border/30 bg-card/15 p-5 sm:p-6 space-y-3"
           >
-            <div className="h-3 w-12 rounded-full bg-muted/30 animate-pulse" />
-            <div className="h-5 w-28 rounded-xl bg-muted/25 animate-pulse" />
+            <div className="h-3 w-12 rounded-full bg-muted/30 ios-skeleton" />
+            <div className="h-5 w-28 rounded-xl bg-muted/25 ios-skeleton" />
             <div className="space-y-2 pt-2">
               {[0, 1].map((i) => (
                 <div
                   key={i}
-                  className="h-11 rounded-xl bg-muted/15 animate-pulse"
+                  className="h-11 rounded-xl bg-muted/15 ios-skeleton"
                   style={{ animationDelay: `${i * 150}ms` }}
                 />
               ))}

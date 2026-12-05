@@ -5,13 +5,14 @@ import React, { useState, useRef, useEffect, Children } from "react";
 // Importing class-variance-authority for the built-in button component
 import { cva, type VariantProps } from "class-variance-authority";
 // Importing icons from lucide-react
-import { ArrowRight, User, Lock, Eye, EyeOff, ArrowLeft, AlertCircle, Calendar, MapPin, Star, Coffee, BarChart3, Bell, CheckCircle, Clock, Users, ClipboardList, Target, Sparkles } from "lucide-react";
+import { ArrowRight, User, Lock, Eye, EyeOff, ArrowLeft, AlertCircle, Calendar, MapPin, Star, Coffee, BarChart3, Bell, CheckCircle, Clock, Users, ClipboardList, Target } from "lucide-react";
 // Importing animation components from framer-motion
 import { AnimatePresence, motion, useInView, Variants, Transition } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { loginUser, onAuthStateChange } from "@/lib/auth";
 import { useToast } from "@/app/contexts/ToastContext";
 import Silk from "./Silk";
+import { IOSLoadingScreen, IOSSpinner } from "@/app/components/IOSLoading";
 
 // --- CONFETTI LOGIC REMOVED ---
 
@@ -265,7 +266,9 @@ useEffect(() => {
                         <GlassButton onClick={closeModal} size="sm" className="mt-2">Intentar de nuevo</GlassButton>
                     </div>}
                     {modalStatus === 'loading' && 
-                        <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1, ease: "linear" }} className="w-8 h-8 border-[3px] border-foreground/20 border-t-foreground rounded-full" />
+                        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                            <IOSSpinner size={28} className="text-foreground/70" />
+                        </motion.div>
                     }
                     {modalStatus === 'success' &&
                         <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 400, damping: 25 }} className="w-12 h-12 bg-foreground text-background rounded-full flex items-center justify-center shadow-2xl">
@@ -296,49 +299,12 @@ useEffect(() => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-background"
+              className="fixed inset-0 z-[9999]"
             >
-              <motion.div
-                initial={{ scale: 0.8, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                className="flex flex-col items-center gap-6"
-              >
-                <motion.div
-                  animate={{ rotate: 360 }}
-                  transition={{ repeat: Infinity, duration: 2, ease: "linear" }}
-                  className="size-16 rounded-full bg-gradient-to-br from-primary to-purple-500 p-0.5 shadow-2xl shadow-primary/30"
-                >
-                  <div className="size-full rounded-full bg-background flex items-center justify-center">
-                    <Sparkles className="size-7 text-primary" />
-                  </div>
-                </motion.div>
-                <div className="text-center">
-                  <motion.h2
-                    initial={{ y: 10, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ delay: 0.2 }}
-                    className="text-2xl font-black tracking-tight"
-                    style={{ fontFamily: "var(--font-inter), sans-serif" }}
-                  >
-                    Bienvenido a Tuki
-                  </motion.h2>
-                  <motion.p
-                    initial={{ y: 10, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ delay: 0.35 }}
-                    className="text-sm text-muted-foreground mt-2"
-                  >
-                    Preparando tu espacio de trabajo...
-                  </motion.p>
-                </div>
-                <motion.div
-                  initial={{ width: 0 }}
-                  animate={{ width: 160 }}
-                  transition={{ delay: 0.5, duration: 1.2, ease: "easeInOut" }}
-                  className="h-1 rounded-full bg-gradient-to-r from-primary via-purple-500 to-indigo-500"
-                />
-              </motion.div>
+              <IOSLoadingScreen
+                title="Bienvenido a Tuki"
+                label="Preparando tu espacio de trabajo…"
+              />
             </motion.div>
           )}
         </AnimatePresence>

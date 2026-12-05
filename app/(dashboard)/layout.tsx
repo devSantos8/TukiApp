@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { motion, AnimatePresence, useSpring, useTransform, useScroll, useMotionValueEvent } from "framer-motion";
 import { onAuthStateChange } from "@/lib/auth";
 import IOSBackground from "@/app/components/IOSBackground";
+import { IOSLoadingScreen } from "@/app/components/IOSLoading";
 import { ChangePasswordModal } from "@/app/components/ChangePasswordModal";
 
 function NavItem({ item, isActive }: { item: { path: string; icon: React.ReactNode; label: string }; isActive: boolean }) {
@@ -140,15 +141,7 @@ function ProtectedLayout({ children }: { children: React.ReactNode }) {
   }, [router]);
 
   if (isLoading) {
-    return (
-      <div className="h-screen bg-background flex items-center justify-center">
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
-          className="w-8 h-8 border-[3px] border-foreground/20 border-t-foreground rounded-full"
-        />
-      </div>
-    );
+    return <IOSLoadingScreen label="Cargando..." />;
   }
 
   return <>{children}</>;

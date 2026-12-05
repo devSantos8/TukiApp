@@ -75,20 +75,20 @@ export default function ModulosPage() {
                 className="rounded-[2.25rem] border border-border/30 bg-card/15 p-7 space-y-6"
               >
                 <div className="flex items-start justify-between gap-4">
-                  <div className="h-12 w-12 rounded-2xl bg-muted/25 animate-pulse" />
-                  <div className="h-6 w-24 rounded-full bg-muted/20 animate-pulse" />
+                  <div className="h-12 w-12 rounded-2xl bg-muted/25 ios-skeleton" />
+                  <div className="h-6 w-24 rounded-full bg-muted/20 ios-skeleton" />
                 </div>
                 <div className="space-y-2.5 mt-2">
-                  <div className="h-5 w-32 rounded-xl bg-muted/25 animate-pulse" />
-                  <div className="h-3 w-full rounded-full bg-muted/15 animate-pulse" />
+                  <div className="h-5 w-32 rounded-xl bg-muted/25 ios-skeleton" />
+                  <div className="h-3 w-full rounded-full bg-muted/15 ios-skeleton" />
                 </div>
                 <div className="border-t border-border/15 pt-5 flex items-center justify-between">
                   <div className="flex -space-x-2">
                     {[0, 1, 2].map((j) => (
-                      <div key={j} className="h-7 w-7 rounded-full bg-muted/20 animate-pulse ring-2 ring-background" />
+                      <div key={j} className="h-7 w-7 rounded-full bg-muted/20 ios-skeleton ring-2 ring-background" />
                     ))}
                   </div>
-                  <div className="h-9 w-36 rounded-2xl bg-muted/20 animate-pulse" />
+                  <div className="h-9 w-36 rounded-2xl bg-muted/20 ios-skeleton" />
                 </div>
               </motion.div>
             ))}

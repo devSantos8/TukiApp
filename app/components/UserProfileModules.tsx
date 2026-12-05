@@ -5,6 +5,7 @@ import { useModules } from "@/app/contexts/ModulesContext";
 import { MODULE_REGISTRY } from "@/app/modules/registry";
 import { CalendarDays, Receipt, Calculator, Settings } from "lucide-react";
 import { Chip } from "@heroui/react";
+import { IOSSpinner } from "@/app/components/IOSLoading";
 
 const premiumFontStyle = {
   fontFamily: "var(--font-inter), sans-serif",
@@ -25,7 +26,7 @@ export function UserProfileModules() {
   if (isLoading) {
     return (
       <div className="w-full bg-card/30 backdrop-blur-2xl border border-border/40 rounded-[2.5rem] p-6 lg:p-10 flex items-center justify-center min-h-[200px]">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+        <IOSSpinner size={24} className="text-muted-foreground/60" />
       </div>
     );
   }

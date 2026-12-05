@@ -27,6 +27,7 @@ import {
   updateProductCategories,
 } from "@/lib/products";
 import { ConfirmationModal } from "@/app/components/ConfirmationModal";
+import { IOSSpinner } from "@/app/components/IOSLoading";
 import { cn } from "@/lib/utils";
 
 const premiumFontStyle = {
@@ -427,9 +428,9 @@ export default function CalculadoraPage() {
 
         {/* PRODUCTS CATALOG DISPLAY */}
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center min-h-[400px] bg-card/20 backdrop-blur-xl rounded-[2.5rem] border border-border/40">
-            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary" />
-            <p className="text-xs font-black uppercase tracking-widest text-muted-foreground/60 mt-4" style={premiumFontStyle}>Cargando Catálogo...</p>
+          <div className="flex flex-col items-center justify-center min-h-[400px] bg-card/40 backdrop-blur-xl rounded-[2.5rem] border border-border/40">
+            <IOSSpinner size={26} className="text-muted-foreground/60" />
+            <p className="text-[13px] font-medium text-muted-foreground mt-4" style={premiumFontStyle}>Cargando catálogo…</p>
           </div>
         ) : filteredProducts.length === 0 ? (
           <div className="flex flex-col items-center justify-center min-h-[350px] bg-card/20 backdrop-blur-xl rounded-[2.5rem] border border-border/40 text-center p-8">
@@ -813,7 +814,7 @@ export default function CalculadoraPage() {
                       className="flex-1 py-4 bg-foreground text-background hover:bg-foreground/90 font-black text-xs uppercase tracking-widest rounded-2xl transition-all active:scale-95 disabled:opacity-50 cursor-pointer shadow-lg"
                     >
                       {isSubmitting ? (
-                        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-background mx-auto" />
+                        <IOSSpinner size={18} className="mx-auto text-background" />
                       ) : (
                         "Guardar Producto"
                       )}
