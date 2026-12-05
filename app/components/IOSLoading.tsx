@@ -89,7 +89,7 @@ export function IOSLoadingScreen({
       )}
 
       <div className={cn("flex flex-col items-center", title ? "mt-6" : "mt-8")}>
-        <IOSSpinner size={24} className="text-muted-foreground/70" />
+        <IOSSpinner size={28} className="text-muted-foreground/80" />
         <p className="mt-3 text-[13px] font-medium text-muted-foreground">{label}</p>
       </div>
     </div>

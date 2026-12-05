@@ -200,6 +200,17 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+
+    /* Los indicadores de carga son información esencial: deben seguir animándose */
+    .ios-spinner-bar {
+      animation-duration: 1.2s !important;
+      animation-iteration-count: infinite !important;
+    }
+
+    .ios-skeleton::after {
+      animation-duration: 1.6s !important;
+      animation-iteration-count: infinite !important;
+    }
   }
 
   /* Animated Blob Background */

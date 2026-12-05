@@ -2,11 +2,12 @@
 
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { KeyRound, Lock, Eye, EyeOff, ShieldCheck, AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { KeyRound, Lock, Eye, EyeOff, ShieldCheck, AlertCircle, CheckCircle2 } from "lucide-react";
 import { updatePassword, EmailAuthProvider, reauthenticateWithCredential } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useSettings } from "@/app/contexts/SettingsContext";
 import { useToast } from "@/app/contexts/ToastContext";
+import { IOSSpinner } from "@/app/components/IOSLoading";
 
 const premiumFontStyle = {
   fontFamily: "var(--font-inter), sans-serif",
@@ -261,7 +262,7 @@ export function ChangePasswordModal({ isOpenOverride, onCloseOverride }: ChangeP
                 className="w-full h-14 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-30 text-white rounded-2xl font-black text-sm transition-all shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 active:scale-95"
               >
                 {isSubmitting ? (
-                  <Loader2 className="w-5 h-5 animate-spin" />
+                  <IOSSpinner size={20} />
                 ) : (
                   <>
                     <ShieldCheck className="w-5 h-5" />
