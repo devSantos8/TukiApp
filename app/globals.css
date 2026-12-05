@@ -3,7 +3,7 @@
 @source "../node_modules/@heroui/react/dist/**/*.{js,ts,jsx,tsx}";
 
 :root {
-  --background: #ffffff;
+  --background: #f2f2f7;
   --foreground: #000000;
   --card: #ffffff;
   --card-foreground: #000000;
@@ -27,7 +27,7 @@
 }
 
 [data-theme="blanco"] {
-  --background: #f4f4f5;
+  --background: #f2f2f7;
   --foreground: #09090b;
   --card: #ffffff;
   --card-foreground: #09090b;

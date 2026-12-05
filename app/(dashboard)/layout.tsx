@@ -11,7 +11,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence, useSpring, useTransform, useScroll, useMotionValueEvent } from "framer-motion";
 import { onAuthStateChange } from "@/lib/auth";
-import SoftAurora from "@/app/components/SoftAurora";
+import IOSBackground from "@/app/components/IOSBackground";
 import { ChangePasswordModal } from "@/app/components/ChangePasswordModal";
 
 function NavItem({ item, isActive }: { item: { path: string; icon: React.ReactNode; label: string }; isActive: boolean }) {
@@ -172,8 +172,8 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="h-screen bg-background text-foreground flex overflow-hidden relative">
-      {/* PREMIUM BACKGROUND ELEMENTS */}
-      <SoftAurora />
+      {/* FONDO ESTILO iOS */}
+      <IOSBackground />
 
       <style>{`
         ::-webkit-scrollbar { width: 4px; background: transparent; }
@@ -187,7 +187,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
 
       <div className="flex-1 flex min-h-0 relative z-10 my-2 mx-2 lg:my-6 lg:mr-6 lg:ml-0">
         <div
-          className="hidden lg:block absolute inset-0 bg-card pointer-events-none -z-10"
+          className="hidden lg:block absolute inset-0 pointer-events-none -z-10"
           style={{
             borderRadius: '24px',
             border: '1px solid var(--border)',
