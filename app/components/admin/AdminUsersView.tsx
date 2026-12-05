@@ -504,7 +504,7 @@ export function AdminUsersView({ userName }: { userName: string }) {
                               </TableCell>
                               <TableCell>
                                 <div className="flex items-center gap-3">
-                                  <Avatar size="sm">
+                                  <Avatar size="sm" aria-label={user.name}>
                                     {user.photoURL && <Avatar.Image src={user.photoURL} />}
                                     <Avatar.Fallback>{user.name.charAt(0)}</Avatar.Fallback>
                                   </Avatar>
@@ -612,7 +612,7 @@ export function AdminUsersView({ userName }: { userName: string }) {
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3 min-w-0 flex-1">
-                          <Avatar size="sm" className="shrink-0">
+                          <Avatar size="sm" className="shrink-0" aria-label={user.name}>
                             {user.photoURL && <Avatar.Image src={user.photoURL} />}
                             <Avatar.Fallback>{user.name.charAt(0)}</Avatar.Fallback>
                           </Avatar>

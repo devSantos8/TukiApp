@@ -255,23 +255,25 @@ export function AdminDashboardView({ userName, userRole }: { userName: string; u
         </motion.section>
 
         {/* ─── METRICS ────────────────────────────────────────────── */}
-        {/* Mobile: horizontal scroll, Tablet+: grid */}
-        <section className="relative overflow-hidden">
-          {/* Horizontal scroll for mobile */}
-          <div className="flex sm:hidden gap-2.5 overflow-x-auto pb-1 snap-x snap-mandatory scrollbar-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+        <section>
+          {/* Mobile: 2-col wrap grid (5 items → 2+2+1) */}
+          <div className="grid grid-cols-2 sm:hidden gap-2">
             {metricsData.map((metric, i) => (
               <motion.div
                 key={metric.label}
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.1 + i * 0.05, duration: 0.4 }}
-                className="snap-start shrink-0 w-[130px] rounded-[1.5rem] border border-border/50 bg-card/30 p-3.5"
+                className={cn(
+                  "rounded-[1.25rem] border border-border/40 bg-card/40 backdrop-blur-md p-3",
+                  i === metricsData.length - 1 && metricsData.length % 2 !== 0 && "col-span-2"
+                )}
               >
-                <div className={cn("mb-2 inline-flex h-8 w-8 items-center justify-center rounded-xl", metric.tone)}>
+                <div className={cn("mb-2 inline-flex h-7 w-7 items-center justify-center rounded-xl", metric.tone)}>
                   {metric.icon}
                 </div>
-                <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground/50">{metric.label}</p>
-                <p className="mt-1 text-lg font-black tracking-tight" style={premiumFontStyle}>
+                <p className="text-[8px] font-black uppercase tracking-widest text-muted-foreground/50 leading-tight">{metric.label}</p>
+                <p className="mt-0.5 text-base font-black tracking-tight" style={premiumFontStyle}>
                   {metric.value}
                 </p>
               </motion.div>
@@ -311,12 +313,12 @@ export function AdminDashboardView({ userName, userRole }: { userName: string; u
               transition={{ delay: 0.3, duration: 0.5 }}
               className="rounded-[1.75rem] sm:rounded-[2rem] border border-border/50 bg-card/30 backdrop-blur-xl p-4 sm:p-6"
             >
-              <div className="flex items-center justify-between gap-4 mb-4">
-                <div>
+              <div className="flex items-center justify-between gap-2 mb-4">
+                <div className="min-w-0">
                   <p className="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.25em] text-muted-foreground/60">Usuarios</p>
                   <h2 className="text-base sm:text-xl font-black tracking-tight" style={premiumFontStyle}>Tabla de acceso</h2>
                 </div>
-                <span className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-muted-foreground">
+                <span className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-muted-foreground shrink-0 whitespace-nowrap">
                   {users.length} usuarios
                 </span>
               </div>
@@ -351,7 +353,7 @@ export function AdminDashboardView({ userName, userRole }: { userName: string; u
                               </TableCell>
                               <TableCell>
                                 <div className="flex items-center gap-2">
-                                  <Avatar size="sm">
+                                  <Avatar size="sm" aria-label={user.name}>
                                     <Avatar.Fallback className="text-xs font-bold">{user.name.charAt(0)}</Avatar.Fallback>
                                   </Avatar>
                                   <div>
@@ -383,8 +385,8 @@ export function AdminDashboardView({ userName, userRole }: { userName: string; u
                   </Table>
                 </div>
 
-                {/* VISTA MOBILE (TARJETAS) */}
-                <div className="block md:hidden p-2.5 space-y-2">
+                {/* VISTA MOBILE — Estilo iOS Contacts, sin separadores internos */}
+                <div className="block md:hidden divide-y divide-border/20">
                   {sortedUsers.length === 0 ? (
                     <div className="p-6 text-center text-sm text-muted-foreground">
                       No hay usuarios cargados aún.
@@ -393,33 +395,34 @@ export function AdminDashboardView({ userName, userRole }: { userName: string; u
                     sortedUsers.map((user) => (
                       <div
                         key={user.uid}
-                        className="p-3 rounded-[1.25rem] border border-border/40 bg-background/50 space-y-2"
+                        className="flex items-center gap-3 px-3.5 py-3 hover:bg-muted/20 active:bg-muted/30 transition-colors"
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                            <Avatar size="sm" className="shrink-0">
-                              <Avatar.Fallback className="text-xs font-bold">{user.name.charAt(0)}</Avatar.Fallback>
-                            </Avatar>
-                            <div className="min-w-0 flex-1">
-                              <p className="text-xs font-black truncate" style={premiumFontStyle}>{user.name}</p>
-                              <p className="text-[9px] text-muted-foreground truncate">{user.email}</p>
-                            </div>
-                          </div>
-                          <Chip
-                            color={user.isSuspended ? "danger" : "success"}
-                            size="sm"
-                            variant="soft"
-                            className="font-black uppercase tracking-widest text-[7px] sm:text-[8px] shrink-0"
-                          >
-                            {user.isSuspended ? "Suspendido" : "Activo"}
-                          </Chip>
+                        {/* Avatar */}
+                        <Avatar size="sm" className="shrink-0" aria-label={user.name}>
+                          <Avatar.Fallback className="text-xs font-black">{user.name.charAt(0)}</Avatar.Fallback>
+                        </Avatar>
+
+                        {/* Name + email */}
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[13px] font-black truncate leading-tight" style={premiumFontStyle}>
+                            {user.name}
+                          </p>
+                          <p className="text-[10px] text-muted-foreground truncate">{user.email}</p>
                         </div>
-                        <div className="flex items-center justify-between border-t border-border/20 pt-2">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-[8px] font-black uppercase tracking-wider text-muted-foreground/50">Rol</span>
-                            <span className="text-[9px] sm:text-[10px] font-black text-primary">{user.role}</span>
-                          </div>
-                          <span className="text-[8px] font-mono text-muted-foreground">#{user.uid.slice(0, 6)}</span>
+
+                        {/* Role + status */}
+                        <div className="flex flex-col items-end gap-1 shrink-0 max-w-[90px]">
+                          <span className="text-[9px] font-black text-primary uppercase tracking-wide truncate max-w-full text-right">
+                            {user.role}
+                          </span>
+                          <span className={cn(
+                            "text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-full whitespace-nowrap",
+                            user.isSuspended
+                              ? "bg-red-500/10 text-red-500"
+                              : "bg-emerald-500/10 text-emerald-600"
+                          )}>
+                            {user.isSuspended ? "Suspendido" : "Activo"}
+                          </span>
                         </div>
                       </div>
                     ))
